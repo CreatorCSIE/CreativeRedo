@@ -1,0 +1,21 @@
+# build outputs
+java/agent/out/
+java/agent/libs/
+*.class
+
+AGENTS.md
+
+specs/
+
+# run evidence (归档走显式 add -f，默认不落库)
+integrations/attic/out/
+
+# node/harness（Phase 4+ 若引入再收窄）
+node_modules/
+dist/
+
+# editor/os junk
+.trae/
+.vscode/
+Thumbs.db
+Desktop.ini

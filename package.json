@@ -1,0 +1,9 @@
+{
+  "name": "creativeredo",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Classic~Beta creative supply restoration javaagent (skeleton; architecture per MCWorldAgent)",
+  "scripts": {
+    "build:agent": "powershell -File java/agent/build.ps1"
+  }
+}

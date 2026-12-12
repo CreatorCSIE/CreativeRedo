@@ -1,0 +1,131 @@
+# CreativeRedo - Classic～Beta 创造供给恢复 javaagent (Legacy Minecraft Creative Restoration Agent)
+
+> 用 javaagent 在运行时把 **创造模式的供给语义**恢复/看齐到 Minecraft Java 版 Classic～Beta 1.7.3 全时线：
+> 特权层（控制器身份＋瞬破＋免伤＋HUD）与落格式供给（Select Blocks 形态）**全时线可达**，
+> 容器式供给（b1.8 形态物品栏）**自 Indev 20100124-2 起可行**（0131 起协议更整）。
+> 全部取证锚点来自姊妹仓 `minecraft-verification-analysis` 的
+> [创造模式考古案](file:///e:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)
+> （§1.6 不可恢复裁定、§1.7 供给形态双谱系、§9 agent 三层上限、§9.5 工具链与去指纹化）。
+
+---
+
+## 🌟 核心能力特性
+
+### 已可用（Phase 0 骨架）
+
+- 仓库骨架＋agent 构建链（JDK8 `javac`+`jar`，ASM 9.7 自动抓取＋SHA1 校验，`Premain-Class` 清单）——架构承自姊妹项目 MCWorldAgent。
+
+### 规划中（见 plan.md 路线图，能力上限判决=案卷 §9.2）
+
+- **L1 特权层（全时线）**：0.30 直接构造原类（§1.5）；0.31～0414 `Unsafe.allocateInstance`＋手写字段（§6.1）；1231 缺布尔字段用影子状态；0110+ 类体 retransform 修正（B 键目标／`shouldDrawHUD`——伪创造转真，§6.2）；Alpha 反射构造＋`putfield`；b1.x 反射直通。
+- **L2 落格式供给·picker 谱系（全时线）**：0.30 复用原 `e/d`＋`d/a`；0.31+ 新写等价物（基类随时代换 `Screen`/`b/g`/`GuiScreen`；名单源 `creativeTiles`→`Session.allowedBlocks`→自遍历 `Block.blocksList`）。
+- **L3 容器式供给·GuiContainer 谱系（0124-2 起）**：0124-2 原生五件套（`Slot`/`GuiChest` 双 IInventory 桥/点击选中换位丢弃状态机，案卷 §1.7 出生区间 (0122, 20100124-2119]）——"创造面板＝虚拟箱子＋玩家背包"；0131+ 起移植 b1.8 语义增量（shift 收集／分页签／无限堆）。
+- **看齐补丁面**：0131+ 耐久抑制（单点 `ItemStack.damageItem(I)V`，§9.2）；免伤/掉落按 §3.5／§1.6 闸门对表。
+- **明确不做**：飞行注入（b1.7 前属加特性非恢复）；b1.8 饥饿面（老时代空真）。
+
+### 血统
+
+- **取证底稿**：[创造模式考古案](file:///e:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)（§2～§5 逐构建审计＝本项目 per-version 锚表母本，§9.3）。
+- **架构样板**：[MCWorldAgent](file:///e:/4k/github-projects/MCWorldAgent)（premain＋锚表＋织入器＋无 Maven 构建链，同维护者同方法论）。
+- **历史先例**：Betacraft `GameModeSwitch`（8 条硬编码分支＝本项目要数据化掉的旧范式，案卷 §6.1）；daxnitro Nitrous/Javassist 离线字节码补丁（[GLSL Shaders mod 案](file:///e:/4k/github-projects/minecraft-verification-analysis/minecraft-beta15-shaders-mod-analysis.md)）。
+
+---
+
+## 🧭 开发状态
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| Phase 0 | 骨架＋构建链＋premain 冒烟 | ✅ 实跑通过（2026-12-12，[证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase0-smoke/run-record.md)） |
+| Phase 1 | L1 特权层 × 锚表示例版（0.30 / 1223 / 0110 / 0630 / a1.1.2 / b1.7.3 六锚） | ⬜ |
+| Phase 2 | L2 picker 层（0.30 原类复用＋0.31+ 等价物） | ⬜ |
+| Phase 3 | L3 容器层（0131+ 三增量）＋耐久抑制单点 | ⬜ |
+| Phase 4 | 去指纹化收口：路线 A 映射数据化（Ornithe tiny）＋路线 B 形状匹配兜底（丢失版本），案卷 §9.5 | ⬜ |
+
+---
+
+## 💻 运行环境要求
+
+### 1. Java（游戏侧与 agent 侧）
+
+- **JDK/JRE 8**：老件 class 版本 49/50，Java 8 下反射 `defineClass`／`Unsafe`／无模块系统全开（案卷 §9.1 环境边界；Java 17+ 三处收窄，非目标环境）。
+
+### 2. 实物 jar 基地
+
+- `%APPDATA%\.betacraft\versions\`（考古仓同源实物）或 Attic 数据根；本仓库**不分发任何游戏 jar**。
+
+### 3. 操作系统
+
+- 构建脚本为 PowerShell 5（无三元、`${v}` 花括号纪律）；实跑验证 Windows。
+
+---
+
+## 🚀 如何构建与运行
+
+### 1. 构建 agent
+
+```powershell
+# 下载校验 ASM → javac(JDK8) → 打 jar（含 Premain-Class 清单）
+powershell -File java/agent/build.ps1
+
+# 冒烟：Attic runtime harness（SHA1 闸门→dryRunLaunch→spawn，挂 agent 起 c0.30-c）
+node integrations/attic/launch-smoke.cjs --dry-run        # 只核对 LaunchConfig
+node integrations/attic/launch-smoke.cjs --timeout 600    # 实跑，日志落 integrations/attic/out/phase0-smoke/
+```
+
+注意：Classic 实物 jar 是 applet 形态（c0.30-c 全 jar 无 `main`、manifest 无 `Main-Class`），
+`java -jar` 直启不成立——必须经启动器容器（legacyfix `AppletLauncher`）拉起，harness 已封装此通路。
+
+### 2. 织入纪律（案卷 §9.1／§9.5 的工程化）
+
+- **识别用 ASM**（`ClassVisitor` 流式扫字节，零类路径依赖，适配 transformer 首载即改）；**插入用 Javassist**（源码级重编译，绕开 `COMPUTE_FRAMES` 的 loader 可见性坑）。
+- 栈帧策略：优先保持帧结构只 `COMPUTE_MAXS`；必须重算时以游戏 loader 喂 `ClassWriter`。
+- 新类挂载：`appendToSystemClassLoaderSearch`（双亲委派→游戏代码可见）或 `defineClass` 进游戏 loader＋同包（拿 package-private）。
+- 1231 类缺字段一律**影子状态**（agent 静态 Map），不碰类形状。
+
+### 3. 仓库结构 (Repository Layout)
+
+```text
+CreativeRedo
+├── plan.md                 路线图（L1/L2/L3 × 时代矩阵）
+├── java/
+│   └── agent/
+│       ├── src/            premain/transformer/锚表加载/影子状态（JDK8，无 Maven/Gradle）
+│       ├── build.ps1       一键构建（ASM 抓取＋SHA1 校验→javac→jar）
+│       └── registry/fingerprints/   路线 A 锚数据：per-version JSON（母本=案卷 §2～§5 审计）
+├── docs/
+│   ├── architecture/       设计案卷（anchor-strategy / era-layers / weaving-discipline）
+│   └── research/           指向姊妹仓案卷的证据链索引
+├── tools/                  串扫/锚生成脚本（案卷 §8 方法学自动化，路线 B 前身）
+├── integrations/attic/     启动通路与实跑归档（证据链落盘地）
+└── LICENSE / README.md
+```
+
+---
+
+## ❓ 常见问题（FAQ）
+
+### Q1：和 MCWorldAgent 什么关系？
+
+姊妹项目、同一架构范式与方法论：MCWorldAgent 接管**世界**（读档/写侧/命令通道），CreativeRedo 接管**创造供给**（控制器/背包/选块盘）。agent 织入、锚表、构建链直接沿用其已验证的工程壳。
+
+### Q2：为什么不"恢复" 0.31+ 的原类？
+
+因为**没有可恢复的实体**——界面类 1223-2 整类消失、入口 0128 删净、控制器 0110 起剥 `<init>`（案卷 §1.6）。本项目在 0.31+ 做的是**等价物重新实现**（外侧造类＋retransform 接线，§9.1）；0.30 是唯一能谈"恢复"的构建（类整套物理健在，连 -s 的 `e/d` 都与 -c 逐字节相同）。
+
+### Q3：和 GameModeSwitch 的区别？
+
+GameModeSwitch＝离线 jar 改写＋8 条硬编码混淆分支，且止步于**伪创造**（特权回活、供给已死，案卷 §6.2）。本项目＝运行期 agent＋锚数据化（路线 A）＋形状匹配兜底（路线 B，§9.5），并把供给层（L2/L3）做出来——这是历史上任何 modding 路线都没到过的面。
+
+### Q4：支持哪些版本？
+
+以 `java/agent/registry/fingerprints/` 登记表为准，**未登记即不支持**（承 MCWorldAgent 纪律）。规划覆盖：Classic 0.28～0.30（后期盘）→ Indev 1223～0223 → Infdev → Alpha → Beta ≤1.7.3；L3 仅 0131 起；已丢失/无映射版本走路线 B 兜底（案卷 §1.7：c0.28 原始件无副本）。
+
+---
+
+## 📄 许可证与版权声明 (License & Copyright)
+
+- 本项目仅供 Minecraft 历史版本研究、怀旧与技术交流使用。
+- 源码采用 **[GNU General Public License v3 (GPL v3)](LICENSE)** 进行强制开源（与 MCWorldAgent 同许可）。
+- **第三方内容免责声明**：
+  - 本仓库**不包含、不分发任何官方 Minecraft 游戏 `.jar` 客户端包**；实物 jar 由 Betacraft/Attic 数据链落位本地数据目录。
+  - 本项目所涉及的 Minecraft 游戏资产、商标与品牌版权均归 **Mojang Studios / Microsoft** 所有。
