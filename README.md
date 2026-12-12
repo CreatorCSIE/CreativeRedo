@@ -17,7 +17,7 @@
 
 ### 规划中（见 plan.md 路线图，能力上限判决=案卷 §9.2）
 
-- **L1 特权层（全时线）**：0.30 直接构造原类（§1.5）；0.31～0414 `Unsafe.allocateInstance`＋手写字段（§6.1）；1231 缺布尔字段用影子状态；0110+ 类体 retransform 修正（B 键目标／`shouldDrawHUD`——伪创造转真，§6.2）；Alpha 反射构造＋`putfield`；b1.x 反射直通。
+- **L1 特权层（全时线）**：0.30 直接构造原类（§1.5）；0.31～0414 `Unsafe.allocateInstance`＋手写字段（§6.1）；1231 缺布尔字段用影子状态；0110+ 类体 retransform 修正（B 键目标／`shouldDrawHUD`——该闸只管红心/气泡，热键栏不受影响，案卷 §6.2 勘误；伪创造转真，§6.2）；Alpha 反射构造＋`putfield`；b1.x 反射直通。
 - **L2 落格式供给·picker 谱系（全时线）**：0.30 复用原 `e/d`＋`d/a`；0.31+ 新写等价物（基类随时代换 `Screen`/`b/g`/`GuiScreen`；名单源 `creativeTiles`→`Session.allowedBlocks`→自遍历 `Block.blocksList`）。
 - **L3 容器式供给·GuiContainer 谱系（0124-2 起）**：0124-2 原生五件套（`Slot`/`GuiChest` 双 IInventory 桥/点击选中换位丢弃状态机，案卷 §1.7 出生区间 (0122, 20100124-2119]）——"创造面板＝虚拟箱子＋玩家背包"；0131+ 起移植 b1.8 语义增量（shift 收集／分页签／无限堆）。
 - **看齐补丁面**：0131+ 耐久抑制（单点 `ItemStack.damageItem(I)V`，§9.2）；免伤/掉落按 §3.5／§1.6 闸门对表。

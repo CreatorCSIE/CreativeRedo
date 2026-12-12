@@ -3,6 +3,9 @@ java/agent/out/
 java/agent/libs/
 *.class
 
+# 取证解包 dump（javap 可直读 jar，解包件只作中间产物，不落库）
+tools/
+
 AGENTS.md
 
 specs/
