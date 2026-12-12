@@ -1,0 +1,30 @@
+{
+  "version": "c0.30-c",
+  "indexState": "原始",
+  "jarFile": "c0.30-c.jar",
+  "jarSha1": "51BC951530207B538596941A6F353F87DFC24233",
+  "era": "classic",
+  "strategy": "directCtor",
+  "layers": {
+    "L1": {
+      "mainClass": "com/mojang/minecraft/l",
+      "controllerBase": "com/mojang/minecraft/d/b",
+      "creativeClass": "com/mojang/minecraft/d/a",
+      "survivalClass": "com/mojang/minecraft/d/c",
+      "creativeCtor": true,
+      "ctorDesc": "(Lcom/mojang/minecraft/l;)V",
+      "mainControllerField": "a:Lcom/mojang/minecraft/d/b;",
+      "baseMcField": "a:Lcom/mojang/minecraft/l;",
+      "flagField": "b:Z",
+      "hurtChain": "survivalWorld",
+      "hudMethod": "b:()Z",
+      "injectMethods": [],
+      "instanceofCreative": { "creative": 5, "survival": 1 },
+      "notes": "-c 原生创造：主类 <init> 即 new d/a→putfield a，官方构造点存活，agent 零织入（基线验证锚）。案卷记名 l/d/a 为 com/mojang/minecraft/ 下缩写路径（本窗 jar tf 实证）。"
+    },
+    "L2": { "available": false, "reason": "Phase 2 批（0.30 复用原生 BlockSelectionScreen=e/d＋User.creativeTiles，案卷 §1.6）" },
+    "L3": { "available": false, "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）" },
+    "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2 引入窗）" }
+  },
+  "provenance": "案卷 §2.4 时间线／§8 取证清单 L?（SHA1 钉值）；本窗 javap 复核 2026-12-12：d/a ctor 活、d/b a/b 谱、d/c 无 ctor、主类 l.a 字段、instanceof d/a×5＋d/c×1。"
+}

@@ -5,8 +5,9 @@ import java.util.Map;
 
 /**
  * CreativeRedo agent entry — premain/agentmain 双挂点。
- * 骨架批（Phase 0）：只落挂载链与参数面，织入器/锚表加载在 Phase 1+ 分批实装。
  * 纪律见 AGENTS.md：只改方法体、不碰类形状、缺字段走影子状态（ShadowState）。
+ * Phase 1：锚表装载＋SHA1 实物识别命中后注册 AnchorTransformer（首载即改，案卷 §9.1）；
+ * directCtor 零织入基线锚不注册 transformer。
  */
 public final class CreativeRedo {
 
@@ -29,8 +30,24 @@ public final class CreativeRedo {
 					+ inst.isRetransformClassesSupported()
 					+ "; redefine=" + inst.isRedefineClassesSupported());
 		}
-		// Phase 1+: 锚表加载（路线 A：registry/fingerprints/*.json）
-		// Phase 1+: inst.addTransformer(new AnchorTransformer(opts), true) —— 首载即改（案卷 §9.1 时机裁定）
-		// Phase 4 : 路线 B 形状匹配兜底（tools/ 串扫法自动化，案卷 §9.5）
+		AnchorRegistry.init(verbose);
+		Anchor a = AnchorRegistry.current();
+		if (a == null) {
+			if (verbose) {
+				System.out.println("[CreativeRedo] no anchor matched; agent inert");
+			}
+			return;
+		}
+		if (a.injectMethods.isEmpty() && !"rebuild".equals(a.hurtChain)) {
+			if (verbose) {
+				System.out.println("[CreativeRedo] " + a.version
+						+ ": zero-weave baseline (directCtor), no transformer");
+			}
+			return;
+		}
+		inst.addTransformer(new AnchorTransformer(a, verbose), true);
+		if (verbose) {
+			System.out.println("[CreativeRedo] transformer registered for " + a.version);
+		}
 	}
 }

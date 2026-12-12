@@ -1,0 +1,33 @@
+{
+  "version": "b1.7.3",
+  "indexState": "原始",
+  "jarFile": "b1.7.3.jar",
+  "jarSha1": "43DB9B498CB67058D2E12D394E6507722E71BB45",
+  "era": "beta",
+  "strategy": "reflectDirect",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/Minecraft",
+      "controllerBase": "ob",
+      "creativeClass": "pj",
+      "survivalClass": "os",
+      "testClass": "xk",
+      "creativeCtor": true,
+      "ctorDesc": "(Lnet/minecraft/client/Minecraft;)V",
+      "mainControllerField": "c:Lob;",
+      "baseMcField": "a:Lnet/minecraft/client/Minecraft;",
+      "flagField": "b:Z",
+      "hurtChain": "rebuild",
+      "hurtMethods": ["gs|a|(Lsn;I)Z", "ls|a|(Lsn;I)Z"],
+      "hudMethod": "d:()Z",
+      "injectMethods": ["fj|a|(Lke;)V", "rq|e|(I)V", "nb|a|(Lnz;)V"],
+      "instanceofCreative": { "creative": 4 },
+      "entityClasses": { "player": "gs", "entityLiving": "ls", "entity": "sn", "world": "fd" },
+      "notes": "Beta 形态（案卷 §0 第 5 条反射直通）：类全在缺入口——pj=PlayerControllerCreative 实名（本窗 javap 钉死：五连 b(gs)V/d()Z→false/a(fd)V/c()V＋ctor 活），全 jar 0 new pj＝死类；官方创造入口=xk（Test，nb.a(Lnz;)V new xk→putfield c）。三赋值点（fj=SP/rq=MP/nb=Test）尾插 install→反射 new pj(mc)→putfield c 覆写。免伤＝EP gs.a(Lsn;I)Z 早退重建（b1.7.3 仍是 attackEntityFrom(Entity,int) 旧签名，DamageSource 系 b1.8 引入——b18-baseline 对照点）。MCWorldAgent b1.7.3.json 在册谱互证：EP=gs/EL=ls/Entity=sn/World=fd/iframesF=by ✓。"
+    },
+    "L2": { "available": false, "reason": "Phase 2 批" },
+    "L3": { "available": false, "reason": "Phase 3 批（Beta 系主目标区间，plan §6.5）" },
+    "wear": { "suppress": false, "anchor": null, "reason": "damageItem 在（isDmgF=d 谱，MCWorldAgent 在册），抑制属 Phase 3" }
+  },
+  "provenance": "案卷 §0/§5 Beta 审计；SHA1 对 MCWorldAgent registry/fingerprints/b1.7.3.json 在册钉值＋本窗实测一致；本窗 javap+ASM 复核 2026-12-12：ob a/b 谱、os/pj/xk 三子类、pj ctor 活、new pj=0、instanceof pj×4（Minecraft.a(I)V/A()V＋px.a(F)V×2）、ls.a(sn,int) 方法体 Y=health/by=iframes 实证。"
+}

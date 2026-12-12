@@ -1,0 +1,32 @@
+{
+  "version": "inf-20100630-1835",
+  "indexState": "原始",
+  "jarFile": "inf-20100630-1835.jar",
+  "jarSha1": "88C1931650B0E5BE349017E124A7785A745111E9",
+  "era": "infdev",
+  "strategy": "reflectNewInstance+putfield",
+  "layers": {
+    "L1": {
+      "mainClass": "aw",
+      "controllerBase": "aj",
+      "creativeClass": "bt",
+      "survivalClass": "bb",
+      "creativeCtor": true,
+      "ctorDesc": "(Law;)V",
+      "mainControllerField": "b:Laj;",
+      "baseMcField": "a:Law;",
+      "flagField": "b:Z",
+      "hurtChain": "rebuild",
+      "hurtMethods": ["gi|a|(Leq;I)Z", "ka|a|(Leq;I)Z"],
+      "hudMethod": "e:()Z",
+      "injectMethods": ["aw|<init>|(Ljava/awt/Component;Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"],
+      "instanceofCreative": { "creative": 5, "mainClass": 3 },
+      "entityClasses": { "player": "gi", "entityLiving": "ka", "entity": "eq", "world": "fe" },
+      "notes": "同族双件之一（-1340 同谱，本窗抽查 bt/aj/aw.b/ka.a 四件同形）。实跑验收取 -1340 一枚关账，本枚记「同族未跑」（spec §7）。"
+    },
+    "L2": { "available": false, "reason": "Phase 2 批" },
+    "L3": { "available": false, "reason": "Phase 3 批" },
+    "wear": { "suppress": false, "anchor": null, "reason": "同 -1340" }
+  },
+  "provenance": "案卷 §2.4／§8 SHA1 钉值；本窗 javap 抽查 2026-12-12 同形（bt(aw) ctor 活、五连、aw.b:Laj;、ka.a(eq,int) 在）。全量谱系见 inf-20100630-1340.json。"
+}

@@ -1,0 +1,31 @@
+{
+  "version": "in-20100110",
+  "indexState": "原始",
+  "jarFile": "in-20100110.jar",
+  "jarSha1": "A0B58472EBF12F7E562B09B8A51DCB4CACC57005",
+  "era": "indev",
+  "strategy": "allocateInstance+manualFields",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/d",
+      "controllerBase": "net/minecraft/client/c/a",
+      "creativeClass": "net/minecraft/client/c/c",
+      "survivalClass": "net/minecraft/client/c/b",
+      "creativeCtor": false,
+      "ctorDesc": "(Lnet/minecraft/client/d;)V",
+      "mainControllerField": "a:Lnet/minecraft/client/c/a;",
+      "baseMcField": "a:Lnet/minecraft/client/d;",
+      "flagField": "b:Z",
+      "manualFields": ["c:Lnet/minecraft/a/b/a;=null"],
+      "hurtChain": "survivalWorld",
+      "hudMethod": "e:()Z",
+      "injectMethods": ["net/minecraft/client/d|<init>|(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"],
+      "instanceofCreative": { "creative": 4 },
+      "notes": "剥构造器窗口（0.28～0414）：c/c 无 <init>（本窗 javap 实证），官方只构造 c/b。allocateInstance 后手写基类 a=mc、b=true（!isInTestMode 门即解，案卷 §3.2/§6.1 indevInject 实证形状），自有字段 c 留 null。免伤链 survivalWorld 活至 0223（案卷 §3.5）⇒ 注入实例类体自带，零额外织入。基类 c/a.a 实为 protected final（实跑 NoSuchFieldException 证，getField 只认 public⇒getDeclaredField 修）。实跑调用侧三取证（2026-12-12）：①主类零调用 e()Z——hudMethod 仅类体形状，热键栏实际照画（树证 GuiIngame 门只心/气泡，案卷 L135/§6.2 误推已勘误口径）；②canPlace 闸灭失（1223 有、0110 无）⇒ 放置扣料＝时代形态（伪创造，案卷 L87/§7-12）；③背包键默认 KEY_I（GameSettings L26）非 B。"
+    },
+    "L2": { "available": false, "reason": "Phase 2 批（0110 picker 尚在，案卷 §1.6）" },
+    "L3": { "available": false, "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）" },
+    "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2）" }
+  },
+  "provenance": "案卷 §2.4 行 L173／§3.2／§6.1 分支 4／§8 表；本窗 javap 复核 2026-12-12：c/c 无 init＋五连方法形、c/a a/b 谱、c/b ctor 活、主类 d.a 字段、构造点 <init> new c/b→putfield a、instanceof c/c×4（a/e.a(F)V×2＋d.a(I)V＋d.d()V）。"
+}

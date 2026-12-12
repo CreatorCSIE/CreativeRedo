@@ -1,0 +1,30 @@
+{
+  "version": "in-20091223-1459",
+  "indexState": "原始",
+  "jarFile": "in-20091223-1459.jar",
+  "jarSha1": "94EE2E7AA7D093FA8DFC684BAA8BD8AFE002580F",
+  "era": "indev",
+  "strategy": "directCtor",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/e",
+      "controllerBase": "net/minecraft/client/e/a",
+      "creativeClass": "net/minecraft/client/e/c",
+      "survivalClass": "net/minecraft/client/e/b",
+      "creativeCtor": true,
+      "ctorDesc": "(Lnet/minecraft/client/e;)V",
+      "mainControllerField": "a:Lnet/minecraft/client/e/a;",
+      "baseMcField": "a:Lnet/minecraft/client/e;",
+      "flagField": "b:Z",
+      "hurtChain": "survivalWorld",
+      "hudMethod": "e:()Z",
+      "injectMethods": [],
+      "instanceofCreative": { "creative": 5 },
+      "notes": "1223 全盛形态：官方已构造 Creative（主类 <init> new e/c→putfield a），零织入基线锚。survivalWorld 免伤链活（0223 前，案卷 §3.5）。"
+    },
+    "L2": { "available": false, "reason": "Phase 2 批（1223 picker 全盛，案卷 §1.6/§1.7）" },
+    "L3": { "available": false, "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）" },
+    "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2）" }
+  },
+  "provenance": "案卷 §2.4 行／§8 SHA1 钉值；本窗 javap 复核 2026-12-12：e/c ctor 活＋五连方法形（a()V/b(d)V/e()Z/a(a)V/d()V）、e/a a:Minecraft+b:Z、主类 e.a 字段、构造点 <init>、instanceof e/c×5。"
+}

@@ -1,0 +1,32 @@
+{
+  "version": "inf-20100630-1340",
+  "indexState": "原始",
+  "jarFile": "inf-20100630-1340.jar",
+  "jarSha1": "121FFF417950AD72005CA4D882CA6269E874547B",
+  "era": "infdev",
+  "strategy": "reflectNewInstance+putfield",
+  "layers": {
+    "L1": {
+      "mainClass": "aw",
+      "controllerBase": "aj",
+      "creativeClass": "bt",
+      "survivalClass": "bb",
+      "creativeCtor": true,
+      "ctorDesc": "(Law;)V",
+      "mainControllerField": "b:Laj;",
+      "baseMcField": "a:Law;",
+      "flagField": "b:Z",
+      "hurtChain": "rebuild",
+      "hurtMethods": ["gi|a|(Leq;I)Z", "ka|a|(Leq;I)Z"],
+      "hudMethod": "e:()Z",
+      "injectMethods": ["aw|<init>|(Ljava/awt/Component;Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"],
+      "instanceofCreative": { "creative": 5, "mainClass": 3 },
+      "entityClasses": { "player": "gi", "entityLiving": "ka", "entity": "eq", "world": "fe" },
+      "notes": "0415+ 形态：只留判定不留构造点——bt ctor 活但全 jar 0 new bt（本窗 ASM 实证）。免伤链 0227 起灭失（案卷 §3.5）⇒ HurtGuard 在 EP gi.a(Leq;I)Z 方法体首插早退（读控制器身份），EL ka 记表备查不注（只保玩家免伤，最小侵入）。b(gi)V=onRespawn、a(fe)V=onWorldChange、e()Z=shouldDrawHUD、d()V=onUpdate、a()V=init 五连对齐案卷。"
+    },
+    "L2": { "available": false, "reason": "Phase 2 批（0227 后 picker 灭失，重建等价供给，plan §3.1）" },
+    "L3": { "available": false, "reason": "Phase 3 批（0124-2 起容器基础在，案卷 §1.7）" },
+    "wear": { "suppress": false, "anchor": null, "reason": "damageItem 语义在（0131+），抑制属 Phase 3 L3 适配（plan §2.4）" }
+  },
+  "provenance": "案卷 §2.4／§3.5 实物表／§8 SHA1 钉值；本窗 javap+ASM 复核 2026-12-12：bt(aw) ctor 活＋五连、aj a/b 谱、bb=SP、主类 aw.b:Laj;、构造点 aw.<init> new bb→putfield b、instanceof bt 主类×3（a(I)V/s()V/i()V）＋cb.d(F)V×2、ka.a(eq,int) 方法体 au=health/aH=1.5f 实证 attackEntityFrom。"
+}
