@@ -15,7 +15,7 @@ public final class CreativeRedoHooks {
 
 	/** 免伤总闸（时代语义＝单 JVM 单客户端；HurtGuard 注入体读它）。 */
 	private static volatile boolean active;
-	private static final WeakHashMap<Object, Boolean> INSTALLED = new WeakHashMap<Object, Boolean>();
+	private static final WeakHashMap<Object, Boolean> DRIFTED = new WeakHashMap<Object, Boolean>();
 
 	private CreativeRedoHooks() {
 	}
@@ -40,17 +40,16 @@ public final class CreativeRedoHooks {
 			System.out.println("[CreativeRedo] no Minecraft ref in " + self.getClass().getName());
 			return;
 		}
-		if (Boolean.TRUE.equals(INSTALLED.get(mc))) {
-			return;
-		}
 		ClassLoader loader = mc.getClass().getClassLoader();
 		Class<?> creative = Class.forName(a.creativeClass.replace('/', '.'), false, loader);
 		Field ctrl = fieldOf(mc.getClass(), Anchor.fieldName(a.mainControllerField));
 		Object cur = ctrl.get(mc);
 		if (creative.isInstance(cur)) {
-			mark(mc); // 官方已构造（directCtor 基线）
+			mark(mc); // 已是目标身份（官方已构造或前次注入未被覆写）
 			return;
 		}
+		// b1.7.3 实跑取证：SP 进世界连刷两次赋值点（rq.e→fj.a），后一次 new os 覆写我们的
+		// 注入件——幂等必须按控制器身份判，不能按 mc 一次性短路（旧 INSTALLED 早退＝FAIL 根因）。
 		Object inst;
 		if ("directCtor".equals(a.strategy)) {
 			System.out.println("[CreativeRedo] " + a.version + ": directCtor but controller is not Creative; leave as-is");
@@ -62,14 +61,49 @@ public final class CreativeRedoHooks {
 		}
 		ctrl.set(mc, inst);
 		mark(mc);
-		System.out.println("[CreativeRedo] " + a.version + ": Creative installed (" + a.strategy + ")");
+		System.out.println("[CreativeRedo] " + a.version + ": Creative installed via "
+				+ self.getClass().getName() + " (" + a.strategy + ")");
+		watchDrift(a, mc, ctrl, creative);
+	}
+
+	/** b1.7.3 实跑取证：终态控制器与行为不符（瞬破 FAIL）——加 60s 漂移看门狗：
+	 *  控制器被游戏再次覆写即记类名并重挂（兼作诊断与竞态自愈）。 */
+	private static void watchDrift(final Anchor a, final Object mc, final Field ctrl, final Class<?> creative) {
+		synchronized (DRIFTED) {
+			if (DRIFTED.containsKey(mc)) {
+				return;
+			}
+			DRIFTED.put(mc, Boolean.TRUE);
+		}
+		Thread t = new Thread(new Runnable() {
+			@Override
+			public void run() {
+				for (int i = 0; i < 120; i++) {
+					try {
+						Thread.sleep(500);
+						Object cur = ctrl.get(mc);
+						if (!creative.isInstance(cur)) {
+							System.out.println("[CreativeRedo] " + a.version + ": controller drifted to "
+									+ (cur == null ? "null" : cur.getClass().getName()) + "; reinstalling");
+							doInstall(mc, a.version);
+						}
+					} catch (InterruptedException e) {
+						return;
+					} catch (Throwable ignored) {
+					}
+				}
+			}
+		}, "CreativeRedo-drift");
+		t.setDaemon(true);
+		t.start();
 	}
 
 	private static Object resolveMc(Anchor a, Object self) throws Exception {
-		if (a.mainClass.replace('/', '.').equals(self.getClass().getName())) {
+		Class<?> mcClass = Class.forName(a.mainClass.replace('/', '.'), false, self.getClass().getClassLoader());
+		// self 即主类或其子类实例（0630 实跑取证：applet 子类 r extends aw，<init> 尾插时 this=r）。
+		if (mcClass.isAssignableFrom(self.getClass())) {
 			return self;
 		}
-		Class<?> mcClass = Class.forName(a.mainClass.replace('/', '.'), false, self.getClass().getClassLoader());
 		for (Class<?> c = self.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
 			for (Field f : c.getDeclaredFields()) {
 				if (!java.lang.reflect.Modifier.isStatic(f.getModifiers())
@@ -132,7 +166,6 @@ public final class CreativeRedoHooks {
 	}
 
 	private static void mark(Object mc) {
-		INSTALLED.put(mc, Boolean.TRUE);
 		ShadowState.setCreative(mc, true);
 		active = true;
 	}

@@ -10,6 +10,7 @@ import java.util.Set;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
@@ -50,6 +51,10 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			// 只织 EP（hurtMethods[0]）：玩家免伤最小侵入；EL 记表不注（锚表 notes 已录）。
 			Anchor.MethodRef ep = anchor.hurtMethods.get(0);
 			key(ep.owner, ep.name, ep.desc, "HURT");
+		}
+		if (anchor.clickMethod != null) {
+			Anchor.MethodRef cm = anchor.clickMethod;
+			key(cm.owner, cm.name, cm.desc, "CLICK");
 		}
 	}
 
@@ -92,7 +97,45 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					if ("HURT".equals(kind)) {
 						return hurtGuard(mid, base);
 					}
+					if ("CLICK".equals(kind)) {
+						return clickFix(mid, base);
+					}
 					return installTail(mid, base);
+				}
+
+				/** b1.7.3 时代取证：Test 件 ctor 置 b=true 后主类 func_6473_a 整门短路，
+				 *  leftClickCounter 只在松键归零＝进世界 10000 tick 左键全哑。修复＝方法体首插
+				 *  「控制器 b=true ⇒ W=0」（只改方法体，AGENTS.md 织入 2）。 */
+				private MethodVisitor clickFix(final String mid, MethodVisitor base) {
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						@Override
+						public void visitFieldInsn(int opcode, String owner, String fname, String fdesc) {
+							if (opcode == Opcodes.PUTFIELD && anchor.mainClass.equals(owner)
+									&& Anchor.fieldName(anchor.leftClickField).equals(fname)) {
+								shapeOk.add(mid);
+							}
+							super.visitFieldInsn(opcode, owner, fname, fdesc);
+						}
+
+						@Override
+						public void visitCode() {
+							super.visitCode();
+							Label skip = new Label();
+							mv.visitVarInsn(Opcodes.ALOAD, 0);
+							mv.visitFieldInsn(Opcodes.GETFIELD, anchor.mainClass, mcFieldName, mcFieldDesc);
+							mv.visitJumpInsn(Opcodes.IFNULL, skip);
+							mv.visitVarInsn(Opcodes.ALOAD, 0);
+							mv.visitFieldInsn(Opcodes.GETFIELD, anchor.mainClass, mcFieldName, mcFieldDesc);
+							mv.visitFieldInsn(Opcodes.GETFIELD, anchor.controllerBase,
+									Anchor.fieldName(anchor.flagField), "Z");
+							mv.visitJumpInsn(Opcodes.IFEQ, skip);
+							mv.visitVarInsn(Opcodes.ALOAD, 0);
+							mv.visitInsn(Opcodes.ICONST_0);
+							mv.visitFieldInsn(Opcodes.PUTFIELD, anchor.mainClass,
+									Anchor.fieldName(anchor.leftClickField), "I");
+							mv.visitLabel(skip);
+						}
+					};
 				}
 
 				private MethodVisitor installTail(final String mid, MethodVisitor base) {

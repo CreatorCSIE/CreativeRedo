@@ -28,7 +28,7 @@ public final class AnchorSmokeTest {
 				: System.getenv("APPDATA") + File.separator + ".betacraft" + File.separator + "versions";
 		String[] ids = { "c0.30-c", "in-20091223-1459", "in-20100110",
 				"inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3" };
-		int[] expect = { 0, 0, 1, 2, 2, 3, 4 };
+		int[] expect = { 0, 0, 1, 2, 2, 3, 5 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -96,6 +96,15 @@ public final class AnchorSmokeTest {
 					hits++;
 				} else {
 					System.out.println("  miss " + a.version + ": EP " + ep.owner + "." + ep.name + ep.desc);
+				}
+			}
+			if (a.clickMethod != null) {
+				// CLICK 形状：方法存在且体内有 PUTFIELD 主类 leftClickField（b1.7.3 W:I）。
+				if (methodShape(jf, a.clickMethod, a, Anchor.fieldName(a.leftClickField), "I")) {
+					hits++;
+				} else {
+					System.out.println("  miss " + a.version + ": CLICK " + a.clickMethod.owner + "."
+							+ a.clickMethod.name + a.clickMethod.desc);
 				}
 			}
 			return hits;

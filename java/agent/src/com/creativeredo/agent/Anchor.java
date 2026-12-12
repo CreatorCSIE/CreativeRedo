@@ -26,6 +26,10 @@ public final class Anchor {
 	/** 三元组 `owner|name|desc`：免伤重建挂点（EP 在前，只织 [0]）。 */
 	public final List<MethodRef> hurtMethods;
 	public final List<MethodRef> injectMethods;
+	/** 可空：clickMouse 早修挂点（b1.7.3 取证：Test 件 b=true 使 leftClickCounter 永不归零）。 */
+	public final MethodRef clickMethod;
+	/** 可空：主类 leftClickCounter 字段 `name:desc`（b1.7.3=W:I）。 */
+	public final String leftClickField;
 
 	Anchor(Map<String, Object> root) {
 		version = str(root.get("version"));
@@ -45,6 +49,9 @@ public final class Anchor {
 		hurtChain = str(l1.get("hurtChain"));
 		hurtMethods = refs(l1.get("hurtMethods"));
 		injectMethods = refs(l1.get("injectMethods"));
+		Object cm = l1.get("clickMethod");
+		clickMethod = cm == null ? null : new MethodRef((String) cm);
+		leftClickField = str(l1.get("leftClickField"));
 	}
 
 	/** `name:desc` → name。 */
