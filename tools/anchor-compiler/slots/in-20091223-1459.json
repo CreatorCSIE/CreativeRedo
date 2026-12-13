@@ -1,0 +1,32 @@
+{
+ "version": "in-20091223-1459",
+ "expect": "diff0",
+ "corpus": "src-minecraft-0.31-20091223-2（4A-0 对榫行）",
+ "slots": [
+  {"jsonPath": "strategy", "kind": "manual", "reason": "时代裁定（directCtor＝案卷 §1.6 全盛形态），非名槽"},
+  {"jsonPath": "layers.L1.mainClass", "kind": "class", "namedClass": "net/minecraft/client/Minecraft"},
+  {"jsonPath": "layers.L1.controllerBase", "kind": "class", "namedClass": "net/minecraft/client/controller/PlayerController"},
+  {"jsonPath": "layers.L1.creativeClass", "kind": "class", "namedClass": "net/minecraft/client/controller/PlayerControllerCreative", "note": "1223 构造点官方存活"},
+  {"jsonPath": "layers.L1.survivalClass", "kind": "class", "namedClass": "net/minecraft/client/controller/PlayerControllerSP"},
+  {"jsonPath": "layers.L1.creativeCtor", "kind": "ctorBool", "namedClass": "net/minecraft/client/controller/PlayerControllerCreative", "desc": "(Lnet/minecraft/client/Minecraft;)V"},
+  {"jsonPath": "layers.L1.ctorDesc", "kind": "ctorDesc", "namedClass": "net/minecraft/client/controller/PlayerControllerCreative", "desc": "(Lnet/minecraft/client/Minecraft;)V"},
+  {"jsonPath": "layers.L1.mainControllerField", "kind": "field", "namedClass": "net/minecraft/client/Minecraft", "named": "playerController", "desc": "Lnet/minecraft/client/controller/PlayerController;"},
+  {"jsonPath": "layers.L1.baseMcField", "kind": "field", "namedClass": "net/minecraft/client/controller/PlayerController", "named": "mc", "desc": "Lnet/minecraft/client/Minecraft;"},
+  {"jsonPath": "layers.L1.flagField", "kind": "field", "namedClass": "net/minecraft/client/controller/PlayerController", "named": "isInTestMode", "desc": "Z"},
+  {"jsonPath": "layers.L1.hurtChain", "kind": "manual", "reason": "语义标签（survivalWorld 链存活＝案卷 §3.5 时代判定），非名槽"},
+  {"jsonPath": "layers.L1.hudMethod", "kind": "methodShort", "namedClass": "net/minecraft/client/controller/PlayerControllerCreative", "named": "shouldDrawHUD", "desc": "()Z", "note": "tiny 法行缺目→desc 兜底（创造类体 ()Z 唯一）"},
+  {"jsonPath": "layers.L1.injectMethods", "kind": "manual", "reason": "1223 官方构造点存活＝空列表，无织入位可编译"},
+  {"jsonPath": "layers.L1.instanceofCreative", "kind": "count", "targets": {"creative": {"namedClass": "net/minecraft/client/controller/PlayerControllerCreative"}}},
+  {"jsonPath": "layers.L2.available", "kind": "manual", "reason": "时代判定（picker 在位，案卷 §1.6）"},
+  {"jsonPath": "layers.L2.mode", "kind": "manual", "reason": "时代判定（native 复用）"},
+  {"jsonPath": "layers.L2.pickerScreen", "kind": "class", "namedClass": "net/minecraft/client/gui/GuiCreativeInventory"},
+  {"jsonPath": "layers.L2.supplyList", "kind": "fieldDot", "namedClass": "net/minecraft/client/Session", "named": "allowedBlocks", "desc": "Ljava/util/List;"},
+  {"jsonPath": "layers.L2.entryMethod", "kind": "method", "namedClass": "net/minecraft/client/controller/PlayerControllerCreative", "named": "openInventory", "desc": "()V", "asserts": [{"type": "shape", "pattern": "new\\s+#\\d+\\s+// class net/minecraft/client/d/o$"}], "note": "desc ()V 创造类体双候选（a/d）→形状 new d/o 消歧"},
+  {"jsonPath": "layers.L2.displayMethod", "kind": "method", "namedClass": "net/minecraft/client/Minecraft", "named": "displayGuiScreen", "desc": "(Lnet/minecraft/client/gui/GuiScreen;)V"},
+  {"jsonPath": "layers.L2.slotWrite", "kind": "manual", "reason": "语义描述行（1223 树证 GuiCreativeInventory L74-86，无混淆名可钉）"},
+  {"jsonPath": "layers.L2.shapeHost", "kind": "method", "namedClass": "net/minecraft/client/controller/PlayerControllerCreative", "named": "openInventory", "desc": "()V", "asserts": [{"type": "shape", "pattern": "new\\s+#\\d+\\s+// class net/minecraft/client/d/o$"}]},
+  {"jsonPath": "layers.L2.shapeNew", "kind": "class", "namedClass": "net/minecraft/client/gui/GuiCreativeInventory"},
+  {"jsonPath": "layers.L3.available", "kind": "manual", "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）——时代判定"},
+  {"jsonPath": "layers.wear.suppress", "kind": "manual", "reason": "0131 前无耐久机制（damage-tag 案 §2）——时代判定"}
+ ]
+}

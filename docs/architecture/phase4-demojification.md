@@ -69,6 +69,16 @@ asserts 例：
 - `tools/anchor-compiler/drafts/<version>.md`＝候选表（逐槽分级＋javap 证据行），**本地对账面不入库**；转正件＝`registry/fingerprints/*.json`（`provenance` 记 `routeA-tiny:<语料行>`＋SHA1 对榫结果）。
 - **reconcile 模式**：对九金标准逐字段 diff——G2 六锚（1223/0110/0130/0630×2/b1.7.3）期望 diff=0；a1.1.2 期望 Unresolved（语料缺件）；c0.30×2 期望跳过（G1）。任何非期望差异＝工具缺陷，先修工具再谈产表。
 
+### 2.5 4A-1 对账收口记录（2026-12-13）
+
+九锚全过三门：**G2 六锚 diff=0（unresolved=0）；a1.1.2 全 28 槽 Unresolved；c0.30×2 无 slotSpec＝skip（F9）**。附对账发现（4A-2 表清批次裁定面）：
+
+1. **表缺件旗（0630×2）**：[inf-20100630-1340.json](file:///e:/4k/github-projects/CreativeRedo/java/agent/registry/fingerprints/inf-20100630-1340.json) `L3.controllerField "a:Lbb;"` 在 jar 无此字段——mc 具体类 r（=MinecraftAppletImpl，aw 唯一子类）链实测 aw.a:Z／r.a:MinecraftApplet／dd.a:Lgj;。[CreativeRedoHooks.armController](file:///e:/4k/github-projects/CreativeRedo/java/agent/src/com/creativeredo/agent/CreativeRedoHooks.java) 名面查 a 首中 r.a（final）→`f.set` 抛 IllegalAccessException（catch 只接 IAE）→外层 Throwable 静默记 FAILED——实跑 PASS 系 ENTRY 换轨承载，r11 换发是否真生效待活体日志复核。建议改钉 `b:Laj;`（aw.b＝playerController 正主，L1 已钉）或删槽。
+2. **tiny 法行漂移两活例（F6 实证）**：0630 `EntityRenderer.updateCameraAndRender` tiny 钉 a(F)V，金标准 TARGET 宿主实为 d(F)V；b1.7.3 同锚 tiny 钉 b(F)V，实物 a(F)V——两枚均由「tiny 命中＋形状体核（instanceof bt/pj）」降级 Weak＋兜底改钉，值对榫。编译器已把体核挂进 method 面通用流程。
+3. **rebuildRefs owner 约定成文**（[PickerHooks](file:///e:/4k/github-projects/CreativeRedo/java/agent/src/com/creativeredo/agent/PickerHooks.java) 消费面核正）：`iconsClass`＝静态实例持有类（0110/0130 a/c＝Tessellator，金标准名『icons』系历史误称——值同名异旗）；`iconDrawMethod` 宿主＝renderBlocksClass；`tmField` 宿主＝Minecraft。
+4. **命名质量旗（值对榫、名存疑，人工终审记档）**：0630 `gi.X:B` tiny 名=unusedMiningCooldown（金标准语义＝原生 gameMode 创造字段）；b1.7.3 `ob.b:Z` tiny 名=field_1064_b（泛化）。
+5. slotSpec 六文件落 `tools/anchor-compiler/slots/`（F4 逐版独立文件，0630 双枚不借表）；形状正则制式＝javap 注释斜杠内部名＋`\s+` 弹性列距＋MULTILINE。
+
 ## 3. 路线 B——形状匹配器（无映射/丢失版本兜底）
 
 - **范围裁剪**＝L1 主面最小闭环：主类识别（G2＝`extends` 链＋runTick 形状＋控制器构造链 `new X→invokespecial→putfield f:L基类;`；G1＝`extends java.applet.Applet implements Runnable` 判据分表，F9）＋控制器旗标字段（`b:Z` 形）＋策略槽推导（构造器死活）。L2/L3 面留 Phase 4 后账（案卷 §9.5 边界 3 的两遍制跨类图遍历成本高，且创造盘判别特征恰是被逐构建改写的部分——纯形状在 1231/0630/a1.2.0 三刀处退化，不强攻）。
