@@ -36,6 +36,32 @@ $files = @(Get-ChildItem -Recurse -Filter *.java $src | ForEach-Object { $_.Full
 & (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp "$asm;$stubClasses" -d $classes $files
 if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
 
+# --- 0223 container pass (4A-2): era-specific stub tree. IInventory net/minecraft/a/b
+# collides with the 0130 stub (stack return type a/b/k vs a/c/i, same FQCN) -> separate
+# stubs-0223 + src-0223 compiled against core classes only. Container is loaded via
+# Class.forName(newScreen) at runtime, so no compile-time coupling to core src.
+$stubs223 = Join-Path $root 'stubs-0223'
+$stub223Classes = Join-Path $out 'stubs-0223'
+New-Item -ItemType Directory -Force $stub223Classes | Out-Null
+$stub223Files = @(Get-ChildItem -Recurse -Filter *.java $stubs223 | ForEach-Object { $_.FullName })
+$stub223Files += @(Get-ChildItem -Recurse -Filter *.java (Join-Path $stubs 'org') | ForEach-Object { $_.FullName })
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -d $stub223Classes $stub223Files
+if ($LASTEXITCODE -ne 0) { throw '0223 stub javac failed' }
+$src223 = Join-Path $root 'src-0223'
+$files223 = @(Get-ChildItem -Recurse -Filter *.java $src223 | ForEach-Object { $_.FullName })
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp "$stub223Classes;$classes" -d $classes $files223
+if ($LASTEXITCODE -ne 0) { throw '0223 container javac failed' }
+# bx/k alias -> real a/b/k remap (javac type-shadows-package workaround, see tools/Relocate0223.java).
+$toolsDir = Join-Path $root 'tools'
+$toolOut  = Join-Path $out 'tools223'
+New-Item -ItemType Directory -Force $toolOut | Out-Null
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp $asm -d $toolOut (Join-Path $toolsDir 'Relocate0223.java')
+if ($LASTEXITCODE -ne 0) { throw 'Relocate0223 javac failed' }
+$c223 = @(Get-ChildItem (Join-Path $classes 'com\creativeredo\agent') -Filter 'CreativeContainer0223*.class' | ForEach-Object { $_.FullName })
+if ($c223.Count -lt 1) { throw 'CreativeContainer0223 classes missing' }
+& (Join-Path $JDK8 'java.exe') -cp "$asm;$toolOut" Relocate0223 $c223
+if ($LASTEXITCODE -ne 0) { throw 'Relocate0223 failed' }
+
 # --- relocate Cr* classes: default package -> com/creativeredo/agent (signer collision, 3B window) ---
 # b1.7.3 jar 系 Mojang 签名件：同 loader 同默认包混装未签名 Cr* ＝ SecurityException
 # （本窗 LinkCheck 实证）。字节码层允许命名包跨包继承默认包 public 类，ASM 改挂即可。

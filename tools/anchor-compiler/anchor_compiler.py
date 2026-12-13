@@ -114,17 +114,15 @@ MOD_WORDS = {"public", "protected", "private", "static", "final", "abstract",
 
 
 def _parse_member(m, simple):
-    """RE_METHOD 命中 → (name, desc)。构造器行 javap 印作 `public bt(aw);`——
-    回溯后 group1＝修饰词、group2＝类简名；或 group1＝全限定名、group2 缺（RE_CTOR 形）。"""
+    """RE_METHOD 命中 → (name, desc)。构造器行 javap 印作 `public bt(aw);`（默认包）——
+    回溯形 group1＝修饰词；全限定名构造器行由 RE_CTOR 支处理。类简名与法名同字
+    （如 a/e 的 e(float)）不是构造器——仅在 group1＝修饰词时才映射 <init>。"""
     t = m.group(1)
     if t in MOD_WORDS:
         if m.group(2) != simple:
             return None
         return ("<init>", "(" + _args_to_desc(m.group(3)) + ")V")
-    name = m.group(2)
-    if name == simple:
-        name = "<init>"
-    return (name, "(" + _args_to_desc(m.group(3)) + ")" + _tok_to_desc(t))
+    return (m.group(2), "(" + _args_to_desc(m.group(3)) + ")" + _tok_to_desc(t))
 
 
 RE_CTOR = re.compile(r"^  %s([\w.$]+)\(([^)]*)\);\s*$" % MODS)  # 全限定构造器行：类型即名（无空格分段）
@@ -543,19 +541,24 @@ def resolve_slot(tiny, jv, s, jar):
 
 
 def reconcile(gold_path, spec_path, out_md=None):
-    with open(gold_path, encoding="utf-8") as f:
-        gold = json.load(f)
     with open(spec_path, encoding="utf-8") as f:
         spec = json.load(f)
-    ver = gold["version"]
-    # F2 闸门：本地件实算 SHA1 vs 锚表钉值
-    jar = os.path.join(JARDIR, gold["jarFile"])
+    gold = None
+    if gold_path and gold_path != "-":
+        with open(gold_path, encoding="utf-8") as f:
+            gold = json.load(f)
+    ver = spec["version"] if gold is None else gold["version"]
+    jar_name = spec.get("jarFile") if gold is None else gold["jarFile"]
+    jar = os.path.join(JARDIR, jar_name)
     if not os.path.exists(jar):
         print("GATE FAIL: jar 缺件 %s" % jar)
         return 2
     real = sha1_of(jar)
-    if real != gold["jarSha1"].upper():
+    if gold is not None and real != gold["jarSha1"].upper():
         print("GATE FAIL: sha1 %s != %s（F2：对不上按不存在处理）" % (real, gold["jarSha1"].upper()))
+        return 2
+    if gold is None and spec.get("sha1") and real != spec["sha1"].upper():
+        print("GATE FAIL: sha1 %s != %s（F2 draft 钉值）" % (real, spec["sha1"].upper()))
         return 2
     # F1：corpus.json 登记行给 tiny（未登记/缺件＝无 tiny → 全 Unresolved）
     tiny_path = None
@@ -575,7 +578,7 @@ def reconcile(gold_path, spec_path, out_md=None):
         else:
             r = resolve_slot(tiny, jv, s, jar)
         match = ""
-        if r["tier"] not in ("manual", "Unresolved"):
+        if gold is not None and r["tier"] not in ("manual", "Unresolved"):
             try:
                 g = norm_gold(s["kind"], gold_get(gold, s["jsonPath"]))
             except KeyError:
@@ -599,8 +602,8 @@ def reconcile(gold_path, spec_path, out_md=None):
         rows.append((s["jsonPath"], s["kind"], named, r["tier"], r["source"],
                      r["value"], match, s.get("note", ""), r["evidence"]))
     # 报告
-    lines = ["# reconcile draft — %s" % ver, "",
-             "jar=%s sha1=%s（F2 对榫 OK）｜tiny=%s" % (gold["jarFile"], real,
+    lines = ["# %s draft — %s" % ("reconcile" if gold else "routeA", ver), "",
+             "jar=%s sha1=%s（F2 对榫 OK）｜tiny=%s" % (jar_name, real,
                                                         tiny_path or "（缺件→全 Unresolved）"),
              "", "| jsonPath | kind | named 锚 | tier | 来源 | 机器值 | 对账 | 备注/证据 |",
              "|---|---|---|---|---|---|---|---|"]
@@ -694,9 +697,9 @@ def main():
     ap.add_argument("--slots", required=True)
     ap.add_argument("--out")
     ap.add_argument("--reconcile", action="store_true")
-    ap.add_argument("--gold")
+    ap.add_argument("--gold", default="-")
     a = ap.parse_args()
-    if a.reconcile:
+    if a.reconcile or not a.jar:
         return reconcile(a.gold, a.slots, a.out)
     return main_selftest(a)
 

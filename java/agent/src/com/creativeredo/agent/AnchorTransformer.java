@@ -288,7 +288,10 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				 *  换发 `ALOAD_0 / ALOAD_0 / GETFIELD worldObj / GETFIELD playerEntity /
 				 *  IF_ACMPNE L_dmg / RETURN`——survivalWorld=false 时受害者非玩家放行进伤害段
 				 *  （创造可打实体），玩家仍早退（免伤保留）；survivalWorld=true 路径零变化（生存
-				 *  行为不动）。栈效同衡（[]→[]）。形状＝四连不符即整类作废（保守同 TARGET）。 */
+				 *  行为不动）。栈效同衡（[]→[]）。形状＝四连不符即整类作废（保守同 TARGET）。
+				 *  0223 批扩形：attackEntityFrom 返 Z 代（本窗 javap：@7 ifne/@10 iconst_0/@11 ireturn）
+				 *  ＝吞 `ICONST_0 / IRETURN` 对换发同判＋`ICONST_0 / IRETURN`（false＝未受击，语义同
+				 *  void 形早退）；中间态 st=4 缓冲，非 IRETURN 即回放透发（保守）。 */
 				private MethodVisitor dmgBypass(final String mid, MethodVisitor base) {
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						int st; // 1=worldObj 已读 2=闸字段已读 3=IFNE 已过（dmg 标签暂存）
@@ -322,23 +325,45 @@ public final class AnchorTransformer implements ClassFileTransformer {
 						@Override
 						public void visitInsn(int op) {
 							if (st == 3 && op == Opcodes.RETURN) {
-								mv.visitVarInsn(Opcodes.ALOAD, 0);
-								mv.visitVarInsn(Opcodes.ALOAD, 0);
-								mv.visitFieldInsn(Opcodes.GETFIELD, className,
-										Anchor.fieldName(anchor.dmgWorldField),
-										Anchor.fieldDesc(anchor.dmgWorldField));
-								mv.visitFieldInsn(Opcodes.GETFIELD, Anchor.refOwner(anchor.dmgPlayerField),
-										Anchor.fieldName(Anchor.refField(anchor.dmgPlayerField)),
-										Anchor.fieldDesc(Anchor.refField(anchor.dmgPlayerField)));
-								mv.visitJumpInsn(Opcodes.IF_ACMPNE, dmg);
+								emitVictimGate();
 								mv.visitInsn(Opcodes.RETURN);
 								shapeOk.add(mid);
 								st = 0;
 								dmg = null;
 								return;
 							}
+							if (st == 3 && op == Opcodes.ICONST_0) {
+								st = 4; // 返 Z 代早退对首拍（吞 ICONST_0，待 IRETURN 定夺）
+								return;
+							}
+							if (st == 4) {
+								if (op == Opcodes.IRETURN) {
+									emitVictimGate();
+									mv.visitInsn(Opcodes.ICONST_0);
+									mv.visitInsn(Opcodes.IRETURN);
+									shapeOk.add(mid);
+									st = 0;
+									dmg = null;
+									return;
+								}
+								mv.visitInsn(Opcodes.ICONST_0); // 非早退对：回放缓冲拍
+								st = 0;
+								dmg = null;
+							}
 							st = 0;
 							super.visitInsn(op);
+						}
+
+						private void emitVictimGate() {
+							mv.visitVarInsn(Opcodes.ALOAD, 0);
+							mv.visitVarInsn(Opcodes.ALOAD, 0);
+							mv.visitFieldInsn(Opcodes.GETFIELD, className,
+									Anchor.fieldName(anchor.dmgWorldField),
+									Anchor.fieldDesc(anchor.dmgWorldField));
+							mv.visitFieldInsn(Opcodes.GETFIELD, Anchor.refOwner(anchor.dmgPlayerField),
+									Anchor.fieldName(Anchor.refField(anchor.dmgPlayerField)),
+									Anchor.fieldDesc(Anchor.refField(anchor.dmgPlayerField)));
+							mv.visitJumpInsn(Opcodes.IF_ACMPNE, dmg);
 						}
 					};
 				}

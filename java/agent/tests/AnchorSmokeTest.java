@@ -29,8 +29,9 @@ public final class AnchorSmokeTest {
 		String dir = args.length > 0 ? args[0]
 				: System.getenv("APPDATA") + File.separator + ".betacraft" + File.separator + "versions";
 		String[] ids = { "c0.30-c", "c0.30-s", "in-20091223-1459", "in-20100110", "in-20100130",
-				"inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3" };
-		int[] expect = { 0, 1, 0, 2, 4, 7, 7, 8, 8 };
+				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3" };
+		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
+		int[] expect = { 0, 1, 0, 2, 4, 5, 7, 7, 8, 8 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -77,6 +78,12 @@ public final class AnchorSmokeTest {
 	private static void fail(String v, String msg) {
 		fails++;
 		System.out.println("FAIL " + v + ": " + msg);
+	}
+
+	/** owner + "name:desc" → MethodRef（containerRefs 字母面参数化用）。 */
+	private static Anchor.MethodRef mref(String owner, String nameDesc) {
+		int c = nameDesc.indexOf(':');
+		return new Anchor.MethodRef(owner + "|" + nameDesc.substring(0, c) + "|" + nameDesc.substring(c + 1));
 	}
 
 	private static int verify(Anchor a, File jar) throws Exception {
@@ -134,7 +141,8 @@ public final class AnchorSmokeTest {
 				}
 			}
 			if (a.dmgBypassMethod != null) {
-				// 0130 r5 批：DMG 伤害闸旁路——宿主法存在＋早退四连形（getfield x:Z/ifne/return）。
+				// 0130 r5 批：DMG 伤害闸旁路——宿主法存在＋早退形（getfield gate:Z/ifne/RETURN，
+				// 0223 起返 Z 代＝ifne/ICONST_0/IRETURN 对，containsDmgGate 双形并收）。
 				if (methodExists(jf, a.dmgBypassMethod) && containsDmgGate(jf, a)) {
 					hits++;
 				} else {
@@ -249,8 +257,13 @@ public final class AnchorSmokeTest {
 							+ a.l2EntryMethod.owner + "." + a.l2EntryMethod.name);
 					ok = false;
 				}
+				// drawScreen 字母面参数化（0223=a(IIF)V 带 partialTicks，本窗 javap；0130 缺省 a(II)V）。
+				String draw = "a:(II)V";
+				if (a.l2ContainerRefs != null && a.l2ContainerRefs.get("drawScreen") != null) {
+					draw = (String) a.l2ContainerRefs.get("drawScreen");
+				}
 				Anchor.MethodRef[] jm = {
-						new Anchor.MethodRef(a.l2PickerBase + "|a|(II)V"),
+						mref(a.l2PickerBase, draw),
 						new Anchor.MethodRef(a.l2PickerBase + "|a|(III)V"),
 						new Anchor.MethodRef(a.l2PickerBase + "|a|(CI)V"),
 						new Anchor.MethodRef(a.l2PickerBase + "|a|(Lnet/minecraft/client/d;II)V"),
@@ -301,10 +314,18 @@ public final class AnchorSmokeTest {
 						fail(a.version, "L2 slot ctor absent: " + sc + "." + cr.get("slotCtorDesc"));
 						ok = false;
 					}
-					// h 覆写/字段面：d()V＋c()V 钩在位，a/i:I＋j:Ljava/util/List; 三字段在位。
-					if (!methodExists(jf, new Anchor.MethodRef(gc + "|d|()V"))
-							|| !methodExists(jf, new Anchor.MethodRef(gc + "|c|()V"))) {
-						fail(a.version, "L2 GuiContainer hooks absent: " + gc + ".c()/d()");
+					// h 覆写/字段面：背景＋前景钩在位（字母面参数化——0130=d/c，0223=d/e_，
+					// 本窗 javap c/a/j 实物：c()＝public final ()Z 异型不撞），a/i:I＋j:Ljava/util/List; 三字段在位。
+					String bg = (String) cr.get("bgHook");
+					String fg = (String) cr.get("fgHook");
+					if (bg == null) {
+						bg = "d:()V";
+					}
+					if (fg == null) {
+						fg = "c:()V";
+					}
+					if (!methodExists(jf, mref(gc, bg)) || !methodExists(jf, mref(gc, fg))) {
+						fail(a.version, "L2 GuiContainer hooks absent: " + gc + "." + bg + "/" + fg);
 						ok = false;
 					}
 					if (!fieldExists(jf, gc, "a", "I") || !fieldExists(jf, gc, "i", "I")
@@ -658,9 +679,16 @@ public final class AnchorSmokeTest {
 						@Override
 						public void visitInsn(int op) {
 							if (st[0] == 2 && op == Opcodes.RETURN) {
+								found[0] = true; // V 代裸 RETURN 早退（0130 形）
+								st[0] = 0;
+							} else if (st[0] == 2 && op == Opcodes.ICONST_0) {
+								st[0] = 3; // Z 代早退对前沿（0223：false 返回）
+							} else if (st[0] == 3 && op == Opcodes.IRETURN) {
 								found[0] = true;
+								st[0] = 0;
+							} else {
+								st[0] = 0;
 							}
-							st[0] = 0;
 						}
 					};
 				}

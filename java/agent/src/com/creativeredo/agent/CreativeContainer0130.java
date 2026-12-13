@@ -118,7 +118,7 @@ public final class CreativeContainer0130 extends h implements CreativeClickSink 
 			this.dragging = false;
 		}
 		this.prevDown = down;
-		if (this.dragging) {
+		if (this.dragging && maxOffset() > 0) {
 			this.scroll = clamp((my - (y0 + 8)) / (162.0F - 16.0F));
 			this.shop.offset = pageOffset();
 		}
@@ -201,20 +201,27 @@ public final class CreativeContainer0130 extends h implements CreativeClickSink 
 		return true;
 	}
 
-	/** WHEEL 转交（stealWheel 已判 sink）：Cr* 滚轮分页同式。 */
+	/** WHEEL 转交（stealWheel 已判 sink）：每格＝一行（maxOffset 等分）。
+	 *  单页（供给表装得下 72 槽）＝滚轮不动作——0223 r02 实跑勘正通病回修（用户口令
+	 *  2026-12-13）：旧 pageCount=size/8-9+1 钳 1 制⇒轮一格 scroll 0↔1 跳满轨＋
+	 *  物品粒度偏移吞首行（＝0223「两个滑动点/石头消失」同源缺陷）。 */
 	public void creativeWheel(int wheel) {
-		this.scroll = clamp(this.scroll + (wheel > 0 ? -1.0F : 1.0F) / pageCount());
+		if (maxOffset() == 0) {
+			return;
+		}
+		this.scroll = clamp(this.scroll + (wheel > 0 ? -1.0F : 1.0F) / maxOffset());
 		this.shop.offset = pageOffset();
 	}
 
-	/** Cr* pageCount 同式（8 列制）：size/8-9+1。 */
-	private int pageCount() {
-		int pages = items.size() / COLS - ROWS + 1;
-		return pages < 1 ? 1 : pages;
+	/** 可滚行数（蓝本 fillPage 行级语义等价式）：ceil(size/COLS)-ROWS，≤0＝单页。 */
+	private int maxOffset() {
+		int rows = (items.size() + COLS - 1) / COLS;
+		int m = rows - ROWS;
+		return m < 0 ? 0 : m;
 	}
 
 	private int pageOffset() {
-		int off = (int) (this.scroll * pageCount() + 0.5D);
+		int off = (int) (this.scroll * maxOffset() + 0.5D);
 		return off < 0 ? 0 : off;
 	}
 
@@ -259,7 +266,8 @@ public final class CreativeContainer0130 extends h implements CreativeClickSink 
 		}
 
 		private Object blockAt(int slot) {
-			int idx = slot + offset;
+			// 行级页偏移（蓝本 col+(row+off)*8 ＝ slot+off*COLS 同式，0223 r02 勘正回修）。
+			int idx = slot + offset * COLS;
 			return idx >= 0 && idx < items.size() ? items.get(idx) : null;
 		}
 	}

@@ -1,0 +1,70 @@
+{
+  "version": "in-20100223",
+  "indexState": "原始",
+  "jarFile": "in-20100223.jar",
+  "jarSha1": "801CE486BB7FD1B43A56BC5D226DFB1370C08678",
+  "era": "indev",
+  "strategy": "allocateInstance+manualFields",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/d",
+      "controllerBase": "net/minecraft/client/d/a",
+      "creativeClass": "net/minecraft/client/d/c",
+      "survivalClass": "net/minecraft/client/d/b",
+      "creativeCtor": false,
+      "ctorDesc": "(Lnet/minecraft/client/d;)V",
+      "mainControllerField": "a:Lnet/minecraft/client/d/a;",
+      "baseMcField": "a:Lnet/minecraft/client/d;",
+      "flagField": "b:Z",
+      "manualFields": ["c:Lnet/minecraft/a/a/b;=null"],
+      "hurtChain": "survivalWorld",
+      "hudMethod": "d:()Z",
+      "injectMethods": ["net/minecraft/client/d|<init>|(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"],
+      "instanceofCreative": { "creative": 4 },
+      "entityTargetMethod": "net/minecraft/client/a/e|e|(F)V",
+      "dmgBypassMethod": "net/minecraft/a/c/e|a|(Lnet/minecraft/a/c/b;I)Z",
+      "dmgWorldField": "d:Lnet/minecraft/a/a/g;",
+      "dmgGateField": "z:Z",
+      "dmgPlayerField": "net/minecraft/a/a/g|y:Lnet/minecraft/a/c/e;",
+      "notes": "routeA-tiny 首产锚（4A-2 批，编译器 draft 30E/10W/0U＋人工终审转正）。同 0130 代字母漂移活例（F6）：控制器谱 d/a-d/c（0130=c/a-c/c）、EntityLiving=a/c/e（0130=a/b/d）、World=a/a/g（0130=a/a/f）、survivalWorld 位＝z（0130=x）、playerEntity 位＝y 声明型 EntityLiving（0130=w 声明型 Entity）、ItemStack=a/b/k（0130=a/c/i）、GuiScreen=c/i（0130=b/j）——锚表全字段独立钉，不复用 0130 字母。剥构造器窗（0.28～0414）延及 0223：d/c 无 <init>（本窗 javap 实证），自有字段 c:Lnet/minecraft/a/a/b;(MobSpawner) 留 null；法面 a(a.c.e.a)V/d()Z/a(a.a.g)V/c()V，()Z 唯一＝d（hudMethod＝shouldDrawHUD，兜底声明面）。instanceof d/c 全 jar=4（本窗复扫）：d.a(I)V×1（clickMouse 冷却旁路，原生豁免零织入）、d.f()V×1（runTick 存/load 键门，原生豁免）、a/e.e(F)V×2（双门同体）。**TARGET 宿主＝a/e|e|(F)V**（private，本窗 javap 定夺）：a/e 类 (F)V 法面七枚（b/c/d/a/e/f＋返回 a.d.a 的 b），tiny named 命中 a(F)V（public final）法体不含 instanceof 形状⇒形状兜底钉 e——@237 instanceof d/c+ifeq＝reach-32 门（不碰，同 0130 @530）、@458 instanceof d/c+ifne＝攻击门（TARGET 吞对换 POP＝解锁实体索敌，同 0130 @756 形制；d.v:Lnet/minecraft/a/d/c;＝MOP 写点在闸内）。DMG 早退形（a/c/e.a(La/c/b;I)Z 本窗 javap）：`@1 getfield d:Lnet/minecraft/a/a/g;/@4 getfield z:Z/@7 ifne 12/@10 iconst_0/@11 ireturn`——**返 Z 代形**（0130 返 V 代＝裸 RETURN）⇒本批 AnchorTransformer.dmgBypass 扩形（吞 ICONST_0/IRETURN 对换发同判＋false 早退），织入语义同 r5 裁定（受害者非玩家放行、玩家免伤保留、survivalWorld=true 路径零变化）。dmgWorldField d:Lnet/minecraft/a/a/g; 声明在 Entity=a/c/b（兜底沿声明面 desc 唯一）；dmgPlayerField World.y 声明型 EntityLiving（运行时 EP＝g/a extends a/c/e/a extends a/c/e，引用比较同 0130 语义成立）。injectMethods＝d.<init>(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V 声明面命中（Weak＝tiny 不映射 ctor 参数面，javap 实证）。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "container",
+      "entryMethod": "net/minecraft/client/d|f|()V",
+      "entryGui": "net/minecraft/client/c/a/f",
+      "guiCtorDesc": "(Lnet/minecraft/a/b;)V",
+      "entryPlayerField": "f:Lnet/minecraft/client/g/a;",
+      "entryInventoryField": "net/minecraft/client/g/a|b:Lnet/minecraft/a/c/e/b;",
+      "newScreen": "com/creativeredo/agent/CreativeContainer0223",
+      "containerRefs": {
+        "guiContainer": "net/minecraft/client/c/a/j",
+        "slotClass": "net/minecraft/client/c/a/g",
+        "slotCtorDesc": "(Lnet/minecraft/client/c/a/j;Lnet/minecraft/a/b;III)V",
+        "invIface": "net/minecraft/a/b",
+        "stackClass": "net/minecraft/a/b/k",
+        "blockClass": "net/minecraft/a/a/b/x",
+        "clickMethod": "net/minecraft/client/c/a/j|a|(III)V",
+        "carriedField": "l:Lnet/minecraft/a/b/k;",
+        "screenField": "o:Lnet/minecraft/client/c/i;",
+        "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
+        "bgHook": "d:()V",
+        "fgHook": "e_:()V",
+        "drawScreen": "a:(IIF)V"
+      },
+      "pickerBase": "net/minecraft/client/c/i",
+      "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/c/i;)V",
+      "supplyList": "net/minecraft/client/l.a:Ljava/util/List;",
+      "shapeHost": "net/minecraft/client/d|f|()V",
+      "shapeNew": "net/minecraft/client/c/a/f",
+      "rebuildRefs": {
+        "tmField": "m:Lnet/minecraft/client/a/k;",
+        "tmLoadMethod": "a:(Ljava/lang/String;)I"
+      },
+      "notes": "【r2 补钉（本窗实跑首验）】b1.8 切片背景首跑回落平涂＝PickerHooks.texture 唯一通道走 rebuildRefs（ref() 落 l2RebuildRefs，缺失即 IllegalStateException「picker rebuildRefs absent」实跑日志钉死）⇒本锚补登 tmField/tmLoadMethod 两键（盘类触面＝supply()+texture() 仅此，0110 谱其余 rebuildRefs 键本代不触＝不登不取证，AGENTS.md 锚表纪律）：本窗 javap 实证 主类 d 全字段面唯一 client/a/* 型＝m:Lnet/minecraft/client/a/k;（0130 tm=m:a/i 字母漂移活例）；a/k＝TextureManager 形（HashMap 双缓存 a/b＋IntBuffer c＋ctor(Lclient/q;)V），(String)I 返 int 单参声明面唯一＝a（双参 a(String,String)I 异 desc 不撞）。承 0130 收口制式＝容器形盘（mode=container，r7 裁定）：0124+ 容器代，GuiInventory c/a/f ctor(La/b;)V 与原生盘同形⇒CreativeContainer0223 直链实例化（本批新制盘类，仿 CreativeContainer0130——0223 字母体系≠0130，盘类 import 面独立钉）。ENTRY 换轨＝主类 runTick d.f()V 背包键分支（shape 断言 Mouse.getEventDWheel 命中＝法体在位，同 0130 制式）；SP 回落原生 c/a/f（creativeActive=false）。现靶链＝NEW c/a/f/DUP/ALOAD0/GETFIELD d.f(Lg/a;)/GETFIELD g/a.b(La/c/e/b;)/INVOKESPECIAL c/a/f.<init>(La/b;)V/INVOKEVIRTUAL d.a(Lc/i;)V（hasF2 双跳无 F3，同 0130 构）。entryInventoryField g/a.b:La/c/e/b; 声明在 EntityPlayer=a/c/e/a（兜底声明面 desc 唯一＝Weak，运行时沿链 getfield 语义成立）。clickMethod＝c/a/j.a(III)V（本窗 javap：(III)V 唯一＝protected final，CSLOT 首插守卫 containerClick 同 0130 r8 制式）；carriedField c/a/j.l:La/b/k;（0130 实证 h.l＝private⇒盘类侧反射按类型定位声明面唯一非 static ItemStack 型字段，制式沿用）；screenField d.o:Lc/i;；WHEEL＝runTick getEventDWheel 读点换装 stealWheel（同 0130 r8 勘正：runTick 全局吞轮为热键栏滚动，屏侧轮询不可得）。wheelCall＝org/lwjgl/input/Mouse.getEventDWheel()I 外部面 jar 内不可核＝Weak（引用侧由 shapeHost 断言核）。supplyList＝l.a:Ljava/util/List;（Session.registeredBlocksList 精选名单，r8b 用户裁定维持不换全表——0223 同 0130 时代语义，补齐/剔除面 Phase 5 议题）。pickerBase c/i（GuiScreen）；displayMethod d.a(Lc/i;)V。钩位字母漂移三键入 containerRefs（本窗 javap c/a/j＋c/i 实物，冒烟表参数化消费，0130 缺省回落其字母）：GuiContainer 谱 c/a/j 背景钩＝d()V（protected abstract）、前景钩＝**e_()V**（0130=c()V——0223 c()＝public final ()Z 异型不撞）；字段面 a:I/i:I/j:Ljava/util/List; 同 0130 字母（实证）；GuiScreen c/i drawScreen＝**a(IIF)V**（0130=a(II)V，partialTicks 参在位＝容器代形），mouseClicked a(III)V/keyPressed a(CI)V/init a(Ld;II)V 同形。L3 不入（容器代制式，谱系隔离承 phase2 spec §3 条款 5）。"
+    },
+    "L3": { "available": false, "reason": "容器盘不入 L3 字段组（phase2 spec §3 条款 5 谱系隔离仍守）——收口制式＝容器形，落 L2 mode=container 承载（承 0130 r7 裁定），与 a1.1.2/0630 的 L3 协议名面不同代不混用" },
+    "wear": { "suppress": true, "anchor": "net/minecraft/a/b/k|b|(I)V", "damageField": "d:I", "reason": "damage-tag 引入窗 (20100130,20100131-2244] 罩 0223（damage-tag 案 §2；案卷 §9.2 必做条款）——0130 锚 wear 无面（窗前沿），0223 起适用。本窗 javap＋编译器 shape 断言实证：a/b/k.b(I)V 法体含 putfield d:I（itemDamage 累加形＝§9.5 指令形状锚，tiny 双命中 b/damageItem＋d/itemDamage）＝GATE 挂点（spec phase3 §3 条款 4，法返 V 首插 creativeActive()⇒RETURN 与 0630/a1.1.2 同形）" }
+  },
+  "provenance": "routeA-tiny:src-minecraft-indev-20100223（4A-0 对榫行，考古仓语料）＋4A-2 本窗（2026-12-13）：F2 双榫 jar 实算 SHA1=801CE486…C08678 对 corpus 登记一致（原始件）；anchor_compiler draft 表 exact=30 weak=10 unresolved=0（tools/anchor-compiler/slots/in-20100223.json 制式＝0130 金标准槽谱），Weak 十枚逐槽人工终审（兜底/计数/外部面，制式同 0130 转正判例）；关键翻案＝entityTargetMethod tiny named=a 法体无形状→兜底钉 e(F)V（本窗 javap 七枚 (F)V 逐一核）＋DMG 返 Z 代扩形（AnchorTransformer.dmgBypass st=4 缓冲支）。"
+}
