@@ -29,10 +29,11 @@ import org.objectweb.asm.Opcodes;
 public final class AnchorTransformer implements ClassFileTransformer {
 
 	private static final String HOOKS = "com/creativeredo/agent/CreativeRedoHooks";
+	private static final String PICKER = "com/creativeredo/agent/PickerHooks";
 
 	private final Anchor anchor;
 	private final boolean verbose;
-	/** owner -> method name|desc -> 注入种别（INSTALL / HURT）。 */
+	/** owner -> method name|desc -> 注入种别（INSTALL / HURT / CLICK / RETARGET）。 */
 	private final Map<String, Map<String, String>> targets = new HashMap<String, Map<String, String>>();
 	private final String mcFieldName;
 	private final String mcFieldDesc;
@@ -55,6 +56,11 @@ public final class AnchorTransformer implements ClassFileTransformer {
 		if (anchor.clickMethod != null) {
 			Anchor.MethodRef cm = anchor.clickMethod;
 			key(cm.owner, cm.name, cm.desc, "CLICK");
+		}
+		// Phase 2 锚 4（0110 rebuild）：B/I 键现靶法体整体替换（spec §3 条款 4，只改方法体）。
+		if (anchor.l2Available && "rebuild".equals(anchor.l2Mode) && anchor.l2RetargetMethod != null) {
+			Anchor.MethodRef rm = anchor.l2RetargetMethod;
+			key(rm.owner, rm.name, rm.desc, "RETARGET");
 		}
 	}
 
@@ -100,7 +106,31 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					if ("CLICK".equals(kind)) {
 						return clickFix(mid, base);
 					}
+					if ("RETARGET".equals(kind)) {
+						return retargetBody(mid, base);
+					}
 					return installTail(mid, base);
+				}
+
+				/** rebuild 现靶法体整体替换为单调用 PickerHooks.openPicker(self, version)——
+				 *  原指令全部吞掉（只改方法体，AGENTS.md 织入 2）；形状验证＝原体内 new shapeNew 健在。 */
+				private MethodVisitor retargetBody(final String mid, MethodVisitor base) {
+					base.visitCode();
+					base.visitVarInsn(Opcodes.ALOAD, 0);
+					base.visitLdcInsn(anchor.version);
+					base.visitMethodInsn(Opcodes.INVOKESTATIC, PICKER, "openPicker",
+							"(Ljava/lang/Object;Ljava/lang/String;)V", false);
+					base.visitInsn(Opcodes.RETURN);
+					base.visitMaxs(0, 0);
+					base.visitEnd();
+					return new MethodVisitor(Opcodes.ASM9) {
+						@Override
+						public void visitTypeInsn(int opcode, String type) {
+							if (opcode == Opcodes.NEW && anchor.l2ShapeNew.equals(type)) {
+								shapeOk.add(mid);
+							}
+						}
+					};
 				}
 
 				/** b1.7.3 时代取证：Test 件 ctor 置 b=true 后主类 func_6473_a 整门短路，
@@ -187,9 +217,18 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				return null;
 			}
 			for (String mk : hit) {
-				if (!shapeOk.contains(className + "." + mk) && "INSTALL".equals(kinds.get(mk))) {
+				if (shapeOk.contains(className + "." + mk)) {
+					continue;
+				}
+				String kind = kinds.get(mk);
+				if ("INSTALL".equals(kind)) {
 					AnchorRegistry.log(verbose, "SKIP " + className + "." + mk + ": shape not confirmed");
 					targets.get(className).remove(mk); // 本会话不再尝试该点
+				} else if ("RETARGET".equals(kind)) {
+					// 替换体已写入 cw——整类作废返回原始字节，绝不动形状不符的现靶。
+					AnchorRegistry.log(verbose, "SKIP " + className + "." + mk
+							+ ": retarget shape not confirmed (class untouched)");
+					return null;
 				}
 			}
 			AnchorRegistry.log(verbose, "WROTE " + className + " (" + hit.size() + " method(s))");

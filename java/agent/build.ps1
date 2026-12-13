@@ -25,8 +25,15 @@ if ($asmSha -ne '073d7b3086e14beb604ced229c302feff6449723') { throw "asm-9.7.jar
 # --- compile ---
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $classes | Out-Null
+# Compile-time stubs (0110 GuiScreen lineage; phase2 spec section 7 route a) -> out/stubs only, never jarred.
+$stubs = Join-Path $root 'stubs'
+$stubClasses = Join-Path $out 'stubs'
+New-Item -ItemType Directory -Force $stubClasses | Out-Null
+$stubFiles = @(Get-ChildItem -Recurse -Filter *.java $stubs | ForEach-Object { $_.FullName })
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -d $stubClasses $stubFiles
+if ($LASTEXITCODE -ne 0) { throw 'stub javac failed' }
 $files = @(Get-ChildItem -Recurse -Filter *.java $src | ForEach-Object { $_.FullName })
-& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp $asm -d $classes $files
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp "$asm;$stubClasses" -d $classes $files
 if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
 
 # --- anchor resources (fingerprints/*.json -> jar resources; route A data, AGENTS.md 锚表纪律) ---

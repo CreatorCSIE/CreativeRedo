@@ -37,7 +37,7 @@
 |---|---|---|
 | Phase 0 | 骨架＋构建链＋premain 冒烟 | ✅ 实跑通过（2026-12-12，[证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase0-smoke/run-record.md)） |
 | Phase 1 | L1 特权层 × 锚表示例版（0.30 / 1223 / 0110 / 0630 / a1.1.2 / b1.7.3 六锚） | ✅ 六锚实跑全过（2026-12-12，四策略全路线贯通；[b1.7.3 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase1-b1.7.3/run-record.md)含 Test 身份勘误＋CLICK 早修取证；0630-1835 同族未跑） |
-| Phase 2 | L2 picker 层（0.30 原类复用＋0.31+ 等价物） | ⬜ |
+| Phase 2 | L2 picker 层（0.30 原类复用＋0.31+ 等价物） | ✅ 四锚实跑全过（2026-12-13，复用×2＋纯切×1＋重建×1；[锚 4 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase2-in-20100110/run-record.md)含 RETARGET 首战＋v5～v15 视觉勘误链） |
 | Phase 3 | L3 容器层（0131+ 三增量）＋耐久抑制单点 | ⬜ |
 | Phase 4 | 去指纹化收口：路线 A 映射数据化（Ornithe tiny）＋路线 B 形状匹配兜底（丢失版本），案卷 §9.5 | ⬜ |
 

@@ -1,0 +1,42 @@
+{
+  "version": "c0.30-s",
+  "indexState": "原始",
+  "jarFile": "c0.30-s.jar",
+  "jarSha1": "619EA74C6D0AE5C0125D1E31E299105E100139AB",
+  "era": "classic",
+  "strategy": "allocateInstance+manualFields",
+  "layers": {
+    "L1": {
+      "mainClass": "com/mojang/minecraft/l",
+      "controllerBase": "com/mojang/minecraft/d/b",
+      "creativeClass": "com/mojang/minecraft/d/a",
+      "survivalClass": "com/mojang/minecraft/d/c",
+      "creativeCtor": false,
+      "ctorDesc": "(Lcom/mojang/minecraft/l;)V",
+      "mainControllerField": "a:Lcom/mojang/minecraft/d/b;",
+      "baseMcField": "a:Lcom/mojang/minecraft/l;",
+      "flagField": "b:Z",
+      "manualFields": [],
+      "hurtChain": "survivalWorld",
+      "hudMethod": "b:()Z",
+      "injectMethods": ["com/mojang/minecraft/l|<init>|(Ljava/awt/Canvas;Lcom/mojang/minecraft/MinecraftApplet;IIZ)V"],
+      "instanceofCreative": { "creative": 5 },
+      "notes": "-s 剥构造器窗口（对偶 -c，案卷 §6）：d/a 无 <init>、全 jar 0 new d/a，官方主类 <init> 只 new d/c→putfield a（本窗 javap 实证）。allocateInstance 后手写基类 a=mc、b=true；d/a 类体零自有字段（javap 实证 manualFields 空）。d/b.a 为 protected final——Phase 1 fieldOf 层级遍历已实证可写（0110 同款）。免伤链 survivalWorld 活（0227 前，案卷 §3.5）⇒ 注入件类体自带，零额外织入。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "allocate",
+      "pickerScreen": "com/mojang/minecraft/e/d",
+      "supplyList": "com/mojang/minecraft/a.a:Ljava/util/List;",
+      "entryMethod": "com/mojang/minecraft/d/b|a|()V",
+      "displayMethod": "com/mojang/minecraft/l|a|(Lcom/mojang/minecraft/e/o;)V",
+      "slotWrite": "com/mojang/minecraft/player/Inventory|replaceSlot|(I)V",
+      "shapeHost": "com/mojang/minecraft/d/a|a|()V",
+      "shapeNew": "com/mojang/minecraft/e/d",
+      "notes": "纯切模式＝L1 allocate d/a 覆写 l.a 后，picker 随类体零织入（spec §3 条款 2）。本窗 javap：d/a.a()V 体内 new e/d→l.a(e/o)V 健在；B 键路同锚 1（主类事件环基类多态 d/b.a()V）。"
+    },
+    "L3": { "available": false, "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）" },
+    "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2）" }
+  },
+  "provenance": "案卷 §6 对偶件 SHA1 钉值＝本窗实测一致（619EA74C…39AB）；javap 复核 2026-12-13：d/a 无 init＋四方法形、d/b ctor(l)V＋a protected final/b Z 谱、d/c ctor 活＋私有字段群、主类 <init> new d/c、l.a public d.b 字段、d/a.a()V new e/d→l.a(e/o)V。"
+}

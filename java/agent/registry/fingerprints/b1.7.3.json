@@ -27,7 +27,7 @@
       "entityClasses": { "player": "gs", "entityLiving": "ls", "entity": "sn", "world": "fd" },
       "notes": "Beta 形态（案卷 §0 第 5 条反射直通；实跑勘误 2026-12-12 树证 src-minecraft-beta-1.7.3）：b1.6.6 起 Creative 整删——本 jar 无 Creative 控制器件，可恢复的历史形态＝**Test 模式**。身份钉正：pj=PlayerControllerTest（五连 ctor 置 b=true/b(gs)V 九格回填/d()Z→false/a(fd)V→super/c()V 空，与树逐行合）；xk=PlayerControllerMP（ctor (Minecraft,NetClientHandler) 双参）；nb=NetClientHandler（a(Lnz)V new xk→putfield c＝MP 赋值点）；fj=IntegratedServer（a(ke)V new os→putfield c＝SP 赋值点）；rq=SP 世界列表加载流（e(I)V new os→putfield c）。全 jar PUTFIELD Minecraft.c 扫描＝恰此三点无漏。实跑 FAIL 取证→CLICK 修复：Test ctor b=true 使 func_6473_a 整门短路，leftClickCounter 只在松键归零＝进世界置 10000 后左键全哑 ~10000 tick（树证 Minecraft L746/L770-772/L993）——clickMouse a(I)V 首插「控制器 b=true⇒W=0」早修（只改方法体，案卷 §9.2 L425 伪创造转真路线）。免伤＝EP gs.a(Lsn;I)Z 早退重建（旧签名 attackEntityFrom(Entity,int)，DamageSource 系 b1.8 引入——b18-baseline 对照点）。MCWorldAgent b1.7.3.json 在册谱互证：EP=gs/EL=ls/Entity=sn/World=fd/iframesF=by ✓。"
     },
-    "L2": { "available": false, "reason": "Phase 2 批" },
+    "L2": { "available": false, "reason": "容器路线＝Phase 3（plan §3.3；b1.8 物品栏语义＝容器移植主目标，plan §6.5）；registeredBlocks 与 pj.b(gs)V 九格回填同源供 L3 数据源" },
     "L3": { "available": false, "reason": "Phase 3 批（Beta 系主目标区间，plan §6.5）" },
     "wear": { "suppress": false, "anchor": null, "reason": "damageItem 在（isDmgF=d 谱，MCWorldAgent 在册），抑制属 Phase 3" }
   },

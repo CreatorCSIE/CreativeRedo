@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** 锚表 JSON 的内存形状（spec §3 定稿字段面；L2/L3/wear 本批不读）。 */
+/** 锚表 JSON 的内存形状（Phase 1 spec §3 L1 字段面＋Phase 2 spec §3 L2 字段面；L3/wear 不读）。 */
 public final class Anchor {
 
 	public final String version;
@@ -30,6 +30,20 @@ public final class Anchor {
 	public final MethodRef clickMethod;
 	/** 可空：主类 leftClickCounter 字段 `name:desc`（b1.7.3=W:I）。 */
 	public final String leftClickField;
+	/** L2 picker 面（spec phase2 §3 定稿；缺层＝false）。 */
+	public final boolean l2Available;
+	public final String l2Mode;
+	public final String l2PickerScreen;
+	public final String l2PickerBase;
+	public final String l2SupplyList;
+	public final Anchor.MethodRef l2EntryMethod;
+	public final Anchor.MethodRef l2DisplayMethod;
+	public final String l2SlotWrite;
+	public final Anchor.MethodRef l2RetargetMethod;
+	public final String l2NewScreen;
+	public final Anchor.MethodRef l2ShapeHost;
+	public final String l2ShapeNew;
+	public final Map<String, Object> l2RebuildRefs;
 
 	Anchor(Map<String, Object> root) {
 		version = str(root.get("version"));
@@ -52,12 +66,33 @@ public final class Anchor {
 		Object cm = l1.get("clickMethod");
 		clickMethod = cm == null ? null : new MethodRef((String) cm);
 		leftClickField = str(l1.get("leftClickField"));
+		Object l2o = map(root.get("layers")).get("L2");
+		Map<String, Object> l2 = l2o instanceof Map ? map(l2o) : null;
+		l2Available = l2 != null && Boolean.TRUE.equals(l2.get("available"));
+		l2Mode = l2 == null ? null : str(l2.get("mode"));
+		l2PickerScreen = l2 == null ? null : str(l2.get("pickerScreen"));
+		l2PickerBase = l2 == null ? null : str(l2.get("pickerBase"));
+		l2SupplyList = l2 == null ? null : str(l2.get("supplyList"));
+		l2SlotWrite = l2 == null ? null : str(l2.get("slotWrite"));
+		l2EntryMethod = l2 == null || l2.get("entryMethod") == null ? null : new MethodRef((String) l2.get("entryMethod"));
+		l2DisplayMethod = l2 == null || l2.get("displayMethod") == null ? null : new MethodRef((String) l2.get("displayMethod"));
+		l2RetargetMethod = l2 == null || l2.get("retargetMethod") == null ? null : new MethodRef((String) l2.get("retargetMethod"));
+		l2NewScreen = l2 == null ? null : str(l2.get("newScreen"));
+		l2ShapeHost = l2 == null || l2.get("shapeHost") == null ? null : new MethodRef((String) l2.get("shapeHost"));
+		l2ShapeNew = l2 == null ? null : str(l2.get("shapeNew"));
+		Object rr = l2 == null ? null : l2.get("rebuildRefs");
+		l2RebuildRefs = rr instanceof Map ? map(rr) : null;
 	}
 
 	/** `name:desc` → name。 */
 	public static String fieldName(String nameDesc) {
 		int c = nameDesc.indexOf(':');
 		return c < 0 ? nameDesc : nameDesc.substring(0, c);
+	}
+
+	/** `name:desc` → name（方法面同形助手）。 */
+	public static String methodName(String nameDesc) {
+		return fieldName(nameDesc);
 	}
 
 	static String str(Object o) {

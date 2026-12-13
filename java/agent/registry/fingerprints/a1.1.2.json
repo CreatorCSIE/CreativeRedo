@@ -25,7 +25,7 @@
       "entityClasses": { "player": "dm", "entityLiving": "ge", "entity": "kh", "world": "cn" },
       "notes": "Alpha 形态：il ctor 活但全 jar 0 new il（本窗 ASM 实证）；hq 基类 a:Minecraft+b:Z ✓。官方构造点不在主类（主类 abstract，字段 b:Lhq;）：SP=jq.c(I)V new ia、MP=gy.a(Lhp;)V new nj——两赋值点尾插 install。免伤链灭失（0227+）⇒ EP dm.a(Lkh;I)Z 早退重建。instanceof il×4 全 jar（iq.a(F)V×2＋Minecraft.a(I)V＋s()V）＝判定残骸钉类（案卷 §5.2）。"
     },
-    "L2": { "available": false, "reason": "Phase 2 批" },
+    "L2": { "available": false, "reason": "容器路线＝Phase 3（plan §3.3）；Session.registeredBlocksList 仍在册（a1.1.2 28 项）供 L3 数据源" },
     "L3": { "available": false, "reason": "Phase 3 批（Alpha 容器基础在，案卷 §1.7）" },
     "wear": { "suppress": false, "anchor": null, "reason": "damageItem 语义在（0131+），抑制属 Phase 3" }
   },

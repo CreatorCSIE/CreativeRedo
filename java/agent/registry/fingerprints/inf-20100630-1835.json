@@ -24,7 +24,7 @@
       "entityClasses": { "player": "gi", "entityLiving": "ka", "entity": "eq", "world": "fe" },
       "notes": "同族双件之一（-1340 同谱，本窗抽查 bt/aj/aw.b/ka.a 四件同形）。实跑验收取 -1340 一枚关账，本枚记「同族未跑」（spec §7）。"
     },
-    "L2": { "available": false, "reason": "Phase 2 批" },
+    "L2": { "available": false, "reason": "容器路线＝Phase 3（plan §3.3，同 -1340 谱）" },
     "L3": { "available": false, "reason": "Phase 3 批" },
     "wear": { "suppress": false, "anchor": null, "reason": "同 -1340" }
   },

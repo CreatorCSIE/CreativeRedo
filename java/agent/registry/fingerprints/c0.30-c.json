@@ -22,7 +22,18 @@
       "instanceofCreative": { "creative": 5, "survival": 1 },
       "notes": "-c 原生创造：主类 <init> 即 new d/a→putfield a，官方构造点存活，agent 零织入（基线验证锚）。案卷记名 l/d/a 为 com/mojang/minecraft/ 下缩写路径（本窗 jar tf 实证）。"
     },
-    "L2": { "available": false, "reason": "Phase 2 批（0.30 复用原生 BlockSelectionScreen=e/d＋User.creativeTiles，案卷 §1.6）" },
+    "L2": {
+      "available": true,
+      "mode": "native",
+      "pickerScreen": "com/mojang/minecraft/e/d",
+      "supplyList": "com/mojang/minecraft/a.a:Ljava/util/List;",
+      "entryMethod": "com/mojang/minecraft/d/b|a|()V",
+      "displayMethod": "com/mojang/minecraft/l|a|(Lcom/mojang/minecraft/e/o;)V",
+      "slotWrite": "com/mojang/minecraft/player/Inventory|replaceSlot|(I)V",
+      "shapeHost": "com/mojang/minecraft/d/a|a|()V",
+      "shapeNew": "com/mojang/minecraft/e/d",
+      "notes": "原生复用零织入（spec §3 条款 1）：盘 e/d ctor 活、User.creativeTiles（com/mojang/minecraft/a.a）<clinit> 恰 42 add、B 键路＝主类事件环 k.n.j.b 比对→controller.d/b.a()V（基类多态，d/a.a()V 体内 new e/d→l.a(e/o)V）、落格 Inventory.replaceSlot(I)V（player/Inventory 未混淆，slots/count/selected public）。案卷 §1.6／本窗 javap 2026-12-13。"
+    },
     "L3": { "available": false, "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）" },
     "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2 引入窗）" }
   },
