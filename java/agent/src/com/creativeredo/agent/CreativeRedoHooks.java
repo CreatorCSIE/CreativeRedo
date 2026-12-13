@@ -61,9 +61,84 @@ public final class CreativeRedoHooks {
 		}
 		ctrl.set(mc, inst);
 		mark(mc);
+		armController(a, mc);
 		System.out.println("[CreativeRedo] " + a.version + ": Creative installed via "
 				+ self.getClass().getName() + " (" + a.strategy + ")");
 		watchDrift(a, mc, ctrl, creative);
+	}
+
+	/** 3C-r11（用户裁定：接 0630/a1.1.2 残件 PlayerControllerCreative，0110 接线先例；
+	 *  retromcp tiny 实证映射 0630=bt/aw.a:Lbb;／a1.1.2=il/Minecraft.b:Lhq;）。换发后原生
+	 *  创造四门全开：@543 免 leftClickCounter、setCurrentItem(creative)、shouldDrawHUD=false、
+	 *  onRespawn 铺 9 块（Session.registeredBlocksList 28 项≥9 无越界）。0630 字段静态声明
+	 *  SP 型（bt 非 bb 子类）反射 set 被拒→Unsafe.putObject 旁路（allocateInstance 同路先例）；
+	 *  a1.1.2 声明基类型 hq 普通 set 即过。任何异常只记日志不阻断装创。 */
+	private static void armController(Anchor a, Object mc) {
+		if (a.l3ControllerClass == null || a.l3ControllerField == null) {
+			return;
+		}
+		try {
+			ClassLoader loader = mc.getClass().getClassLoader();
+			Class<?> pc = Class.forName(a.l3ControllerClass, true, loader);
+			// 声明型优先（a1.1.2 运行时 mc＝legacyfix 子类 fm，ctor 按声明型 net/minecraft/client/Minecraft）；
+			// 无登记则退回运行时类（0630＝aw 同形）。两型都试。
+			Object ctrl;
+			if (a.l3ControllerCtorArg != null) {
+				Class<?> arg = Class.forName(a.l3ControllerCtorArg.replace('/', '.'), false, loader);
+				ctrl = pc.getConstructor(arg).newInstance(mc);
+			} else {
+				ctrl = pc.getConstructor(mc.getClass()).newInstance(mc);
+			}
+			Field f = fieldOf(mc.getClass(), Anchor.fieldName(a.l3ControllerField));
+			f.setAccessible(true);
+			try {
+				f.set(mc, ctrl);
+			} catch (IllegalArgumentException iae) {
+				Field uf = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+				uf.setAccessible(true);
+				sun.misc.Unsafe unsafe = (sun.misc.Unsafe) uf.get(null);
+				unsafe.putObject(mc, unsafe.objectFieldOffset(f), ctrl);
+			}
+			System.out.println("[CreativeRedo] " + a.version + ": playerController -> "
+					+ a.l3ControllerClass + " (native creative gates armed)");
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] " + a.version + ": controller swap FAILED: " + t);
+		}
+	}
+
+	/** ARM 织入体挂点（3C-r09，用户裁定替代守护线程重试）：dd 构造器尾插——玩家件新建即写
+	 *  gi.X=100（Infdev 原生 gameMode 创造标记；基岩门＝aw.a(I)V `block==gs.z && dd.X<100
+	 *  → return`，全 jar 唯一引用）。换世界/重生玩家重建自动再武装，无超时窗。
+	 *  b1.7.3/a1.1.2 无原生 gameMode＝锚表不登 playerCtor，天然无此挂点。任何异常只记日志。 */
+	public static void armPlayer(Object player, String versionKey) {
+		try {
+			Anchor a = AnchorRegistry.byVersion(versionKey);
+			if (a == null || a.l3GameModeField == null) {
+				return;
+			}
+			Field xf = fieldOf(player.getClass(), Anchor.fieldName(a.l3GameModeField));
+			xf.setByte(player, (byte) 100);
+			System.out.println("[CreativeRedo] " + a.version + ": gameMode "
+					+ Anchor.fieldName(a.l3GameModeField) + "=100 armed (native bedrock exemption)");
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] armPlayer FAILED " + versionKey + ": " + t);
+		}
+	}
+
+	/** ContainerScreens 开屏补写入口（双保险，幂等）。 */
+	public static void armNow(Anchor a, Object mc) {
+		if (a.l3GameModeField == null || a.l3EntryPlayerField == null) {
+			return;
+		}
+		try {
+			Field pf = fieldOf(mc.getClass(), Anchor.fieldName(a.l3EntryPlayerField));
+			Object player = pf.get(mc);
+			if (player != null) {
+				armPlayer(player, a.version);
+			}
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] " + a.version + ": gameMode arm FAILED: " + t);
+		}
 	}
 
 	/** b1.7.3 实跑取证：终态控制器与行为不符（瞬破 FAIL）——加 60s 漂移看门狗：
@@ -172,6 +247,12 @@ public final class CreativeRedoHooks {
 
 	/** HurtGuard 注入体读点。 */
 	public static boolean protectHurt() {
+		return active;
+	}
+
+	/** GATE 注入体读点（Phase 3 3A 耐久抑制）：与免伤同闸——创造控制器 installed 在场即真
+	 * （spec §3 条款 4；多实例串态风险记 §7 风险 4，Phase 4 统一处理）。 */
+	public static boolean creativeActive() {
 		return active;
 	}
 }

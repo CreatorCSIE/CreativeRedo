@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** 锚表 JSON 的内存形状（Phase 1 spec §3 L1 字段面＋Phase 2 spec §3 L2 字段面；L3/wear 不读）。 */
+/** 锚表 JSON 的内存形状（Phase 1 spec §3 L1 字段面＋Phase 2 spec §3 L2 字段面
+ * ＋Phase 3 spec §3 条款 4 wear 面；L3 容器面 3B/3C 批再读）。 */
 public final class Anchor {
 
 	public final String version;
@@ -30,6 +31,8 @@ public final class Anchor {
 	public final MethodRef clickMethod;
 	/** 可空：主类 leftClickCounter 字段 `name:desc`（b1.7.3=W:I）。 */
 	public final String leftClickField;
+	/** 可空：实体索敌门宿主法（TARGET 种别，3B 攻击缺陷批；b1.7.3=px|a|(F)V）。 */
+	public final Anchor.MethodRef entityTargetMethod;
 	/** L2 picker 面（spec phase2 §3 定稿；缺层＝false）。 */
 	public final boolean l2Available;
 	public final String l2Mode;
@@ -44,6 +47,60 @@ public final class Anchor {
 	public final Anchor.MethodRef l2ShapeHost;
 	public final String l2ShapeNew;
 	public final Map<String, Object> l2RebuildRefs;
+	/** wear 耐久抑制面（Phase 3 spec §3 条款 4；suppress=false 或缺层＝不织 GATE）。 */
+	public final boolean wearSuppress;
+	public final Anchor.MethodRef wearAnchor;
+	public final String wearDamageField;
+	/** L3 容器面（Phase 3 spec §3 条款 2/3；available=false 或缺层＝不织 ENTRY）。 */
+	public final boolean l3Available;
+	public final String l3Gen;
+	/** runTick 键分支宿主方法（ENTRY 改写位）。 */
+	public final Anchor.MethodRef l3EntryMethod;
+	/** 原生背包 GUI 类名（默认包，如 ue）。 */
+	public final String l3EntryGui;
+	/** 原生背包 ctor 描述符（形状验证位，b1.7.3=(Lgs;)V）。 */
+	public final String l3EntryCtorDesc;
+	/** 主类玩家字段 `name:desc`（b1.7.3=h:Ldc;）。 */
+	public final String l3EntryPlayerField;
+	/** displayGuiScreen `name:desc`（b1.7.3=a:(Lda;)V）。 */
+	public final String l3DisplayMethod;
+	/** agent 创造盘类名（默认包，如 CrGuiCreative）。 */
+	public final String l3NewGui;
+	/** 玩家类名（默认包，如 gs）。 */
+	public final String l3PlayerClass;
+	/** 主类渲染引擎字段 `name:desc`（b1.7.3=p:Lji;）。 */
+	public final String l3RenderEngineField;
+	/** 可空（3C）：GuiContainer 光标堆字段 `name:desc`（0630=l:Lhw;）。 */
+	public final String l3CarriedStackField;
+	/** 可空（3C）：F2 链字段 `owner|name:desc`（0630=dd|b:Lht;；a1.1.2=bi|b:Leu;）。 */
+	public final String l3EntryInventoryField;
+	/** 可空（3C）：F3 甲袋数组字段 `owner|name:desc`（a1.1.2=eu|c:[Lev;）。 */
+	public final String l3EntryArmorField;
+	/** 可空（3C）：供给方块表 `owner.field:[Lowner;`（0630=gs.n:[Lgs;；a1.1.2=ly.n:[Lly;）。 */
+	public final String l3SupplyBlockField;
+	/** 可空（3C）：供给物品表（0630=ge.c:[Lge;；a1.1.2=di.c:[Ldi;）。 */
+	public final String l3SupplyItemField;
+	/** 可空（3C-r07）：Infdev 原生 gameMode 创造字段（0630=gi.X:B——aw.a(I)V 基岩门
+	 *  `dd.X<100→return` 宿主；r09 起由 ARM 织入在玩家构造器尾自动写 100）。 */
+	public final String l3GameModeField;
+	/** 可空（3C-r09）：玩家构造器 `owner|name|desc`（0630=dd|<init>|(Law;Lfe;Lgg;)V）——
+	 *  ARM 织入宿主＝换世界玩家重建自动再武装，无守护线程超时窗。 */
+	public final Anchor.MethodRef l3PlayerCtor;
+	/** 可空（3C-r10）：GuiScreen 字体字段 `name:desc`（a1.1.2=g:Lkd;——kd 撞名三雷，
+	 *  agent 侧反射读写，不声明 stub 成员）。 */
+	public final String l3FontField;
+	/** 可空（3C-r10）：字体绘制核心法 `name:desc`（a1.1.2=a:(Ljava/lang/String;IIIZ)V＝
+	 *  drawString(x,y,color,shadow)；阴影版 a(String,III)＝x+1/y+1 双绘字节码实证，弃用）。 */
+	public final String l3FontDrawMethod;
+	/** 可空（3C-r11）：PlayerControllerCreative 残件类名（0630=bt／a1.1.2=il，tiny 实证）——
+	 *  install 换发 mc.playerController＝原生创造四门（免攻击冷却/自由切换/无HUD/respawn铺块）。 */
+	public final String l3ControllerClass;
+	/** 可空（3C-r11）：主类 playerController 字段 `name:desc`（0630=a:Lbb; 声明SP型需
+	 *  Unsafe 换发／a1.1.2=b:Lhq; 基类声明普通 set 即可）。 */
+	public final String l3ControllerField;
+	/** 可空（3C-r11）：PCC 构造器参数声明类型 internal name（a1.1.2=net/minecraft/client/Minecraft——
+	 *  运行时 mc 系 legacyfix 子类 fm，getConstructor 必按声明型查，实证 NoSuchMethod il.<init>(fm)）。 */
+	public final String l3ControllerCtorArg;
 
 	Anchor(Map<String, Object> root) {
 		version = str(root.get("version"));
@@ -66,6 +123,8 @@ public final class Anchor {
 		Object cm = l1.get("clickMethod");
 		clickMethod = cm == null ? null : new MethodRef((String) cm);
 		leftClickField = str(l1.get("leftClickField"));
+		Object et = l1.get("entityTargetMethod");
+		entityTargetMethod = et == null ? null : new MethodRef((String) et);
 		Object l2o = map(root.get("layers")).get("L2");
 		Map<String, Object> l2 = l2o instanceof Map ? map(l2o) : null;
 		l2Available = l2 != null && Boolean.TRUE.equals(l2.get("available"));
@@ -82,6 +141,49 @@ public final class Anchor {
 		l2ShapeNew = l2 == null ? null : str(l2.get("shapeNew"));
 		Object rr = l2 == null ? null : l2.get("rebuildRefs");
 		l2RebuildRefs = rr instanceof Map ? map(rr) : null;
+		Object wo = map(root.get("layers")).get("wear");
+		Map<String, Object> wear = wo instanceof Map ? map(wo) : null;
+		wearSuppress = wear != null && Boolean.TRUE.equals(wear.get("suppress"));
+		Object wa = wear == null ? null : wear.get("anchor");
+		wearAnchor = wa == null ? null : new MethodRef((String) wa);
+		wearDamageField = wear == null ? null : str(wear.get("damageField"));
+		Object l3o = map(root.get("layers")).get("L3");
+		Map<String, Object> l3 = l3o instanceof Map ? map(l3o) : null;
+		l3Available = l3 != null && Boolean.TRUE.equals(l3.get("available"));
+		l3Gen = l3 == null ? null : str(l3.get("gen"));
+		l3EntryMethod = l3 == null || l3.get("entryMethod") == null ? null : new MethodRef((String) l3.get("entryMethod"));
+		l3EntryGui = l3 == null ? null : str(l3.get("guiInventoryClass"));
+		l3EntryCtorDesc = l3 == null ? null : str(l3.get("guiCtorDesc"));
+		l3EntryPlayerField = l3 == null ? null : str(l3.get("entryPlayerField"));
+		l3DisplayMethod = l3 == null ? null : str(l3.get("displayMethod"));
+		l3NewGui = l3 == null ? null : str(l3.get("newGui"));
+		l3PlayerClass = l3 == null ? null : str(l3.get("playerClass"));
+		l3RenderEngineField = l3 == null ? null : str(l3.get("renderEngineField"));
+		l3CarriedStackField = l3 == null ? null : str(l3.get("carriedStackField"));
+		l3EntryInventoryField = l3 == null ? null : str(l3.get("entryInventoryField"));
+		l3EntryArmorField = l3 == null ? null : str(l3.get("entryArmorField"));
+		l3SupplyBlockField = l3 == null ? null : str(l3.get("supplyBlockField"));
+		l3SupplyItemField = l3 == null ? null : str(l3.get("supplyItemField"));
+		l3GameModeField = l3 == null ? null : str(l3.get("gameModeField"));
+		Object pc = l3 == null ? null : l3.get("playerCtor");
+		l3PlayerCtor = pc == null ? null : new MethodRef((String) pc);
+		l3FontField = l3 == null ? null : str(l3.get("fontField"));
+		l3FontDrawMethod = l3 == null ? null : str(l3.get("fontDrawMethod"));
+		l3ControllerClass = l3 == null ? null : str(l3.get("controllerClass"));
+		l3ControllerField = l3 == null ? null : str(l3.get("controllerField"));
+		l3ControllerCtorArg = l3 == null ? null : str(l3.get("controllerCtorArg"));
+	}
+
+	/** `owner|name:desc` → owner（3C 链字段三元面助手）。 */
+	public static String refOwner(String ownerPipeNameDesc) {
+		int p = ownerPipeNameDesc.indexOf('|');
+		return p < 0 ? null : ownerPipeNameDesc.substring(0, p);
+	}
+
+	/** `owner|name:desc` → `name:desc`。 */
+	public static String refField(String ownerPipeNameDesc) {
+		int p = ownerPipeNameDesc.indexOf('|');
+		return p < 0 ? null : ownerPipeNameDesc.substring(p + 1);
 	}
 
 	/** `name:desc` → name。 */
@@ -93,6 +195,17 @@ public final class Anchor {
 	/** `name:desc` → name（方法面同形助手）。 */
 	public static String methodName(String nameDesc) {
 		return fieldName(nameDesc);
+	}
+
+	/** `name:desc` → desc。 */
+	public static String fieldDesc(String nameDesc) {
+		int c = nameDesc.indexOf(':');
+		return c < 0 ? null : nameDesc.substring(c + 1);
+	}
+
+	/** `name:desc` → desc（方法面同形助手）。 */
+	public static String methodDesc(String nameDesc) {
+		return fieldDesc(nameDesc);
 	}
 
 	static String str(Object o) {

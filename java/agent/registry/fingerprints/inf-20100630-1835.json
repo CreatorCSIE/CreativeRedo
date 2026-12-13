@@ -19,14 +19,37 @@
       "hurtChain": "rebuild",
       "hurtMethods": ["gi|a|(Leq;I)Z", "ka|a|(Leq;I)Z"],
       "hudMethod": "e:()Z",
+      "entityTargetMethod": "cb|d|(F)V",
       "injectMethods": ["aw|<init>|(Ljava/awt/Component;Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"],
       "instanceofCreative": { "creative": 5, "mainClass": 3 },
       "entityClasses": { "player": "gi", "entityLiving": "ka", "entity": "eq", "world": "fe" },
       "notes": "同族双件之一（-1340 同谱，本窗抽查 bt/aj/aw.b/ka.a 四件同形）。实跑验收取 -1340 一枚关账，本枚记「同族未跑」（spec §7）。"
     },
     "L2": { "available": false, "reason": "容器路线＝Phase 3（plan §3.3，同 -1340 谱）" },
-    "L3": { "available": false, "reason": "Phase 3 批" },
-    "wear": { "suppress": false, "anchor": null, "reason": "同 -1340" }
+    "L3": {
+      "available": true,
+      "gen": "no-container",
+      "entryMethod": "aw|i|()V",
+      "guiInventoryClass": "ga",
+      "guiCtorDesc": "(Lkd;)V",
+      "entryPlayerField": "g:Ldd;",
+      "entryInventoryField": "dd|b:Lht;",
+      "carriedStackField": "l:Lhw;",
+      "supplyBlockField": "gs.n:[Lgs;",
+      "supplyItemField": "ge.c:[Lge;",
+      "displayMethod": "a:(Ldc;)V",
+      "renderEngineField": "n:Lid;",
+      "playerClass": "gi",
+      "newGui": "com.creativeredo.agent.CrGuiNoContainer",
+      "newInventory": "com.creativeredo.agent.CrInvNoContainer",
+      "gameModeField": "X:B",
+      "playerCtor": "dd|<init>|(Law;Lfe;Lgg;)V",
+      "controllerClass": "bt",
+      "controllerField": "a:Lbb;",
+      "controllerCtorArg": "aw",
+      "notes": "同族双件之一（L3 全谱同 -1340，design-3c.md A2/A3/A5 取证自 -1340，本枚抽查关账）。"
+    },
+    "wear": { "suppress": true, "anchor": "hw|b|(I)V", "damageField": "d:I", "reason": "同 -1340；本窗 javap 实证同谱（hw public final、b(I)V 体内 PUTFIELD d:I 两处）" }
   },
   "provenance": "案卷 §2.4／§8 SHA1 钉值；本窗 javap 抽查 2026-12-12 同形（bt(aw) ctor 活、五连、aw.b:Laj;、ka.a(eq,int) 在）。全量谱系见 inf-20100630-1340.json。"
 }

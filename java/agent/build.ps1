@@ -1,4 +1,4 @@
-# CreativeRedo java agent build — javac(JDK8) + jar, no Maven/Gradle.
+﻿# CreativeRedo java agent build — javac(JDK8) + jar, no Maven/Gradle.
 # Usage: powershell -File java/agent/build.ps1
 $ErrorActionPreference = 'Stop'
 
@@ -35,6 +35,61 @@ if ($LASTEXITCODE -ne 0) { throw 'stub javac failed' }
 $files = @(Get-ChildItem -Recurse -Filter *.java $src | ForEach-Object { $_.FullName })
 & (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp "$asm;$stubClasses" -d $classes $files
 if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
+
+# --- relocate Cr* classes: default package -> com/creativeredo/agent (signer collision, 3B window) ---
+# b1.7.3 jar 系 Mojang 签名件：同 loader 同默认包混装未签名 Cr* ＝ SecurityException
+# （本窗 LinkCheck 实证）。字节码层允许命名包跨包继承默认包 public 类，ASM 改挂即可。
+$tools = Join-Path $root 'tools'
+$toolClasses = Join-Path $out 'tools'
+New-Item -ItemType Directory -Force $toolClasses | Out-Null
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp $asm -d $toolClasses (Join-Path $tools 'CrRelocate.java')
+if ($LASTEXITCODE -ne 0) { throw 'CrRelocate javac failed' }
+$crFiles = @(Get-ChildItem $classes -Filter 'Cr*.class' | ForEach-Object { $_.FullName })
+if ($crFiles.Count -ne 7) { throw "expected 7 Cr*.class, got $($crFiles.Count)" }
+& (Join-Path $JDK8 'java.exe') -cp "$asm;$toolClasses" CrRelocate $crFiles
+if ($LASTEXITCODE -ne 0) { throw 'CrRelocate failed' }
+$leftover = @(Get-ChildItem $classes -Filter 'Cr*.class' -ErrorAction SilentlyContinue)
+if ($leftover.Count -ne 0) { throw 'Cr* default-package copies survived relocation' }
+
+# --- b1.8 creative GUI slice (Phase 3 spec §3.2.1 用户裁定 2026-12-13 资产豁免, AGENTS.md) ---
+# allitems.png (0,0)-(176,224) → 256x256 透明片表（背景 176x208 @0,0 ＋滚动条 16x16 @0,208,
+# UV 对齐 b1.8 蓝本 /256 惯例）→ classes/gui/cr_creative.png 入 agent jar。
+$b18 = Join-Path ([Environment]::GetFolderPath('ApplicationData')) '.betacraft\versions\b1.8.jar'
+$b18Sha = '3139E9C29B2C74F59EA04DE760AC2AF5BC21B410'
+if (-not (Test-Path $b18)) { throw 'b1.8.jar missing for creative GUI slice (b18-baseline 在册件)' }
+$b18Hash = (Get-FileHash $b18 -Algorithm SHA1).Hash
+if ($b18Hash -ne $b18Sha) { throw "b1.8.jar SHA1 mismatch: $b18Hash" }
+Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [IO.Compression.ZipFile]::OpenRead($b18)
+try {
+    $allitems = $zip.GetEntry('gui/allitems.png')
+    if (-not $allitems) { throw 'gui/allitems.png absent in b1.8.jar' }
+    $in = $allitems.Open()
+    try {
+        $src = [Drawing.Image]::FromStream($in)
+        $sheet = New-Object Drawing.Bitmap 256, 256
+        $gfx = [Drawing.Graphics]::FromImage($sheet)
+        $dst = New-Object Drawing.Rectangle 0, 0, 176, 224
+        $gfx.DrawImage($src, $dst, 0, 0, 176, 224, [Drawing.GraphicsUnit]::Pixel)
+        $gfx.Dispose()
+        $src.Dispose()
+        $texDir = Join-Path $classes 'gui'
+        New-Item -ItemType Directory -Force $texDir | Out-Null
+        $png = Join-Path $texDir 'cr_creative.png'
+        $sheet.Save($png, [Drawing.Imaging.ImageFormat]::Png)
+        $sheet.Dispose()
+        # 切片钉值（本窗 2026-12-13 首生成实测；System.Drawing PNG 编码本机确定性）。
+        $slicePin = 'db39eaa744404112b2618ff2393bd924d30b8580'
+        $sliceHash = (Get-FileHash $png -Algorithm SHA1).Hash.ToLower()
+        if ($sliceHash -ne $slicePin) { throw "cr_creative.png SHA1 mismatch: $sliceHash" }
+        Write-Host "creative slice: $png  sha1=$sliceHash (pinned)"
+    } finally {
+        $in.Dispose()
+    }
+} finally {
+    $zip.Dispose()
+}
 
 # --- anchor resources (fingerprints/*.json -> jar resources; route A data, AGENTS.md 锚表纪律) ---
 $fpSrc = Join-Path $root 'registry\fingerprints'

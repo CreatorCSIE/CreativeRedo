@@ -15,8 +15,9 @@ import org.objectweb.asm.Opcodes;
 /**
  * 无头冒烟（spec §5.3）：对真 jar 逐锚验形状——SHA1 对表、主类/基类/Creative 件在位、
  * injectMethods 存在且方法体含 new creativeClass 或 putfield 主类控制器字段（§9.5 单命中
- * 不注入的形状面）、rebuild 代 EP 件存在。期望命中点数＝实装注入面（0110=1、0630 各=2、
- * a1.1.2=3、b1.7.3=4、锚 1/2=0）。
+ * 不注入的形状面）、rebuild 代 EP 件存在、GATE 耐久单点（Phase 3 3A：damageItem 法在＋
+ * 体内 PUTFIELD 耐久字段）。期望命中点数＝实装注入面（锚 1/2=0/1、0110=2、0630 各=3、
+ * a1.1.2=4、b1.7.3=6）。
  * 运行：javac -cp asm;classes 后 java -cp ... AnchorSmokeTest [versionsDir]
  */
 public final class AnchorSmokeTest {
@@ -28,7 +29,7 @@ public final class AnchorSmokeTest {
 				: System.getenv("APPDATA") + File.separator + ".betacraft" + File.separator + "versions";
 		String[] ids = { "c0.30-c", "c0.30-s", "in-20091223-1459", "in-20100110",
 				"inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3" };
-		int[] expect = { 0, 1, 0, 2, 2, 2, 3, 5 };
+		int[] expect = { 0, 1, 0, 2, 7, 7, 8, 8 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -57,9 +58,12 @@ public final class AnchorSmokeTest {
 				fail(a.version, "inject points=" + hits + " expect=" + expect[k]);
 			} else if (!verifyL2(a, jar)) {
 				// L2 形状失败已在 verifyL2 内 fail。
+			} else if (!verifyL3(a, jar)) {
+				// L3 形状失败已在 verifyL3 内 fail。
 			} else {
 				System.out.println("PASS " + a.version + " (" + hits + " point(s)"
-						+ (a.l2Available ? ", L2 " + a.l2Mode : "") + ")");
+						+ (a.l2Available ? ", L2 " + a.l2Mode : "")
+						+ (a.l3Available ? ", L3 " + a.l3Gen : "") + ")");
 			}
 		}
 		if (fails > 0) {
@@ -119,6 +123,52 @@ public final class AnchorSmokeTest {
 							+ a.l2RetargetMethod.name + a.l2RetargetMethod.desc);
 				}
 			}
+			if (a.wearSuppress && a.wearAnchor != null) {
+				// GATE 形状（Phase 3 spec §3 条款 4）：damageItem 法在且体内 PUTFIELD 耐久字段。
+				if (methodWearShape(jf, a)) {
+					hits++;
+				} else {
+					System.out.println("  miss " + a.version + ": GATE " + a.wearAnchor.owner + "."
+							+ a.wearAnchor.name + a.wearAnchor.desc + " /d=" + a.wearDamageField);
+				}
+			}
+			if (a.l3Available && a.l3EntryMethod != null) {
+				// ENTRY 注入点＝runTick 键分支宿主方法存在（指令对形状由 verifyL3 把）。
+				if (methodExists(jf, a.l3EntryMethod)) {
+					hits++;
+				} else {
+					System.out.println("  miss " + a.version + ": ENTRY " + a.l3EntryMethod.owner + "."
+							+ a.l3EntryMethod.name + a.l3EntryMethod.desc);
+				}
+			}
+			if (a.entityTargetMethod != null) {
+				// TARGET 注入点＝raytrace 宿主法在且 instanceof creative+IFNE 门对健在。
+				if (methodExists(jf, a.entityTargetMethod) && containsGatePair(jf, a.entityTargetMethod,
+						a.creativeClass)) {
+					hits++;
+				} else {
+					System.out.println("  miss " + a.version + ": TARGET " + a.entityTargetMethod.owner + "."
+							+ a.entityTargetMethod.name + a.entityTargetMethod.desc + " gate pair");
+				}
+			}
+			// r09 ARM 注入点＝玩家构造器在（X=100 原生基岩豁免自动武装）。
+			if (a.l3Available && a.l3PlayerCtor != null) {
+				if (methodExists(jf, a.l3PlayerCtor)) {
+					hits++;
+				} else {
+					System.out.println("  miss " + a.version + ": ARM " + a.l3PlayerCtor.owner + "."
+							+ a.l3PlayerCtor.name + a.l3PlayerCtor.desc);
+				}
+			}
+			// r11 控制器换发＝PCC 残件 ctor(owner=主类)V 在（tiny：0630=bt / a1.1.2=il）。
+			if (a.l3Available && a.l3ControllerClass != null) {
+				if (methodExists(jf, new Anchor.MethodRef(
+						a.l3ControllerClass + "|<init>|(L" + a.mainClass + ";)V"))) {
+					hits++;
+				} else {
+					System.out.println("  miss " + a.version + ": PCC ctor " + a.l3ControllerClass);
+				}
+			}
 			return hits;
 		} finally {
 			jf.close();
@@ -176,6 +226,278 @@ public final class AnchorSmokeTest {
 		return ok;
 	}
 
+	/** TARGET 门对：法体内 `instanceof <creative>` 后紧邻 IFNE（@428 形态；@103 系 IFEQ 不算）。 */
+	private static boolean containsGatePair(JarFile jf, Anchor.MethodRef m, final String creative)
+			throws Exception {
+		if (jf.getEntry(m.owner + ".class") == null) {
+			return false;
+		}
+		InputStream in = jf.getInputStream(jf.getEntry(m.owner + ".class"));
+		try {
+			final boolean[] found = { false };
+			final int[] st = { 0 };
+			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+				@Override
+				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
+					if (!m.name.equals(name) || !m.desc.equals(desc)) {
+						return null;
+					}
+					return new MethodVisitor(Opcodes.ASM9) {
+						@Override
+						public void visitTypeInsn(int op, String type) {
+							st[0] = op == Opcodes.INSTANCEOF && creative.equals(type) ? 1 : 0;
+						}
+
+						@Override
+						public void visitJumpInsn(int op, org.objectweb.asm.Label label) {
+							if (st[0] == 1 && op == Opcodes.IFNE) {
+								found[0] = true;
+							}
+							st[0] = 0;
+						}
+
+						@Override
+						public void visitInsn(int op) {
+							st[0] = 0;
+						}
+
+						@Override
+						public void visitVarInsn(int op, int v) {
+							st[0] = 0;
+						}
+
+						@Override
+						public void visitFieldInsn(int op, String o, String n, String d) {
+							st[0] = 0;
+						}
+
+						@Override
+						public void visitMethodInsn(int op, String o, String n, String d, boolean itf) {
+							st[0] = 0;
+						}
+					};
+				}
+			}, 0);
+			return found[0];
+		} finally {
+			in.close();
+		}
+	}
+
+	/** Phase 3 3B 冒烟扩展（spec §4 冒烟行）：L3 形状断言——容器面十类在位、id 抽象面
+	 *  （a(F)V/a(III)V/j:Ldw;）、dw doClick、gp ctor、lw 八法、iz 关键法、ue ctor、
+	 *  ENTRY 指令对（NEW guiInventory→INVOKESPECIAL ctor→INVOKEVIRTUAL display 同法序在）。 */
+	private static boolean verifyL3(Anchor a, File jar) throws Exception {
+		if (!a.l3Available) {
+			return true;
+		}
+		if ("no-container".equals(a.l3Gen)) {
+			return verifyL3NoContainer(a, jar);
+		}
+		if ("alpha".equals(a.l3Gen)) {
+			return verifyL3Alpha(a, jar);
+		}
+		boolean ok = true;
+		JarFile jf = new JarFile(jar);
+		try {
+			String[] classes = { a.l3EntryGui, "id", "dw", "gp", "lw", "iz", "da", "gs", "ix", "gm" };
+			for (String cls : classes) {
+				if (jf.getEntry(cls + ".class") == null) {
+					fail(a.version, "L3 class absent: " + cls);
+					ok = false;
+				}
+			}
+			Anchor.MethodRef[] must = {
+					new Anchor.MethodRef("id|a|(F)V"), new Anchor.MethodRef("id|a|(IIF)V"),
+					new Anchor.MethodRef("id|a|(III)V"),
+					new Anchor.MethodRef("gp|<init>|(Llw;III)V"),
+					new Anchor.MethodRef("lw|a|()I"), new Anchor.MethodRef("lw|f_|(I)Liz;"),
+					new Anchor.MethodRef("lw|a|(II)Liz;"), new Anchor.MethodRef("lw|a|(ILiz;)V"),
+					new Anchor.MethodRef("lw|c|()Ljava/lang/String;"), new Anchor.MethodRef("lw|d|()I"),
+					new Anchor.MethodRef("lw|y_|()V"), new Anchor.MethodRef("lw|a_|(Lgs;)Z"),
+					new Anchor.MethodRef("iz|a|(I)Liz;"), new Anchor.MethodRef("iz|k|()Liz;"),
+					new Anchor.MethodRef("iz|c|()I"), new Anchor.MethodRef("iz|i|()I"),
+					new Anchor.MethodRef(a.l3EntryGui + "|<init>|" + a.l3EntryCtorDesc),
+					new Anchor.MethodRef("ix|i|()Liz;"), new Anchor.MethodRef("ix|b|(Liz;)V"),
+			};
+			for (Anchor.MethodRef m : must) {
+				if (!methodExists(jf, m)) {
+					fail(a.version, "L3 method absent: " + m.owner + "." + m.name + m.desc);
+					ok = false;
+				}
+			}
+			if (!methodExists(jf, new Anchor.MethodRef("iz|<init>|(Lgm;)V"))) {
+				fail(a.version, "L3 method absent: iz.<init>(Lgm;)V");
+				ok = false;
+			}
+			if (!methodExists(jf, new Anchor.MethodRef("dw|a|(IIZLgs;)Liz;"))) {
+				fail(a.version, "L3 method absent: dw.doClick(IIZLgs)Liz;");
+				ok = false;
+			}
+			if (!containsEntrySeq(jf, a)) {
+				fail(a.version, "L3 ENTRY seq absent: new " + a.l3EntryGui + "→display in "
+						+ a.l3EntryMethod.owner + "." + a.l3EntryMethod.name);
+				ok = false;
+			}
+		} finally {
+			jf.close();
+		}
+		return ok;
+	}
+
+	/** 3C no-container（0630×2，design-3c.md B11）：hj 骨架＋kd 七法＋hw split＋ga ctor＋aw.i()。 */
+	private static boolean verifyL3NoContainer(Anchor a, File jar) throws Exception {
+		boolean ok = true;
+		JarFile jf = new JarFile(jar);
+		try {
+			String[] classes = { a.l3EntryGui, "hj", "gq", "kd", "hw", "dc", "aw", "dd", "ht", "ge", "gs" };
+			for (String cls : classes) {
+				if (jf.getEntry(cls + ".class") == null) {
+					fail(a.version, "L3 class absent: " + cls);
+					ok = false;
+				}
+			}
+			Anchor.MethodRef[] must = {
+					new Anchor.MethodRef("hj|a|(IIF)V"), new Anchor.MethodRef("hj|a|(F)V"),
+					new Anchor.MethodRef("hj|a|(III)V"), new Anchor.MethodRef("hj|b|(III)V"),
+					new Anchor.MethodRef("gq|<init>|(Lhj;Lkd;III)V"),
+					new Anchor.MethodRef("kd|a|()I"), new Anchor.MethodRef("kd|a|(I)Lhw;"),
+					new Anchor.MethodRef("kd|a|(II)Lhw;"), new Anchor.MethodRef("kd|a|(ILhw;)V"),
+					new Anchor.MethodRef("kd|b|()Ljava/lang/String;"), new Anchor.MethodRef("kd|c|()I"),
+					new Anchor.MethodRef("kd|d|()V"),
+					new Anchor.MethodRef("hw|a|(I)Lhw;"), new Anchor.MethodRef("hw|c|()I"),
+					new Anchor.MethodRef("hw|<init>|(Lge;I)V"), new Anchor.MethodRef("hw|<init>|(Lgs;I)V"),
+					new Anchor.MethodRef(a.l3EntryGui + "|<init>|" + a.l3EntryCtorDesc),
+					new Anchor.MethodRef("aw|i|()V"),
+			};
+			for (Anchor.MethodRef m : must) {
+				if (!methodExists(jf, m)) {
+					fail(a.version, "L3 method absent: " + m.owner + "." + m.name + m.desc);
+					ok = false;
+				}
+			}
+			if (!containsEntrySeq(jf, a)) {
+				fail(a.version, "L3 ENTRY seq absent: new " + a.l3EntryGui + "→display in "
+						+ a.l3EntryMethod.owner + "." + a.l3EntryMethod.name);
+				ok = false;
+			}
+			// r07 原生 gameMode 门：gi.X:B 字段在（install 反射写 100＝基岩豁免；零织入）。
+			if (!fieldExists(jf, "gi", Anchor.fieldName(a.l3GameModeField),
+					Anchor.fieldDesc(a.l3GameModeField))) {
+				fail(a.version, "L3 gameMode field absent: gi." + a.l3GameModeField);
+				ok = false;
+			}
+		} finally {
+			jf.close();
+		}
+		return ok;
+	}
+
+	/** 3C alpha（a1.1.2，design-3c.md B11）：ee 骨架＋gh 七法＋ev copy/split＋lo ctor＋Minecraft.i()。 */
+	private static boolean verifyL3Alpha(Anchor a, File jar) throws Exception {
+		boolean ok = true;
+		JarFile jf = new JarFile(jar);
+		try {
+			String[] classes = { a.l3EntryGui, "ee", "dk", "mm", "gh", "ev", "bh", "lo",
+					"net/minecraft/client/Minecraft", "bi", "eu", "ly", "di", "bc" };
+			for (String cls : classes) {
+				if (jf.getEntry(cls + ".class") == null) {
+					fail(a.version, "L3 class absent: " + cls);
+					ok = false;
+				}
+			}
+			Anchor.MethodRef[] must = {
+					new Anchor.MethodRef("ee|a|(IIF)V"), new Anchor.MethodRef("ee|a|(F)V"),
+					new Anchor.MethodRef("ee|a|(III)V"), new Anchor.MethodRef("ee|b|(III)V"),
+					new Anchor.MethodRef("mm|<init>|(Lee;Lgh;III)V"),
+					new Anchor.MethodRef("gh|c|()I"), new Anchor.MethodRef("gh|c|(I)Lev;"),
+					new Anchor.MethodRef("gh|a|(II)Lev;"), new Anchor.MethodRef("gh|a|(ILev;)V"),
+					new Anchor.MethodRef("gh|d|()Ljava/lang/String;"), new Anchor.MethodRef("gh|e|()I"),
+					new Anchor.MethodRef("gh|j_|()V"),
+					new Anchor.MethodRef("ev|a|(I)Lev;"), new Anchor.MethodRef("ev|e|()Lev;"),
+					new Anchor.MethodRef("ev|c|()I"), new Anchor.MethodRef("ev|<init>|(Ldi;I)V"),
+					new Anchor.MethodRef("ev|<init>|(Lly;I)V"),
+					new Anchor.MethodRef("bc|a|(I)Z"), new Anchor.MethodRef("ly|f|()I"),
+					new Anchor.MethodRef(a.l3EntryGui + "|<init>|" + a.l3EntryCtorDesc),
+					new Anchor.MethodRef("net/minecraft/client/Minecraft|i|()V"),
+			};
+			for (Anchor.MethodRef m : must) {
+				if (!methodExists(jf, m)) {
+					fail(a.version, "L3 method absent: " + m.owner + "." + m.name + m.desc);
+					ok = false;
+				}
+			}
+			if (!containsEntrySeq(jf, a)) {
+				fail(a.version, "L3 ENTRY seq absent: new " + a.l3EntryGui + "→display in "
+						+ a.l3EntryMethod.owner + "." + a.l3EntryMethod.name);
+				ok = false;
+			}
+			// r10 标题反射面：bh.g:Lkd; 字段＋kd 无阴影核心 a(String,IIIZ)V 在位。
+			if (!fieldExists(jf, "bh", Anchor.fieldName(a.l3FontField),
+					Anchor.fieldDesc(a.l3FontField))) {
+				fail(a.version, "L3 font field absent: bh." + a.l3FontField);
+				ok = false;
+			}
+			String fd = a.l3FontDrawMethod;
+			int cc = fd.indexOf(':');
+			if (!methodExists(jf, new Anchor.MethodRef(
+					"kd|" + fd.substring(0, cc) + "|" + fd.substring(cc + 1)))) {
+				fail(a.version, "L3 font draw absent: kd." + a.l3FontDrawMethod);
+				ok = false;
+			}
+		} finally {
+			jf.close();
+		}
+		return ok;
+	}
+
+	/** ENTRY 指令对（序检非邻接检——邻接由 transformer 状态机严格把，冒烟只验形状母本健在）。 */
+	private static boolean containsEntrySeq(JarFile jf, Anchor a) throws Exception {
+		final Anchor.MethodRef em = a.l3EntryMethod;
+		if (jf.getEntry(em.owner + ".class") == null) {
+			return false;
+		}
+		InputStream in = jf.getInputStream(jf.getEntry(em.owner + ".class"));
+		try {
+			final int[] st = { 0 };
+			final boolean[] found = { false };
+			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+				@Override
+				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
+					if (!em.name.equals(name) || !em.desc.equals(desc)) {
+						return null;
+					}
+					return new MethodVisitor(Opcodes.ASM9) {
+						@Override
+						public void visitTypeInsn(int op, String type) {
+							if (op == Opcodes.NEW && a.l3EntryGui.equals(type)) {
+								st[0] = 1;
+							}
+						}
+
+						@Override
+						public void visitMethodInsn(int op, String owner, String mn, String md, boolean itf) {
+							if (st[0] == 1 && op == Opcodes.INVOKESPECIAL && a.l3EntryGui.equals(owner)
+									&& "<init>".equals(mn) && a.l3EntryCtorDesc.equals(md)) {
+								st[0] = 2;
+							} else if (st[0] == 2 && op == Opcodes.INVOKEVIRTUAL
+									&& Anchor.methodName(a.l3DisplayMethod).equals(mn)
+									&& Anchor.methodDesc(a.l3DisplayMethod).equals(md)) {
+								found[0] = true;
+								st[0] = 0;
+							} else {
+								st[0] = 0;
+							}
+						}
+					};
+				}
+			}, 0);
+			return found[0];
+		} finally {
+			in.close();
+		}
+	}
+
 	private static boolean containsNew(JarFile jf, Anchor.MethodRef m, final String type) throws Exception {
 		InputStream in = jf.getInputStream(jf.getEntry(m.owner + ".class"));
 		try {
@@ -226,6 +548,63 @@ public final class AnchorSmokeTest {
 					return null;
 				}
 			}, 0);
+			return found[0];
+		} finally {
+			in.close();
+		}
+	}
+
+	/** wear GATE 断言：方法存在＋体内 PUTFIELD owner.damageField:I（案卷 §9.5 指令形状锚）。 */
+	private static boolean methodWearShape(JarFile jf, Anchor a) throws Exception {
+		final Anchor.MethodRef m = a.wearAnchor;
+		if (jf.getEntry(m.owner + ".class") == null) {
+			return false;
+		}
+		final String dname = Anchor.fieldName(a.wearDamageField);
+		InputStream in = jf.getInputStream(jf.getEntry(m.owner + ".class"));
+		try {
+			final boolean[] found = { false };
+			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+				@Override
+				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
+					if (!m.name.equals(name) || !m.desc.equals(desc)) {
+						return null;
+					}
+					return new MethodVisitor(Opcodes.ASM9) {
+						@Override
+						public void visitFieldInsn(int op, String owner, String f, String d) {
+							if (op == Opcodes.PUTFIELD && m.owner.equals(owner)
+									&& dname.equals(f) && "I".equals(d)) {
+								found[0] = true;
+							}
+						}
+					};
+				}
+			}, 0);
+			return found[0];
+		} finally {
+			in.close();
+		}
+	}
+
+	/** r07 原生 gameMode 门字段在位断言（gi.X:B）。 */
+	private static boolean fieldExists(JarFile jf, String owner, final String name, final String desc)
+			throws Exception {
+		if (jf.getEntry(owner + ".class") == null) {
+			return false;
+		}
+		InputStream in = jf.getInputStream(jf.getEntry(owner + ".class"));
+		try {
+			final boolean[] found = { false };
+			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+				@Override
+				public org.objectweb.asm.FieldVisitor visitField(int acc, String n, String d, String s, Object v) {
+					if (name.equals(n) && desc.equals(d)) {
+						found[0] = true;
+					}
+					return null;
+				}
+			}, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
 			return found[0];
 		} finally {
 			in.close();
