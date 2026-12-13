@@ -3,8 +3,9 @@ java/agent/out/
 java/agent/libs/
 *.class
 
-# 取证解包 dump（javap 可直读 jar，解包件只作中间产物，不落库）
-tools/
+# 取证解包 dump（javap 可直读 jar，解包件只作中间产物，不落库）；常设工具转正入库（README 仓库结构）
+tools/*
+!tools/anchor-compiler/
 
 AGENTS.md
 
@@ -18,6 +19,7 @@ node_modules/
 dist/
 
 # editor/os junk
+__pycache__/
 .trae/
 .vscode/
 Thumbs.db
