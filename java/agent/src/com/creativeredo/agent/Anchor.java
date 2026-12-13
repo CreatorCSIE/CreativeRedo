@@ -33,6 +33,13 @@ public final class Anchor {
 	public final String leftClickField;
 	/** 可空：实体索敌门宿主法（TARGET 种别，3B 攻击缺陷批；b1.7.3=px|a|(F)V）。 */
 	public final Anchor.MethodRef entityTargetMethod;
+	/** 可空（0130 r5 批）：DMG 伤害闸旁路宿主法（EntityLiving|a|(Lentity;I)V）。 */
+	public final Anchor.MethodRef dmgBypassMethod;
+	/** DMG 三件套：worldObj 字段 `name:desc`（owner＝被织类隐式）、闸字段 `name:desc`、
+	 *  World 玩家字段 `owner|name:desc`。 */
+	public final String dmgWorldField;
+	public final String dmgGateField;
+	public final String dmgPlayerField;
 	/** L2 picker 面（spec phase2 §3 定稿；缺层＝false）。 */
 	public final boolean l2Available;
 	public final String l2Mode;
@@ -46,7 +53,26 @@ public final class Anchor {
 	public final String l2NewScreen;
 	public final Anchor.MethodRef l2ShapeHost;
 	public final String l2ShapeNew;
+	/** 可空（0130 design-0130 §2）：L2-rebuild 入口换轨匹配件（runTick 键分支 ENTRY 改写位，
+	 *  L3 缺位时 entrySwap/冒烟回退读本组；L3 在位优先）。 */
+	public final String l2EntryGui;
+	public final String l2EntryCtorDesc;
+	public final String l2EntryPlayerField;
+	public final String l2EntryInventoryField;
 	public final Map<String, Object> l2RebuildRefs;
+	/** 容器形盘面（0130 r7 批，design-0130c §2）：L2 mode="container" 必备字段组
+	 *  （guiContainer/slotClass/slotCtorDesc/invIface/stackClass/blockClass）。 */
+	public final Map<String, Object> l2ContainerRefs;
+	/** 可空（0130 r8 勘正批）：CSLOT 点击仲裁宿主＝GuiContainer.doClick（h|a|(III)V，final
+	 *  法体首插守卫，供给槽点击由盘类 infiniteClick 接管——0130 终态机无光标递增支，本窗实证）。 */
+	public final Anchor.MethodRef l2ClickMethod;
+	/** CSLOT 形状验证位：GuiContainer 光标堆字段 `name:desc`（0130=l:Lnet/minecraft/a/c/i;）。 */
+	public final String l2CarriedField;
+	/** WHEEL 偷轮操作数：主类当前屏字段 `name:desc`（0130=o:Lnet/minecraft/client/b/j;）。 */
+	public final String l2ScreenField;
+	/** WHEEL 替换目标：runTick 轮询的滚轮读点（0130=org/lwjgl/input/Mouse|getEventDWheel|()I，
+	 *  runTick 全局吞轮＝热键栏滚动，创造屏在位时经 stealWheel 转交分页）。 */
+	public final Anchor.MethodRef l2WheelCall;
 	/** wear 耐久抑制面（Phase 3 spec §3 条款 4；suppress=false 或缺层＝不织 GATE）。 */
 	public final boolean wearSuppress;
 	public final Anchor.MethodRef wearAnchor;
@@ -125,6 +151,14 @@ public final class Anchor {
 		leftClickField = str(l1.get("leftClickField"));
 		Object et = l1.get("entityTargetMethod");
 		entityTargetMethod = et == null ? null : new MethodRef((String) et);
+		/** 可空（0130 用户裁定 r5 批）：DMG 伤害闸旁路——EntityLiving.attackEntityFrom 早退形
+		 *  `GETFIELD worldObj; GETFIELD survivalWorld; IFNE 伤害段; RETURN`，织入把 RETURN 换发
+		 *  「victim==world.playerEntity ? RETURN : 进伤害段」（创造可打实体＋玩家免伤保留）。 */
+		Object db = l1.get("dmgBypassMethod");
+		dmgBypassMethod = db == null ? null : new MethodRef((String) db);
+		dmgWorldField = str(l1.get("dmgWorldField"));
+		dmgGateField = str(l1.get("dmgGateField"));
+		dmgPlayerField = str(l1.get("dmgPlayerField"));
 		Object l2o = map(root.get("layers")).get("L2");
 		Map<String, Object> l2 = l2o instanceof Map ? map(l2o) : null;
 		l2Available = l2 != null && Boolean.TRUE.equals(l2.get("available"));
@@ -139,8 +173,20 @@ public final class Anchor {
 		l2NewScreen = l2 == null ? null : str(l2.get("newScreen"));
 		l2ShapeHost = l2 == null || l2.get("shapeHost") == null ? null : new MethodRef((String) l2.get("shapeHost"));
 		l2ShapeNew = l2 == null ? null : str(l2.get("shapeNew"));
+		l2EntryGui = l2 == null ? null : str(l2.get("entryGui"));
+		l2EntryCtorDesc = l2 == null ? null : str(l2.get("guiCtorDesc"));
+		l2EntryPlayerField = l2 == null ? null : str(l2.get("entryPlayerField"));
+		l2EntryInventoryField = l2 == null ? null : str(l2.get("entryInventoryField"));
 		Object rr = l2 == null ? null : l2.get("rebuildRefs");
 		l2RebuildRefs = rr instanceof Map ? map(rr) : null;
+		Object cr = l2 == null ? null : l2.get("containerRefs");
+		l2ContainerRefs = cr instanceof Map ? map(cr) : null;
+		Object cslot = l2ContainerRefs == null ? null : l2ContainerRefs.get("clickMethod");
+		l2ClickMethod = cslot == null ? null : new MethodRef((String) cslot);
+		l2CarriedField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("carriedField"));
+		l2ScreenField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("screenField"));
+		Object wc = l2ContainerRefs == null ? null : l2ContainerRefs.get("wheelCall");
+		l2WheelCall = wc == null ? null : new MethodRef((String) wc);
 		Object wo = map(root.get("layers")).get("wear");
 		Map<String, Object> wear = wo instanceof Map ? map(wo) : null;
 		wearSuppress = wear != null && Boolean.TRUE.equals(wear.get("suppress"));

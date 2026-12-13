@@ -74,12 +74,39 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			Anchor.MethodRef em = anchor.l3EntryMethod;
 			key(em.owner, em.name, em.desc, "ENTRY");
 		}
+		// 0130（design-0130 §2）：L2 入口换轨＝主类 runTick 背包键分支，ENTRY 种别复用、
+		// 宿主=l2EntryMethod、匹件落 L2 字段（entrySwap 定源）；L3 在位优先（无锚双路并存）。
+		// r7 批（design-0130c）：mode 扩 "container"（容器形盘＝收口制式，换轨面不变）。
+		if (!anchor.l3Available && anchor.l2Available
+				&& ("rebuild".equals(anchor.l2Mode) || "container".equals(anchor.l2Mode))
+				&& anchor.l2EntryMethod != null) {
+			Anchor.MethodRef em = anchor.l2EntryMethod;
+			key(em.owner, em.name, em.desc, "ENTRY");
+		}
+		// 0130 r8 勘正批（design-0130c §6＋本窗 javap 三判翻案）：CSLOT＝GuiContainer 点击态机
+		// 首插供给槽仲裁守卫（0130 无光标递增支，+1 语义只能盘类自实现直写 carried）；
+		// WHEEL＝runTick 滚轮读点换装 stealWheel（runTick 全局吞轮为热键栏滚动，屏侧轮询不可得）。
+		if (anchor.l2Available && "container".equals(anchor.l2Mode) && anchor.l2ClickMethod != null) {
+			Anchor.MethodRef cs = anchor.l2ClickMethod;
+			key(cs.owner, cs.name, cs.desc, "CSLOT");
+			if (anchor.l2WheelCall != null && anchor.l2EntryMethod != null
+					&& anchor.l2ScreenField != null) {
+				Anchor.MethodRef em2 = anchor.l2EntryMethod;
+				key(em2.owner, em2.name, em2.desc, "WHEEL");
+			}
+		}
 		// Phase 3 3B 攻击缺陷批（本窗取证）：b1.7.3 原版 Test 语义＝raytrace 不写实体
 		// objectMouseOver（px.a(F)V@428 instanceof pj+IFNE）⇒创造无法攻击。TARGET 种别
 		// 吞该指令对换发 POP＝解锁实体索敌（b1.8 语义回移；reach-32 门 @103 ifeq 不碰）。
 		if (anchor.entityTargetMethod != null) {
 			Anchor.MethodRef tm = anchor.entityTargetMethod;
 			key(tm.owner, tm.name, tm.desc, "TARGET");
+		}
+		// 0130 r5 批（用户裁定）：DMG 伤害闸旁路（survivalWorld 单闸管全世界伤害⇒创造打不掉血
+		// 系时代形；本织＝受害者非玩家即放行，免伤保留，b1.8 语义回移同皮肤轴裁定族）。
+		if (anchor.dmgBypassMethod != null) {
+			Anchor.MethodRef dm = anchor.dmgBypassMethod;
+			key(dm.owner, dm.name, dm.desc, "DMG");
 		}
 		// 3C-r07（用户裁定）：0630 基岩门＝原生 gi.X:B gameMode（全 jar 唯一引用在 aw.a(I)V
 		// 瞬破支）。r09 改 ARM 织入＝dd 构造器尾插 armPlayer——换世界玩家重建自动再武装，
@@ -96,7 +123,10 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			m = new HashMap<String, String>();
 			targets.put(owner, m);
 		}
-		m.put(name + desc, kind);
+		String mk = name + desc;
+		String cur = m.get(mk);
+		// 同宿主多种别（0130：runTick＝ENTRY,WHEEL）逗号复合，visitMethod 链式包装。
+		m.put(mk, cur == null ? kind : cur + "," + kind);
 	}
 
 	@Override
@@ -123,31 +153,37 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					if (kind == null) {
 						return super.visitMethod(access, name, desc, sig, ex);
 					}
-					hit.add(mk);
-					final String mid = className + "." + mk;
 					MethodVisitor base = super.visitMethod(access, name, desc, sig, ex);
-					if ("HURT".equals(kind)) {
-						return hurtGuard(mid, base);
+					// 多种别逗号复合（0130 runTick＝ENTRY,WHEEL）：链式包装，后建者居外收原始流。
+					MethodVisitor mvv = base;
+					for (String t : kind.split(",")) {
+						String km = className + "." + t + "." + mk;
+						hit.add(km);
+						if ("HURT".equals(t)) {
+							mvv = hurtGuard(km, mvv);
+						} else if ("CLICK".equals(t)) {
+							mvv = clickFix(km, mvv);
+						} else if ("RETARGET".equals(t)) {
+							mvv = retargetBody(km, mvv);
+						} else if ("GATE".equals(t)) {
+							mvv = wearGuard(km, mvv);
+						} else if ("ENTRY".equals(t)) {
+							mvv = entrySwap(km, mvv);
+						} else if ("TARGET".equals(t)) {
+							mvv = targetUnlock(km, mvv);
+						} else if ("DMG".equals(t)) {
+							mvv = dmgBypass(km, mvv);
+						} else if ("ARM".equals(t)) {
+							mvv = armTail(km, mvv);
+						} else if ("CSLOT".equals(t)) {
+							mvv = cslotGuard(km, mvv);
+						} else if ("WHEEL".equals(t)) {
+							mvv = wheelSteal(km, mvv);
+						} else {
+							mvv = installTail(km, mvv);
+						}
 					}
-					if ("CLICK".equals(kind)) {
-						return clickFix(mid, base);
-					}
-					if ("RETARGET".equals(kind)) {
-						return retargetBody(mid, base);
-					}
-					if ("GATE".equals(kind)) {
-						return wearGuard(mid, base);
-					}
-					if ("ENTRY".equals(kind)) {
-						return entrySwap(mid, base);
-					}
-					if ("TARGET".equals(kind)) {
-						return targetUnlock(mid, base);
-					}
-					if ("ARM".equals(kind)) {
-						return armTail(mid, base);
-					}
-					return installTail(mid, base);
+					return mvv;
 				}
 
 				/** rebuild 现靶法体整体替换为单调用 PickerHooks.openPicker(self, version)——
@@ -247,6 +283,66 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					};
 				}
 
+				/** DMG 伤害闸旁路（0130 r5 批，用户裁定）：吞早退形
+				 *  `GETFIELD dmgWorldField / GETFIELD dmgGateField / IFNE L_dmg / RETURN` 的 RETURN，
+				 *  换发 `ALOAD_0 / ALOAD_0 / GETFIELD worldObj / GETFIELD playerEntity /
+				 *  IF_ACMPNE L_dmg / RETURN`——survivalWorld=false 时受害者非玩家放行进伤害段
+				 *  （创造可打实体），玩家仍早退（免伤保留）；survivalWorld=true 路径零变化（生存
+				 *  行为不动）。栈效同衡（[]→[]）。形状＝四连不符即整类作废（保守同 TARGET）。 */
+				private MethodVisitor dmgBypass(final String mid, MethodVisitor base) {
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						int st; // 1=worldObj 已读 2=闸字段已读 3=IFNE 已过（dmg 标签暂存）
+						Label dmg;
+
+						@Override
+						public void visitFieldInsn(int op, String owner, String fname, String fdesc) {
+							if (op == Opcodes.GETFIELD && st == 0
+									&& Anchor.fieldName(anchor.dmgWorldField).equals(fname)
+									&& Anchor.fieldDesc(anchor.dmgWorldField).equals(fdesc)) {
+								st = 1;
+							} else if (op == Opcodes.GETFIELD && st == 1
+									&& Anchor.fieldName(anchor.dmgGateField).equals(fname)
+									&& Anchor.fieldDesc(anchor.dmgGateField).equals(fdesc)) {
+								st = 2;
+							}
+							super.visitFieldInsn(op, owner, fname, fdesc);
+						}
+
+						@Override
+						public void visitJumpInsn(int op, Label label) {
+							if (st == 2 && op == Opcodes.IFNE) {
+								dmg = label;
+								st = 3;
+							} else {
+								st = 0;
+							}
+							super.visitJumpInsn(op, label);
+						}
+
+						@Override
+						public void visitInsn(int op) {
+							if (st == 3 && op == Opcodes.RETURN) {
+								mv.visitVarInsn(Opcodes.ALOAD, 0);
+								mv.visitVarInsn(Opcodes.ALOAD, 0);
+								mv.visitFieldInsn(Opcodes.GETFIELD, className,
+										Anchor.fieldName(anchor.dmgWorldField),
+										Anchor.fieldDesc(anchor.dmgWorldField));
+								mv.visitFieldInsn(Opcodes.GETFIELD, Anchor.refOwner(anchor.dmgPlayerField),
+										Anchor.fieldName(Anchor.refField(anchor.dmgPlayerField)),
+										Anchor.fieldDesc(Anchor.refField(anchor.dmgPlayerField)));
+								mv.visitJumpInsn(Opcodes.IF_ACMPNE, dmg);
+								mv.visitInsn(Opcodes.RETURN);
+								shapeOk.add(mid);
+								st = 0;
+								dmg = null;
+								return;
+							}
+							st = 0;
+							super.visitInsn(op);
+						}
+					};
+				}
+
 				/** 3B/3C 入口改写（spec §3 条款 3；design-3c.md B1 统一序列模型）：捕获键分支指令对
 				 *  `NEW gui / DUP / ALOAD 0 / GETFIELD mainClass.F1 [/GETFIELD F2owner.F2
 				 *  [/ALOAD 0 /GETFIELD F1 /GETFIELD F2 /GETFIELD F3owner.F3]] /
@@ -257,18 +353,30 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				 *  ——栈效同衡（[mc]→[]）。前置 ALOAD 0 已透发＝mc 实参。任何一步不符即回放缓冲透发；
 				 *  整法扫完无命中＝shape 未验，调用侧整类作废（RETARGET/GATE 同款保守，只改方法体）。 */
 				private MethodVisitor entrySwap(final String mid, MethodVisitor base) {
-					final boolean hasF2 = anchor.l3EntryInventoryField != null;
+					// design-0130 §2：匹配件 L3 在位优先、缺则落 L2-rebuild 入口件（0130 换轨），
+					// 局部变量一次定源；L2 路无甲袋（hasF3 恒 false）。
+					final String gui = anchor.l3EntryGui != null ? anchor.l3EntryGui : anchor.l2EntryGui;
+					final String ctorDesc = anchor.l3EntryCtorDesc != null
+							? anchor.l3EntryCtorDesc : anchor.l2EntryCtorDesc;
+					final String f1Ref = anchor.l3EntryPlayerField != null
+							? anchor.l3EntryPlayerField : anchor.l2EntryPlayerField;
+					final String invRef = anchor.l3EntryInventoryField != null
+							? anchor.l3EntryInventoryField : anchor.l2EntryInventoryField;
+					final String dispRef = anchor.l3DisplayMethod != null ? anchor.l3DisplayMethod
+							: (anchor.l2DisplayMethod == null ? null
+									: anchor.l2DisplayMethod.name + ":" + anchor.l2DisplayMethod.desc);
+					final boolean hasF2 = invRef != null;
 					final boolean hasF3 = anchor.l3EntryArmorField != null;
 					// INVOKESPECIAL 期望位＝已吞指令数（b1.7.3=4、0630=5、a1.1.2=9）。
 					final int ctorStep = 4 + (hasF2 ? 1 : 0) + (hasF3 ? 4 : 0);
-					final String f2Owner = hasF2 ? Anchor.refOwner(anchor.l3EntryInventoryField) : null;
-					final String f2Name = hasF2 ? Anchor.fieldName(Anchor.refField(anchor.l3EntryInventoryField)) : null;
-					final String f2Desc = hasF2 ? Anchor.fieldDesc(Anchor.refField(anchor.l3EntryInventoryField)) : null;
+					final String f2Owner = hasF2 ? Anchor.refOwner(invRef) : null;
+					final String f2Name = hasF2 ? Anchor.fieldName(Anchor.refField(invRef)) : null;
+					final String f2Desc = hasF2 ? Anchor.fieldDesc(Anchor.refField(invRef)) : null;
 					final String f3Owner = hasF3 ? Anchor.refOwner(anchor.l3EntryArmorField) : null;
 					final String f3Name = hasF3 ? Anchor.fieldName(Anchor.refField(anchor.l3EntryArmorField)) : null;
 					final String f3Desc = hasF3 ? Anchor.fieldDesc(Anchor.refField(anchor.l3EntryArmorField)) : null;
-					final String f1Name = Anchor.fieldName(anchor.l3EntryPlayerField);
-					final String f1Desc = Anchor.fieldDesc(anchor.l3EntryPlayerField);
+					final String f1Name = Anchor.fieldName(f1Ref);
+					final String f1Desc = Anchor.fieldDesc(f1Ref);
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						int st; // 已吞统一序列指令数（0=空闲）
 
@@ -282,7 +390,7 @@ public final class AnchorTransformer implements ClassFileTransformer {
 
 						private void replay(int upto) {
 							if (upto >= 1) {
-								mv.visitTypeInsn(Opcodes.NEW, anchor.l3EntryGui);
+								mv.visitTypeInsn(Opcodes.NEW, gui);
 							}
 							if (upto >= 2) {
 								mv.visitInsn(Opcodes.DUP);
@@ -309,15 +417,15 @@ public final class AnchorTransformer implements ClassFileTransformer {
 								mv.visitFieldInsn(Opcodes.GETFIELD, f3Owner, f3Name, f3Desc);
 							}
 							if (upto > 9) {
-								mv.visitMethodInsn(Opcodes.INVOKESPECIAL, anchor.l3EntryGui,
-										"<init>", anchor.l3EntryCtorDesc, false);
+								mv.visitMethodInsn(Opcodes.INVOKESPECIAL, gui,
+										"<init>", ctorDesc, false);
 							}
 							st = 0;
 						}
 
 						@Override
 						public void visitTypeInsn(int op, String type) {
-							if (st == 0 && op == Opcodes.NEW && anchor.l3EntryGui.equals(type)) {
+							if (st == 0 && op == Opcodes.NEW && gui.equals(type)) {
 								st = 1;
 								return;
 							}
@@ -389,14 +497,14 @@ public final class AnchorTransformer implements ClassFileTransformer {
 
 						@Override
 						public void visitMethodInsn(int op, String owner, String mname, String mdesc, boolean itf) {
-							if (st == ctorStep && op == Opcodes.INVOKESPECIAL && anchor.l3EntryGui.equals(owner)
-									&& "<init>".equals(mname) && anchor.l3EntryCtorDesc.equals(mdesc)) {
+							if (st == ctorStep && op == Opcodes.INVOKESPECIAL && gui.equals(owner)
+									&& "<init>".equals(mname) && ctorDesc.equals(mdesc)) {
 								st = ctorStep + 1;
 								return;
 							}
 							if (st == ctorStep + 1 && op == Opcodes.INVOKEVIRTUAL && anchor.mainClass.equals(owner)
-									&& Anchor.methodName(anchor.l3DisplayMethod).equals(mname)
-									&& Anchor.methodDesc(anchor.l3DisplayMethod).equals(mdesc)) {
+									&& Anchor.methodName(dispRef).equals(mname)
+									&& Anchor.methodDesc(dispRef).equals(mdesc)) {
 								// 命中：换发 open(mc, arg1[, arg2], version)。前置 ALOAD 0 已透发＝mc 实参。
 								mv.visitVarInsn(Opcodes.ALOAD, 0);
 								f1();
@@ -498,6 +606,66 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					};
 				}
 
+				/** CSLOT 供给槽点击仲裁（0130 r8）：GuiContainer 点击态机首插
+				 *  `if (PickerHooks.containerClick(this, x, y, button)) return;`——非创造盘
+				 *  （非 CreativeClickSink）恒 false 零影响；形状验证＝体内 GETFIELD 光标堆字段
+				 *  （l:Lnet/minecraft/a/c/i;）健在，不符整类作废（保守同 ENTRY）。 */
+				private MethodVisitor cslotGuard(final String km, MethodVisitor base) {
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						@Override
+						public void visitCode() {
+							super.visitCode();
+							Label pass = new Label();
+							mv.visitVarInsn(Opcodes.ALOAD, 0);
+							mv.visitVarInsn(Opcodes.ILOAD, 1);
+							mv.visitVarInsn(Opcodes.ILOAD, 2);
+							mv.visitVarInsn(Opcodes.ILOAD, 3);
+							mv.visitMethodInsn(Opcodes.INVOKESTATIC, PICKER, "containerClick",
+									"(Ljava/lang/Object;III)Z", false);
+							mv.visitJumpInsn(Opcodes.IFEQ, pass);
+							mv.visitInsn(Opcodes.RETURN);
+							mv.visitLabel(pass);
+						}
+
+						@Override
+						public void visitFieldInsn(int op, String owner, String fname, String fdesc) {
+							if (op == Opcodes.GETFIELD
+									&& Anchor.fieldName(anchor.l2CarriedField).equals(fname)
+									&& Anchor.fieldDesc(anchor.l2CarriedField).equals(fdesc)) {
+								shapeOk.add(km);
+							}
+							super.visitFieldInsn(op, owner, fname, fdesc);
+						}
+					};
+				}
+
+				/** WHEEL 滚轮转交（0130 r8）：runTick 的 Mouse.getEventDWheel 读点换装
+				 *  `stealWheel(this.o, getEventDWheel())`——创造盘在位⇒分页消费＋返 0（热键栏
+				 *  不动）；否则原值透传（零影响）。栈效同衡（[]→[int]）。形状＝至少命中一读点，
+				 *  不符整类作废（同 ENTRY 保守——与 ENTRY 同宿主，任一不符全类回原始字节）。 */
+				private MethodVisitor wheelSteal(final String km, MethodVisitor base) {
+					final Anchor.MethodRef wc = anchor.l2WheelCall;
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						@Override
+						public void visitMethodInsn(int op, String owner, String mname,
+								String mdesc, boolean itf) {
+							if (op == Opcodes.INVOKESTATIC && wc.owner.equals(owner)
+									&& wc.name.equals(mname) && wc.desc.equals(mdesc)) {
+								mv.visitVarInsn(Opcodes.ALOAD, 0);
+								mv.visitFieldInsn(Opcodes.GETFIELD, anchor.mainClass,
+										Anchor.fieldName(anchor.l2ScreenField),
+										Anchor.fieldDesc(anchor.l2ScreenField));
+								super.visitMethodInsn(op, owner, mname, mdesc, itf);
+								mv.visitMethodInsn(Opcodes.INVOKESTATIC, PICKER, "stealWheel",
+										"(Ljava/lang/Object;I)I", false);
+								shapeOk.add(km);
+								return;
+							}
+							super.visitMethodInsn(op, owner, mname, mdesc, itf);
+						}
+					};
+				}
+
 				private MethodVisitor installTail(final String mid, MethodVisitor base) {
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						@Override
@@ -546,16 +714,19 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				AnchorRegistry.log(verbose, "SKIP " + className + ": target methods absent");
 				return null;
 			}
-			for (String mk : hit) {
-				if (shapeOk.contains(className + "." + mk)) {
+			for (String hk : hit) {
+				int at = hk.lastIndexOf('.');
+				String km = hk;
+				String kind = hk.substring(className.length() + 1, at);
+				String mk = hk.substring(at + 1);
+				if (shapeOk.contains(km)) {
 					continue;
 				}
-				String kind = kinds.get(mk);
 				if ("INSTALL".equals(kind)) {
 					AnchorRegistry.log(verbose, "SKIP " + className + "." + mk + ": shape not confirmed");
 					targets.get(className).remove(mk); // 本会话不再尝试该点
 				} else if ("RETARGET".equals(kind) || "GATE".equals(kind) || "ENTRY".equals(kind)
-						|| "TARGET".equals(kind)) {
+						|| "TARGET".equals(kind) || "CSLOT".equals(kind) || "WHEEL".equals(kind)) {
 					// 改写体已写入 cw——整类作废返回原始字节，绝不动形状不符的现靶/耐久法。
 					AnchorRegistry.log(verbose, "SKIP " + className + "." + mk
 							+ ": " + kind + " shape not confirmed (class untouched)");

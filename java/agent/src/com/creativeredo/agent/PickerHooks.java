@@ -30,6 +30,34 @@ public final class PickerHooks {
 		}
 	}
 
+	/** CSLOT 织入守卫挂点（0130 r8，design-0130c §6）：GuiContainer 点击态机首查——
+	 *  创造盘（CreativeClickSink）供给槽点击由盘类 infiniteClick 接管返 true（织入体即 RETURN），
+	 *  其余（原生盘/热键栏/窗外）恒 false 透传基类状态机＝零影响。异常保守放行。 */
+	public static boolean containerClick(Object gui, int x, int y, int button) {
+		try {
+			if (gui instanceof CreativeClickSink) {
+				return ((CreativeClickSink) gui).creativeClick(x, y, button);
+			}
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] containerClick FAILED: " + t);
+		}
+		return false;
+	}
+
+	/** WHEEL 织入挂点（0130 r8）：runTick 滚轮读点换装——创造盘在位⇒交盘类分页消费＋返 0
+	 *  （热键栏不动，b1.8 语义）；否则原值透传（原生行为零变化）。 */
+	public static int stealWheel(Object screen, int wheel) {
+		try {
+			if (wheel != 0 && screen instanceof CreativeClickSink) {
+				((CreativeClickSink) screen).creativeWheel(wheel);
+				return 0;
+			}
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] stealWheel FAILED: " + t);
+		}
+		return wheel;
+	}
+
 	private static void doOpen(Object controller, String versionKey) throws Exception {
 		Anchor a = AnchorRegistry.byVersion(versionKey);
 		if (a == null || !a.l2Available || !"rebuild".equals(a.l2Mode)) {
@@ -47,8 +75,68 @@ public final class PickerHooks {
 				+ a.l2NewScreen + ")");
 	}
 
-	/** PickerScreen0110 构造期读名单（Session.registeredBlocksList 谱，锚表 supplyList 钉名）。 */
-	@SuppressWarnings("unchecked")
+	/** 0130 ENTRY 换轨挂点（design-0130 §2）：ContainerScreens 在 L3 缺位且 L2-rebuild/container 时
+	 *  转入——创造控制器在位⇒按 mode 分路造盘（container＝ctor(La/b;)V 直链实例化，design-0130c §1；
+	 *  rebuild＝无参 ctor 试点路；锚表驱动零硬编码）；否则回落原生盘
+	 *  （l2EntryGui 反射 ctor，arg1=玩家库存＝ENTRY 换发已喂）＝SP 语义不误伤。异常只打日志。 */
+	public static void openPickerScreen(Object mc, Object inventory, String versionKey) {
+		try {
+			doOpenScreen(mc, inventory, versionKey);
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] openPickerScreen FAILED " + versionKey + ": " + t);
+			t.printStackTrace(System.out);
+		}
+	}
+
+	private static void doOpenScreen(Object mc, Object inventory, String versionKey) throws Exception {
+		Anchor a = AnchorRegistry.byVersion(versionKey);
+		if (a == null || !a.l2Available || a.l2EntryGui == null
+				|| (!"rebuild".equals(a.l2Mode) && !"container".equals(a.l2Mode))) {
+			return;
+		}
+		if (!CreativeRedoHooks.creativeActive()) {
+			nativePicker(a, mc, inventory);
+			return;
+		}
+		// volatile 渲染缓存（renderBlocks/blockById/tmLoad…）按当前锚惰性建——两锚不同跑，复用安全。
+		anchor = a;
+		if ("container".equals(a.l2Mode)) {
+			// r7 批（design-0130c §1）：容器形盘 ctor＝(Lnet/minecraft/a/b;)V 与原生 b/a/d 同形，
+			// 参数型从 l2EntryCtorDesc 解析，实参＝ENTRY 换发的 arg1（玩家库存 M）。
+			String param = a.l2EntryCtorDesc.substring(2, a.l2EntryCtorDesc.indexOf(';'));
+			Class<?> pCls = Class.forName(param.replace('/', '.'), false, gameLoader());
+			Object screen = Class.forName(a.l2NewScreen.replace('/', '.'), false, gameLoader())
+					.getConstructor(pCls).newInstance(inventory);
+			display(mc, screen);
+			System.out.println("[CreativeRedo] " + versionKey + ": creative container opened ("
+					+ a.l2NewScreen + ")");
+			return;
+		}
+		Object screen = Class.forName(a.l2NewScreen.replace('/', '.'), false, gameLoader())
+				.getDeclaredConstructor().newInstance();
+		display(mc, screen);
+		System.out.println("[CreativeRedo] " + versionKey + ": rebuilt picker opened ("
+				+ a.l2NewScreen + ")");
+	}
+
+	/** 原生回落（SP 在位）：l2EntryGui 单参 ctor＝0130 b/a/d(Lnet/minecraft/a/b;)V，
+	 *  参数型从 l2EntryCtorDesc 解析，实参＝ENTRY 换发的 arg1（玩家库存）。 */
+	private static void nativePicker(Anchor a, Object mc, Object inventory) throws Exception {
+		if (a.l2EntryCtorDesc == null) {
+			System.out.println("[CreativeRedo] " + a.version + ": no native picker ctor refs, leave screen alone");
+			return;
+		}
+		anchor = a; // display() 读 l2DisplayMethod/l2PickerBase。
+		ClassLoader loader = mc.getClass().getClassLoader();
+		String desc = a.l2EntryCtorDesc; // "(Lxxx;)V" 单参照形（0130 实证）。
+		String param = desc.substring(2, desc.indexOf(';'));
+		Class<?> pCls = Class.forName(param.replace('/', '.'), false, loader);
+		Object screen = Class.forName(a.l2EntryGui.replace('/', '.'), false, loader)
+				.getConstructor(pCls).newInstance(inventory);
+		display(mc, screen);
+	}
+
+	/** PickerScreen0110 构造期读名单（Session.registeredBlocksList 谱，锚表 supplyList 钉名）。 */	@SuppressWarnings("unchecked")
 	static List<Object> supply() throws Exception {
 		Anchor a = anchor;
 		if (a == null || a.l2SupplyList == null) {
@@ -111,6 +199,12 @@ public final class PickerHooks {
 
 	/** mc.l.a("/terrain.png")→GL 纹理号（TextureManager public final，GuiInventory 同径）。 */
 	static int terrainTex(Object mc) throws Exception {
+		return texture(mc, (String) ref("terrainPath"));
+	}
+
+	/** 通用纹理加载（r7 容器批）：mc.m.a(path)→GL 纹理号——agent jar 内置 /gui/cr_creative.png
+	 *  与原生盘同径（系统类路径资源，TextureManager 直读）。 */
+	static int texture(Object mc, String path) throws Exception {
 		java.lang.reflect.Method m = tmLoad;
 		ClassLoader loader = mc.getClass().getClassLoader();
 		if (m == null) {
@@ -120,7 +214,7 @@ public final class PickerHooks {
 			tmLoad = m;
 		}
 		Object tm = get(mc, Anchor.fieldName((String) ref("tmField")));
-		return ((Integer) m.invoke(tm, ref("terrainPath"))).intValue();
+		return ((Integer) m.invoke(tm, path)).intValue();
 	}
 
 	/** f.a(Block)＝等轴方块图标（GL 矩阵由调用侧摆好，同 GuiInventory.b(III)V 方块支）。 */
@@ -215,8 +309,11 @@ public final class PickerHooks {
 		return m;
 	}
 
+	/** 盘类与游戏类同系统一系统类路径（-cp 单加载器形态）。取 PickerHooks 自身 loader 而非
+	 *  PickerScreen0110.class——0130 运行期引用 0110 盘类会触发其 VerifyError（b/g 谱系不同形，
+	 *  本窗实跑实证），换轨路必须对 0110 类零触碰。 */
 	private static ClassLoader gameLoader() {
-		return PickerScreen0110.class.getClassLoader();
+		return PickerHooks.class.getClassLoader();
 	}
 
 	/** 层级遍历取字段（含 protected/包私有，同 CreativeRedo.fieldOf 取证口径）。 */

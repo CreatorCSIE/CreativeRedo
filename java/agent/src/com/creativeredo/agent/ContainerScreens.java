@@ -34,6 +34,14 @@ public final class ContainerScreens {
 	private static void doOpen(Object mc, Object arg1, Object arg2, String versionKey) throws Exception {
 		Anchor a = AnchorRegistry.byVersion(versionKey);
 		if (a == null || !a.l3Available) {
+			// design-0130 §2：L2 换轨入口（0130＝runTick 键分支 ENTRY 宿主）→PickerHooks
+			// （创造造盘／SP 原生回落，异常自吞）；其余缺 L3 形状保持 nativeScreen 现路。
+			// r7 批：mode 扩 "container"（design-0130c §3）。
+			if (a != null && a.l2Available && a.l2EntryGui != null
+					&& ("rebuild".equals(a.l2Mode) || "container".equals(a.l2Mode))) {
+				PickerHooks.openPickerScreen(mc, arg1, versionKey);
+				return;
+			}
 			nativeScreen(a, mc, arg1, arg2);
 			return;
 		}

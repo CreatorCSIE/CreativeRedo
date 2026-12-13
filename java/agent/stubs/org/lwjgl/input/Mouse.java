@@ -10,4 +10,12 @@ public class Mouse {
 	public static boolean isButtonDown(int button) {
 		return false;
 	}
+
+	public static int getX() {
+		return 0;
+	}
+
+	public static int getY() {
+		return 0;
+	}
 }
