@@ -21,7 +21,7 @@
 | **放置不消耗** | **b1.8（实物钉，wiki 无行）** | [PlayerControllerTest.sendPlaceBlock L49-53](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/PlayerControllerTest.java#L42-L56) save/restore 形（[ItemBlock L63](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/ItemBlock.java#L46-L70) 本体无创造门＝扣堆在 Item 层、抵消在控制器层；MP [L174-179](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/PlayerControllerMP.java#L166-L180) 旗标同形） | 回植 | 5B |
 | 无限耐久 | 12w17a（1.3.1 系） | damage-tag 案 §2 引入窗 | 增量 | ✅ 已实现——名义改判（b1.8 原生照常耗） |
 | 怪物中立 | b1.9-pre5 | wiki History 行 | 增量 | 5E 可选待裁 |
-| 1.3.1 形态盘 GUI | 1.3.1 | — | Addon 意向 | 另立项 |
+| 1.3.1 形态盘 GUI | 1.3.1 | 取证源在册（2026-12-15）：[minecraft-release-bug-analysis](file:///E:/4k/github-projects/minecraft-release-bug-analysis) 仓 `minecraft-client/1.3.1.jar`＋`temp/index/1.3.1/` 三表（classes/members/strings）；盘类坐实＝`aqm`（串面 `/gui/creative_inv/`＋`/gui/allitems.png`＋`inventory.binSlot`＋`getEventDWheel`＋Tab 列表遍历）＋**搜索同 jar 坐实（用户勘正 2026-12-15，我前判「无迹」撤回）**：`qf`＝ItemGroup 13 枚枚举含 `search`/`search.png` 条目，`aqm` 法面 `enableRepeatEvents`＋`ArrayList`＋`contains/remove/clear/append`＝搜索过滤机制——**形制＝Category 分页签＋搜索同体出生** | Addon 另立项；**搜索面裁定＝暂不移植，可行性待证据钉**（前置盘点：各代文本输入控件面〔种子/改名编辑框先例逐代〕＋物品名来源面〔getItemName/翻译键〕＋键泵 focus 制式——难度实证后再裁做否） |
 | 瞬破 | 0.30 原生 | 案卷全时线 | 原生在位 | ✅ |
 
 ## 2 5B 放置不消耗（首靶之一）
@@ -63,6 +63,22 @@
   其余后代特性（1.3.1 分页盘／搜索栏等）＝议题池，逐项待裁。
 - 新批锚产线＝只产锚 JSON＋实跑（引擎批已证路线），验收面加「原生盘不退化」一项（agent 织入
   不得触碰原生 creative 盘类）。
+
+## 3c 5G 空窗覆盖批（1231～0124-1，picker｜unwrapped 盘二选一，用户动议 2026-12-15）
+
+- **窗定性**：picker 1231 整类死（案卷 §1.6 L86）＋容器谱系 0124-2 生（§1.7 L116）⇒窗内
+  **两形皆无原生承载＝双等价进口**（真源准入合法：picker 真源＝1223 GuiCreativeInventory，
+  盘形真源＝Core 现有语义——用户裁定 2026-12-15：**0130 形与 b1.8 形操作无区别，不设形制议题**，
+  差异只在引擎键面且已全在册）。
+- **技术增量＝第五壳型（全 agent 盘）**：native guiContainer 缺位⇒Gui 壳父＝era Screen 基座，
+  Core 自绘网格/光标/tooltip——design-container-engine §6「基类白送面」前提在此窗不成立，
+  该条款按窗豁免（渲染原语复用 0110 重建路自绘面，Core 语义/布局/分页/点击零新写）。
+- **供源零新键**：`supplyMode:"blockList"`（Session.allowedBlocks 谱，1223～0104 在册案卷 L426）。
+- **开工前置取证两项**：①窗内库存形态钉形（int[] 制 vs ItemStack——0110 锚已钉面先对榫，
+  1231/0111/0122/0123/0124-1 逐版）；光标堆若无 ItemStack 类＝影子状态（纪律 2 先例）；
+  ②Screen 基座绘制面盘点（字体/纹理/鼠标泵字母）。
+- 目标构建＝1231/0111/0122/0123/0124-1（0110 已覆盖可补盘形选项）；呈现名义在册＝进口等价物
+  （同第零形态 opt-in 门槛条款，红线禁的是未裁默认）。
 
 ## 4 5D 议题池（在册不承诺）
 
