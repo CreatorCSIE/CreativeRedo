@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
@@ -36,14 +37,15 @@ public final class CreativeContainerCore {
 		final Anchor a;
 		final ClassLoader loader;
 		Class<?> guiCls, containerCls, slotCls, invCls, stackCls, itemCls, blockCls, playerCls;
-		Constructor<?> slotCtor, stackCtorItem;
+		Constructor<?> slotCtor, stackCtorItem, stackCtorBlock, stackCtorId;
 		Field fGuiWidth, fGuiHeight, fGuiAllow, fGuiScreenW, fGuiScreenH, fGuiMc, fGuiFont, fGuiContainer;
 		Field fContSlots, fPlayerInv, fOpenCont, fCraftCont, fMcRender, fMcDispW, fMcDispH;
-		Field fStackCount, fStackId;
+		Field fStackCount, fStackId, fCarried, fSupplyList;
 		Field fSlotX, fSlotY, fSlotNum;
 		Method mAddSlot, mCarriedGet, mCarriedSet, mStackMax, mStackCopy;
 		Method mTexRect, mGradient, mDrawString, mGetTexture;
 		String mcDispWName, mcDispHName, mcRenderName;
+		String tmFieldName, tmLoadName, tmLoadDesc;
 		String itemListOwner, itemListName;
 		String supplyMode;
 		volatile Field fItemList;
@@ -60,10 +62,17 @@ public final class CreativeContainerCore {
 			stackCls = cls((String) cr.get("stackClass"));
 			itemCls = opt((String) cr.get("itemClass"));
 			blockCls = cls((String) cr.get("blockClass"));
-			playerCls = cls((String) cr.get("playerClass"));
+			playerCls = opt((String) cr.get("playerClass"));
 			slotCtor = slotCls.getConstructor(ctorTypes((String) cr.get("slotCtorDesc")));
 			stackCtorItem = itemCls == null ? null
 					: stackCls.getConstructor(itemCls); // stackCtorItem "(Lgk;)V"
+			// 无包装代（0130/0223，本窗 javap）：方块栈 ctor＋id 单参复制面（无 copy/max 法面）。
+			if (cr.get("stackCtorBlock") != null) {
+				stackCtorBlock = stackCls.getConstructor(blockCls, int.class);
+			}
+			if (cr.get("stackCtorId") != null) {
+				stackCtorId = stackCls.getConstructor(int.class);
+			}
 			java.util.Map<String, Object> gf = sub(cr, "guiFields");
 			fGuiWidth = field(guiCls, Anchor.fieldName((String) gf.get("width")));
 			fGuiHeight = field(guiCls, Anchor.fieldName((String) gf.get("height")));
@@ -81,6 +90,10 @@ public final class CreativeContainerCore {
 			if (containerCls != null) {
 				fContSlots = field(containerCls, Anchor.fieldName(norm((String) cr.get("containerSlotsField"))));
 				mAddSlot = method(containerCls, (String) cr.get("containerAddMethod"));
+			} else if (cr.get("containerSlotsField") != null) {
+				// 无包装代：槽表宿主＝GuiContainer 本身（0130 h.j／0223 c/a/j.j，本窗 javap 实证）；
+				// mAddSlot 空＝raw List.add（编译盘 this.j.add 同制式）。
+				fContSlots = field(guiCls, Anchor.fieldName((String) cr.get("containerSlotsField")));
 			}
 			fPlayerInv = tripleField(cr, "playerInventoryField");
 			fOpenCont = tripleField(cr, "openContainerField");
@@ -88,10 +101,17 @@ public final class CreativeContainerCore {
 			java.util.Map<String, Object> stk = sub(cr, "stackFields");
 			fStackCount = field(stackCls, Anchor.fieldName((String) stk.get("count")));
 			fStackId = field(stackCls, Anchor.fieldName((String) stk.get("id")));
-			mStackMax = method(stackCls, (String) cr.get("stackMaxMethod"));
-			mStackCopy = method(stackCls, (String) cr.get("stackCopyMethod"));
+			mStackMax = cr.get("stackMaxMethod") == null ? null
+					: method(stackCls, (String) cr.get("stackMaxMethod"));
+			mStackCopy = cr.get("stackCopyMethod") == null ? null
+					: method(stackCls, (String) cr.get("stackCopyMethod"));
 			mCarriedGet = tripleMethod(cr, "carriedGet");
 			mCarriedSet = tripleMethod(cr, "carriedSet");
+			if (mCarriedGet == null && cr.get("carriedField") != null) {
+				// 无包装代光标面＝GuiContainer carried 字段反射（0130 h.l／0223 c/a/j.l＝private，
+				// 编译盘 c6 实证 IllegalAccessError 教训→setAccessible 反射面）。
+				fCarried = field(guiCls, Anchor.fieldName((String) cr.get("carriedField")));
+			}
 			mTexRect = tripleMethod(cr, "guiTexRect");
 			mGradient = tripleMethod(cr, "guiGradient");
 			mDrawString = tripleMethod(cr, "guiDrawString");
@@ -99,12 +119,26 @@ public final class CreativeContainerCore {
 			// 主类面字段（displayWidth/Height/renderEngine）按实例类在 open 期解析（名字取自锚）。
 			mcDispWName = Anchor.fieldName((String) cr.get("mcDisplayWidth"));
 			mcDispHName = Anchor.fieldName((String) cr.get("mcDisplayHeight"));
-			mcRenderName = Anchor.fieldName((String) cr.get("renderEngineField"));
-			String ref = norm((String) cr.get("itemListField")); // owner|name:desc
-			int p = ref.indexOf('|');
-			itemListOwner = ref.substring(0, p);
-			itemListName = Anchor.fieldName(ref.substring(p + 1));
+			mcRenderName = cr.get("renderEngineField") == null ? null
+					: Anchor.fieldName((String) cr.get("renderEngineField"));
 			supplyMode = (String) cr.get("supplyMode");
+			if ("blockList".equals(supplyMode)) {
+				// 无包装代供源＝Session 谱精选名单（l2SupplyList `owner.name:desc`，r8b 裁定维持）；
+				// 纹理通道＝rebuildRefs tmField/tmLoadMethod（0223 r2 补钉制式，PickerHooks.texture 同径）。
+				java.util.Map<String, Object> rr = a.l2RebuildRefs;
+				if (rr != null) {
+					tmFieldName = Anchor.fieldName((String) rr.get("tmField"));
+					String load = (String) rr.get("tmLoadMethod");
+					int c2 = load.indexOf(':');
+					tmLoadName = load.substring(0, c2);
+					tmLoadDesc = load.substring(c2 + 1);
+				}
+			} else if (cr.get("itemListField") != null) {
+				String ref = norm((String) cr.get("itemListField")); // owner|name:desc
+				int p = ref.indexOf('|');
+				itemListOwner = ref.substring(0, p);
+				itemListName = Anchor.fieldName(ref.substring(p + 1));
+			}
 		}
 
 		Class<?> cls(String internal) throws ClassNotFoundException {
@@ -224,6 +258,32 @@ public final class CreativeContainerCore {
 			int idx = slot + offset * COLS; // 行级页偏移（CC L74 同式）
 			return idx >= 0 && idx < items.size() ? items.get(idx) : null;
 		}
+
+		/** 光标双面（design §3 carriedGet/carriedSet 行）：beta＝iu 方法面；无包装代＝GUI
+		 *  carried 字段反射面（0130 h.l／0223 c/a/j.l＝private）。 */
+		Object getCarried() throws Exception {
+			return r.mCarriedGet != null ? r.mCarriedGet.invoke(iu) : r.fCarried.get(gui);
+		}
+
+		void setCarried(Object v) throws Exception {
+			if (r.mCarriedSet != null) {
+				r.mCarriedSet.invoke(iu, new Object[] { v });
+			} else {
+				r.fCarried.set(gui, v);
+			}
+		}
+	}
+
+	static int stackMax(Resolved r, Object stack) throws Exception {
+		// 无包装代无 max 法面（本窗 javap a/c/i／a/b/k）＝供给全方块上限齐 64（编译盘 shop.c 同值）。
+		return r.mStackMax != null ? ((Integer) r.mStackMax.invoke(stack)).intValue() : 64;
+	}
+
+	static Object copyStack(Resolved r, Object shown) throws Exception {
+		if (r.mStackCopy != null) {
+			return r.mStackCopy.invoke(shown);
+		}
+		return r.stackCtorId.newInstance(Integer.valueOf(r.fStackId.getInt(shown))); // count=1
 	}
 
 	private static final IdentityHashMap<Object, State> STATES = new IdentityHashMap<Object, State>();
@@ -246,18 +306,35 @@ public final class CreativeContainerCore {
 	static State newState(Resolved r) {
 		State s = new State(r);
 		try {
-			Object list = null;
-			if (s.r.itemListCache == null) {
-				if (s.r.fItemList == null) {
-					s.r.fItemList = field(s.r.cls(s.r.itemListOwner), s.r.itemListName);
+			if ("blockList".equals(r.supplyMode)) {
+				// 无包装代供源＝Session 精选名单 List（l2SupplyList，r8b 裁定制式）→new ItemStack(block,1)。
+				if (r.fSupplyList == null) {
+					String ref = r.a.l2SupplyList; // `owner.name:desc`（PickerHooks.supply 同解析式）
+					int colon = ref.indexOf(':');
+					String left = ref.substring(0, colon);
+					int dot = left.lastIndexOf('.');
+					r.fSupplyList = field(r.cls(left.substring(0, dot)), left.substring(dot + 1));
 				}
-				s.r.itemListCache = (Object[]) s.r.fItemList.get(null);
-			}
-			list = s.r.itemListCache;
-			Object[] items = (Object[]) list;
-			for (int i = 1; i < items.length; i++) {
-				if (items[i] != null) {
-					s.items.add(s.r.stackCtorItem.newInstance(items[i])); // count=1 显示栈（CC L38 同式）
+				Object bl = r.fSupplyList.get(null);
+				if (bl instanceof java.util.List) {
+					for (Object blk : (java.util.List<?>) bl) {
+						if (blk != null) {
+							s.items.add(r.stackCtorBlock.newInstance(blk, Integer.valueOf(1)));
+						}
+					}
+				}
+			} else {
+				if (r.itemListCache == null) {
+					if (r.fItemList == null) {
+						r.fItemList = field(r.cls(r.itemListOwner), r.itemListName);
+					}
+					r.itemListCache = (Object[]) r.fItemList.get(null);
+				}
+				Object[] items = r.itemListCache;
+				for (int i = 1; i < items.length; i++) {
+					if (items[i] != null) {
+						s.items.add(r.stackCtorItem.newInstance(items[i])); // count=1 显示栈（CC L38 同式）
+					}
 				}
 			}
 		} catch (Throwable t) {
@@ -267,12 +344,21 @@ public final class CreativeContainerCore {
 		return s;
 	}
 
-	static void addSlot(Resolved r, Object container, Object slot) throws Exception {
-		r.mAddSlot.invoke(container, slot); // du.a(gn)V＝gn.a 全局号自派（本窗 -c）
+	static void addSlot(Resolved r, Object host, Object slot) throws Exception {
+		if (r.mAddSlot != null) {
+			r.mAddSlot.invoke(host, slot); // du.a(gn)V＝gn.a 全局号自派（本窗 -c）
+			return;
+		}
+		((java.util.List<Object>) r.fContSlots.get(host)).add(slot); // 无包装代＝GuiContainer.j raw add（盘类同制式）
 	}
 
-	static Object newSlot(Resolved r, Object inv, int slotIdx, int x, int y) throws Exception {
-		return r.slotCtor.newInstance(inv, slotIdx, x, y);
+	static Object newSlot(Resolved r, Object gui, Object inv, int slotIdx, int x, int y) throws Exception {
+		// 形参面按代际自适配：无包装代 slotCtor 首参＝GuiContainer（0130 (Lh;Lb;III)V，本窗 javap）；
+		// beta 代首参＝IInventory（gn (Lls;III)V）。
+		if (r.slotCtor.getParameterTypes()[0] == r.guiCls) {
+			return r.slotCtor.newInstance(gui, inv, Integer.valueOf(slotIdx), Integer.valueOf(x), Integer.valueOf(y));
+		}
+		return r.slotCtor.newInstance(inv, Integer.valueOf(slotIdx), Integer.valueOf(x), Integer.valueOf(y));
 	}
 
 	static void finishOpen(State s, Object gui, Object container, Object inv, Object mc, Object player)
@@ -282,7 +368,9 @@ public final class CreativeContainerCore {
 		s.inv = inv;
 		s.mc = mc;
 		s.player = player;
-		s.iu = s.r.fPlayerInv.get(player);
+		// 无包装代（0130/0223）：arg1＝玩家库存而非玩家（ENTRY F2 链换发），无 InventoryPlayer 面＝
+		// iu 留 null（光标走 fCarried 字段面）；fOpenCont 缺键＝不写（indev 无 openContainer 槽位）。
+		s.iu = s.r.fPlayerInv == null ? null : s.r.fPlayerInv.get(player);
 		bind(gui, s);
 		if (container != null) {
 			bind(container, s);
@@ -290,7 +378,9 @@ public final class CreativeContainerCore {
 		bind(inv, s);
 		s.r.fGuiWidth.setInt(gui, 176);
 		s.r.fGuiHeight.setInt(gui, 208); // GCC L17
-		s.r.fGuiAllow.setBoolean(gui, true); // GCC L15
+		if (s.r.fGuiAllow != null) {
+			s.r.fGuiAllow.setBoolean(gui, true); // GCC L15（0130 f:Z／0223 f:Z 本窗 javap 在位）
+		}
 		if (s.r.fOpenCont != null) {
 			s.r.fOpenCont.set(player, container); // GCC L14 craftingInventory 同位
 		}
@@ -314,8 +404,13 @@ public final class CreativeContainerCore {
 			if (s.b18Skin) {
 				try {
 					Object mc = r.fGuiMc.get(gui);
-					Field rf = renderField(r, mc);
-					int tex = ((Integer) r.mGetTexture.invoke(rf.get(mc), "/gui/cr_creative.png")).intValue();
+					int tex;
+					if (r.mGetTexture != null) {
+						Field rf = renderField(r, mc);
+						tex = ((Integer) r.mGetTexture.invoke(rf.get(mc), "/gui/cr_creative.png")).intValue();
+					} else {
+						tex = tmTexture(r, mc); // 无包装代＝TextureManager 通道（PickerHooks.texture 同径）
+					}
 					GL11.glBindTexture(TEX, tex);
 					r.mTexRect.invoke(gui, left, top, 0, 0, r.fGuiWidth.getInt(gui), r.fGuiHeight.getInt(gui));
 					// 滑块随背景层绘（Cr* 尾段 GL 态压暗教训，b1.8 GCC L159 同位）。
@@ -399,6 +494,24 @@ public final class CreativeContainerCore {
 		return f;
 	}
 
+	/** 无包装代纹理通道：mc.&lt;tmField&gt;.&lt;tmLoadMethod&gt;(path)（0130 m:a/i＋a(String)I／
+	 *  0223 m:a/k，rebuildRefs 在册＝0223 r2 补钉制式）。 */
+	private static int tmTexture(Resolved r, Object mc) throws Exception {
+		Field f = (Field) MC_FIELDS.get("tm:" + r.a.version);
+		if (f == null) {
+			f = field(mc.getClass(), r.tmFieldName);
+			MC_FIELDS.put("tm:" + r.a.version, f);
+		}
+		Object tm = f.get(mc);
+		Method m = (Method) MC_FIELDS.get("tl:" + r.a.version);
+		if (m == null) {
+			m = tm.getClass().getDeclaredMethod(r.tmLoadName, String.class);
+			m.setAccessible(true);
+			MC_FIELDS.put("tl:" + r.a.version, m);
+		}
+		return ((Integer) m.invoke(tm, "/gui/cr_creative.png")).intValue();
+	}
+
 	// ---- 点击/滚轮 ----
 
 	/** Container 壳 doClick 供给仲裁（beta 代四参面 slotId,button,shift,player——r04 校验器钉）：
@@ -410,10 +523,10 @@ public final class CreativeContainerCore {
 		}
 		try {
 			Resolved r = s.r;
-			Object cursor = r.mCarriedGet.invoke(s.iu);
+			Object cursor = s.getCarried();
 			Object shown = s.shown(slotId);
 			if (cursor != null && shown != null && r.fStackId.getInt(cursor) == r.fStackId.getInt(shown)) {
-				int max = ((Integer) r.mStackMax.invoke(cursor)).intValue();
+				int max = stackMax(r, cursor);
 				int n = r.fStackCount.getInt(cursor);
 				if (button == 0) {
 					if (shift) {
@@ -422,18 +535,18 @@ public final class CreativeContainerCore {
 						r.fStackCount.setInt(cursor, n + 1);
 					}
 				} else if (n <= 1) {
-					r.mCarriedSet.invoke(s.iu, new Object[] { null });
+					s.setCarried(null);
 				} else {
 					r.fStackCount.setInt(cursor, n - 1);
 				}
 			} else if (cursor != null) {
-				r.mCarriedSet.invoke(s.iu, new Object[] { null }); // 异 id 丢弃（GCC L47-48）
+				s.setCarried(null); // 异 id 丢弃（GCC L47-48）
 			} else if (shown != null) {
-				Object copy = r.mStackCopy.invoke(shown);
+				Object copy = copyStack(r, shown);
 				if (shift) {
-					r.fStackCount.setInt(copy, ((Integer) r.mStackMax.invoke(copy)).intValue());
+					r.fStackCount.setInt(copy, stackMax(r, copy));
 				}
-				r.mCarriedSet.invoke(s.iu, new Object[] { copy });
+				s.setCarried(copy);
 			}
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] engine supplyClick FAILED: " + t);
@@ -451,9 +564,63 @@ public final class CreativeContainerCore {
 		s.offset = s.pageOffset();
 	}
 
-	/** CSLOT sink 路（无包装 Container 代切引擎时用；beta＝容器覆写路不触）。 */
+	/** CSLOT sink 路（无包装 Container 代切引擎＝0130/0223 用；beta＝容器覆写路不触）。
+	 *  编译盘 creativeClick 同式（Cr* infiniteClick 平移）：仅供给槽（槽表前 72 位）命中接管，
+	 *  空光标 copy 1／同 id 左+1·右−1／shift 满堆／异 id 丢弃；热键栏/窗外返 false 透传基类态机。
+	 *  光标＝fCarried 字段面（h.l/c/a/j.l＝private，setAccessible 反射写＝c6 教训制式）。 */
+	@SuppressWarnings("unchecked")
 	static boolean clickSink(Object gui, int x, int y, int button) {
-		return false;
+		State s = state(gui);
+		if (s == null) {
+			return false;
+		}
+		try {
+			Resolved r = s.r;
+			java.util.List<Object> slots = (java.util.List<Object>) r.fContSlots.get(gui);
+			int hit = -1;
+			for (int k = 0; k < slots.size() && k < GRID; k++) {
+				Object slot = slots.get(k);
+				int sx = r.fSlotX.getInt(slot);
+				int sy = r.fSlotY.getInt(slot);
+				if (x >= sx && x < sx + 16 && y >= sy && y < sy + 16) {
+					hit = k;
+					break;
+				}
+			}
+			if (hit < 0) {
+				return false;
+			}
+			Object cursor = s.getCarried();
+			Object shown = s.shown(hit);
+			boolean shift = Keyboard.isKeyDown(42) || Keyboard.isKeyDown(45);
+			if (cursor != null && shown != null && r.fStackId.getInt(cursor) == r.fStackId.getInt(shown)) {
+				int max = stackMax(r, cursor);
+				int n = r.fStackCount.getInt(cursor);
+				if (button == 0) {
+					if (shift) {
+						r.fStackCount.setInt(cursor, max);
+					} else if (n < max) {
+						r.fStackCount.setInt(cursor, n + 1);
+					}
+				} else if (n <= 1) {
+					s.setCarried(null);
+				} else {
+					r.fStackCount.setInt(cursor, n - 1);
+				}
+			} else if (cursor != null) {
+				s.setCarried(null); // 异 id 丢弃（b1.8 创造盘语义）
+			} else if (shown != null) {
+				Object copy = copyStack(r, shown); // 新栈入光标（items 共享面不可直挂）
+				if (shift) {
+					r.fStackCount.setInt(copy, stackMax(r, copy));
+				}
+				s.setCarried(copy);
+			}
+			return true;
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] engine clickSink FAILED: " + t);
+			return false; // 反射失败透传基类（canPlace=false 兜底＝无操作，安全）
+		}
 	}
 
 	/** 关屏（GCC 尾段＋Cr* 教训）：光标归零、openContainer 复位，不走基类 h() 丢弃路。 */
@@ -463,7 +630,7 @@ public final class CreativeContainerCore {
 			return;
 		}
 		try {
-			s.r.mCarriedSet.invoke(s.iu, new Object[] { null });
+			s.setCarried(null);
 			if (s.r.fOpenCont != null && s.r.fCraftCont != null) {
 				s.r.fOpenCont.set(s.player, s.r.fCraftCont.get(s.player));
 			}
@@ -473,6 +640,10 @@ public final class CreativeContainerCore {
 	}
 
 	// ---- Inventory 壳回调 ----
+
+	static int invSize(Object inv) {
+		return GRID; // 供给面恒 72 槽（两代 SupplyInv.a() 同值）
+	}
 
 	static Object invGet(Object inv, int slot) {
 		State s = state(inv);

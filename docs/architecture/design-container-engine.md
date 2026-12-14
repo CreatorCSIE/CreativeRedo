@@ -1,8 +1,13 @@
 # design-container-engine — 通用创造容器引擎（4A-2b 批，b1.6.6 首靶）
 
-> 状态：**批准 2026-12-14；引擎首靶实跑通**（b1.6.6 r06：installed via rl＋engine shell opened
+> 状态：**批准 2026-12-14；引擎首靶实跑通＋4C 切引擎回归双靶通**（b1.6.6 r06：installed via rl＋engine shell opened
 > items=197/maxOffset=16×3＋零 VerifyError 零绘制异常，见 [run-record](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4-b166-r06/run-record.md)；
-> 实跑勘正＝du.a 四参面 (slotId,button,shift,player) 无 stateId——§3 containerClick 行按此读）。
+> 实跑勘正＝du.a 四参面 (slotId,button,shift,player) 无 stateId——§3 containerClick 行按此读。
+> 4C（2026-12-14）＝0130/0223 切 engine 键全表，无包装代形态首跑即中：engine shell opened
+> items=43/maxOffset=0 双窗＋0223 二开二闭缓存路活证＋零 FAILED，见
+> [phase4c-20100130](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4c-20100130/run-record.md)／
+> [phase4c-20100223](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4c-20100223/run-record.md)；
+> b1.7.3 接入面静态对照表随 0223 窗落盘＝「引擎接入点＝当年手抄接入点」逐项命中）。
 > 上位纪律＝AGENTS.md「织入纪律」「锚表纪律」「创造盘语义权威分层（戒律）」；
 > 取证母本＝考古案卷 [minecraft-creative-mode-0.30-to-alpha-decay-analysis.md](file:///E:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md) §9.5；
 > 语义真源＝b1.8 语料 [GuiContainerCreative.java](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/GuiContainerCreative.java) ＋ [ContainerCreative.java](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/ContainerCreative.java)；

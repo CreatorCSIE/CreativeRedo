@@ -147,7 +147,7 @@
   {
    "jsonPath": "layers.L3.gen",
    "kind": "manual",
-   "reason": "代际标签（no-container），非名槽"
+   "reason": "代际标签（unwrapped＝无包装 Container 代，旧 no-container 误名清退——用户裁定 2026-12-14），非名槽"
   },
   {
    "jsonPath": "layers.L3.entryMethod",

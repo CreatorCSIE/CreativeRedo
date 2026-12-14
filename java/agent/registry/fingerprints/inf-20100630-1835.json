@@ -28,7 +28,7 @@
     "L2": { "available": false, "reason": "容器路线＝Phase 3（plan §3.3，同 -1340 谱）" },
     "L3": {
       "available": true,
-      "gen": "no-container",
+      "gen": "unwrapped",
       "entryMethod": "aw|i|()V",
       "guiInventoryClass": "ga",
       "guiCtorDesc": "(Lkd;)V",

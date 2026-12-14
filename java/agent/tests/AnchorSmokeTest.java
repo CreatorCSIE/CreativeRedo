@@ -366,20 +366,53 @@ public final class AnchorSmokeTest {
 						ok = false;
 					}
 					if (Boolean.TRUE.equals(cr.get("engine"))) {
-						// 引擎靶（b1.6.6 首靶，design-container-engine §3）：Container 代触面——
-						// doClick/canInteract/drag/addSlot/槽表字段＋invMethods 全表＋光标方法面＋
-						// 绘制三法＋纹理通道（CSLOT/carriedField 键缺省＝不验，覆写路）。
-						if (!methodExists(jf, tri(contCls, (String) cr.get("containerClick")))
-								|| !methodExists(jf, tri(contCls, (String) cr.get("containerCanInteract")))
-								|| !methodExists(jf, tri(contCls, (String) cr.get("containerDrag")))
-								|| !methodExists(jf, tri(contCls, (String) cr.get("containerAddMethod")))) {
-							fail(a.version, "L2 engine container methods absent: " + contCls);
-							ok = false;
-						}
-						String[] esf = splitNameDesc((String) cr.get("containerSlotsField"));
-						if (!fieldExists(jf, contCls, esf[0], esf[1])) {
-							fail(a.version, "L2 engine containerSlots absent: " + contCls + "." + esf[0]);
-							ok = false;
+						// 引擎靶（design-container-engine §3/§5）：代形二分——
+						// Container 代（b1.6.6）＝覆写路（doClick 族＋槽表在 Container＋光标方法面）；
+						// 无包装代（0130/0223 切引擎）＝CSLOT 路（槽表在 GuiContainer＋光标字段面＋slotCanPlace）。
+						if (contCls != null) {
+							if (!methodExists(jf, tri(contCls, (String) cr.get("containerClick")))
+									|| !methodExists(jf, tri(contCls, (String) cr.get("containerCanInteract")))
+									|| !methodExists(jf, tri(contCls, (String) cr.get("containerDrag")))
+									|| !methodExists(jf, tri(contCls, (String) cr.get("containerAddMethod")))) {
+								fail(a.version, "L2 engine container methods absent: " + contCls);
+								ok = false;
+							}
+							String[] esf = splitNameDesc((String) cr.get("containerSlotsField"));
+							if (!fieldExists(jf, contCls, esf[0], esf[1])) {
+								fail(a.version, "L2 engine containerSlots absent: " + contCls + "." + esf[0]);
+								ok = false;
+							}
+							String cg = (String) cr.get("carriedGet");
+							String cs = (String) cr.get("carriedSet");
+							if (cg == null || cs == null || !methodExists(jf, refOf(cg)) || !methodExists(jf, refOf(cs))) {
+								fail(a.version, "L2 engine carried methods absent");
+								ok = false;
+							}
+						} else {
+							String[] esf = splitNameDesc((String) cr.get("containerSlotsField"));
+							if (!fieldExists(jf, gc, esf[0], esf[1])) {
+								fail(a.version, "L2 engine guiSlots absent: " + gc + "." + esf[0] + ":" + esf[1]);
+								ok = false;
+							}
+							if (a.l2ClickMethod == null || !methodExists(jf, a.l2ClickMethod)) {
+								fail(a.version, "L2 engine CSLOT host absent");
+								ok = false;
+							}
+							if (a.l2CarriedField == null || !fieldExists(jf, gc,
+									Anchor.fieldName(a.l2CarriedField), Anchor.fieldDesc(a.l2CarriedField))) {
+								fail(a.version, "L2 engine carried field absent: " + gc + "." + a.l2CarriedField);
+								ok = false;
+							}
+							if (!methodExists(jf, mref(sc, (String) cr.get("slotCanPlace")))) {
+								fail(a.version, "L2 engine slotCanPlace absent: " + sc + "." + cr.get("slotCanPlace"));
+								ok = false;
+							}
+							Map<String, Object> gf = (Map<String, Object>) cr.get("guiFields");
+							String[] mcs = splitNameDesc((String) gf.get("mc"));
+							if (!fieldExists(jf, gc, mcs[0], mcs[1])) {
+								fail(a.version, "L2 engine guiFields.mc absent: " + gc + "." + mcs[0] + ":" + mcs[1]);
+								ok = false;
+							}
 						}
 						Map<String, Object> im = (Map<String, Object>) cr.get("invMethods");
 						for (Object md : im.values()) {
@@ -388,18 +421,27 @@ public final class AnchorSmokeTest {
 								ok = false;
 							}
 						}
-						String cg = (String) cr.get("carriedGet");
-						String cs = (String) cr.get("carriedSet");
-						if (cg == null || cs == null || !methodExists(jf, refOf(cg)) || !methodExists(jf, refOf(cs))) {
-							fail(a.version, "L2 engine carried methods absent");
-							ok = false;
-						}
 						if (!methodExists(jf, refOf((String) cr.get("guiTexRect")))
 								|| !methodExists(jf, refOf((String) cr.get("guiGradient")))
-								|| !methodExists(jf, refOf((String) cr.get("guiDrawString")))
-								|| !methodExists(jf, refOf((String) cr.get("texGetMethod")))) {
+								|| !methodExists(jf, refOf((String) cr.get("guiDrawString")))) {
 							fail(a.version, "L2 engine draw-channel methods absent");
 							ok = false;
+						}
+						if (cr.get("texGetMethod") != null) {
+							if (!methodExists(jf, refOf((String) cr.get("texGetMethod")))) {
+								fail(a.version, "L2 engine texGet absent");
+								ok = false;
+							}
+						} else {
+							// 无包装代纹理＝rebuildRefs tmField/tmLoadMethod 通道（0223 r2 制式复用）。
+							Map<String, Object> rr = a.l2RebuildRefs;
+							String[] tmf = splitNameDesc((String) rr.get("tmField"));
+							if (!fieldExists(jf, a.mainClass, tmf[0], tmf[1])
+									|| !methodExists(jf, mref(tmf[1].substring(1, tmf[1].length() - 1),
+											(String) rr.get("tmLoadMethod")))) {
+								fail(a.version, "L2 engine tm-channel absent: " + a.mainClass + "." + tmf[0]);
+								ok = false;
+							}
 						}
 						String[] gfs = splitNameDesc((String) cr.get("screenField"));
 						if (!fieldExists(jf, a.mainClass, gfs[0], gfs[1]) || a.l2WheelCall == null) {
@@ -508,7 +550,7 @@ public final class AnchorSmokeTest {
 		if (!a.l3Available) {
 			return true;
 		}
-		if ("no-container".equals(a.l3Gen)) {
+		if ("unwrapped".equals(a.l3Gen)) {
 			return verifyL3Infdev(a, jar);
 		}
 		if ("alpha".equals(a.l3Gen)) {
@@ -562,7 +604,7 @@ public final class AnchorSmokeTest {
 		return ok;
 	}
 
-	/** 3C no-container（0630×2，design-3c.md B11）：hj 骨架＋kd 七法＋hw split＋ga ctor＋aw.i()。 */
+	/** 3C unwrapped（0630×2，design-3c.md B11）：hj 骨架＋kd 七法＋hw split＋ga ctor＋aw.i()。 */
 	private static boolean verifyL3Infdev(Anchor a, File jar) throws Exception {
 		boolean ok = true;
 		JarFile jf = new JarFile(jar);

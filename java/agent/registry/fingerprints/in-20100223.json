@@ -38,11 +38,26 @@
       "entryInventoryField": "net/minecraft/client/g/a|b:Lnet/minecraft/a/c/e/b;",
       "newScreen": "com/creativeredo/agent/CreativeContainer0223",
       "containerRefs": {
+        "engine": true,
         "guiContainer": "net/minecraft/client/c/a/j",
+        "containerSlotsField": "j:Ljava/util/List;",
         "slotClass": "net/minecraft/client/c/a/g",
         "slotCtorDesc": "(Lnet/minecraft/client/c/a/j;Lnet/minecraft/a/b;III)V",
+        "slotFields": { "x": "b:I", "y": "c:I", "slotNumber": "a:I" },
+        "slotCanPlace": "a:(Lnet/minecraft/a/b/k;)Z",
         "invIface": "net/minecraft/a/b",
+        "invMethods": {
+          "size": "a:()I",
+          "get": "a:(I)Lnet/minecraft/a/b/k;",
+          "getDec": "a:(II)Lnet/minecraft/a/b/k;",
+          "set": "a:(ILnet/minecraft/a/b/k;)V",
+          "name": "b:()Ljava/lang/String;",
+          "limit": "c:()I"
+        },
         "stackClass": "net/minecraft/a/b/k",
+        "stackFields": { "count": "a:I", "id": "c:I" },
+        "stackCtorBlock": "(Lnet/minecraft/a/a/b/x;I)V",
+        "stackCtorId": "(I)V",
         "blockClass": "net/minecraft/a/a/b/x",
         "clickMethod": "net/minecraft/client/c/a/j|a|(III)V",
         "carriedField": "l:Lnet/minecraft/a/b/k;",
@@ -50,7 +65,23 @@
         "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
         "bgHook": "d:()V",
         "fgHook": "e_:()V",
-        "drawScreen": "a:(IIF)V"
+        "drawScreen": "a:(IIF)V",
+        "guiFields": {
+          "width": "a:I",
+          "height": "i:I",
+          "screenW": "c:I",
+          "screenH": "d:I",
+          "mc": "b:Lnet/minecraft/client/d;",
+          "font": "g:Lnet/minecraft/client/c/j;",
+          "allowUserInput": "f:Z"
+        },
+        "guiTexRect": "net/minecraft/client/c/k|b:(IIIIII)V",
+        "guiGradient": "net/minecraft/client/c/k|a:(IIIIII)V",
+        "guiDrawString": "net/minecraft/client/c/j|b:(Ljava/lang/String;III)V",
+        "mcDisplayWidth": "b:I",
+        "mcDisplayHeight": "c:I",
+        "dragPoll": "bgHook",
+        "supplyMode": "blockList"
       },
       "pickerBase": "net/minecraft/client/c/i",
       "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/c/i;)V",
@@ -61,7 +92,7 @@
         "tmField": "m:Lnet/minecraft/client/a/k;",
         "tmLoadMethod": "a:(Ljava/lang/String;)I"
       },
-      "notes": "【r2 补钉（本窗实跑首验）】b1.8 切片背景首跑回落平涂＝PickerHooks.texture 唯一通道走 rebuildRefs（ref() 落 l2RebuildRefs，缺失即 IllegalStateException「picker rebuildRefs absent」实跑日志钉死）⇒本锚补登 tmField/tmLoadMethod 两键（盘类触面＝supply()+texture() 仅此，0110 谱其余 rebuildRefs 键本代不触＝不登不取证，AGENTS.md 锚表纪律）：本窗 javap 实证 主类 d 全字段面唯一 client/a/* 型＝m:Lnet/minecraft/client/a/k;（0130 tm=m:a/i 字母漂移活例）；a/k＝TextureManager 形（HashMap 双缓存 a/b＋IntBuffer c＋ctor(Lclient/q;)V），(String)I 返 int 单参声明面唯一＝a（双参 a(String,String)I 异 desc 不撞）。承 0130 收口制式＝容器形盘（mode=container，r7 裁定）：0124+ 容器代，GuiInventory c/a/f ctor(La/b;)V 与原生盘同形⇒CreativeContainer0223 直链实例化（本批新制盘类，仿 CreativeContainer0130——0223 字母体系≠0130，盘类 import 面独立钉）。ENTRY 换轨＝主类 runTick d.f()V 背包键分支（shape 断言 Mouse.getEventDWheel 命中＝法体在位，同 0130 制式）；SP 回落原生 c/a/f（creativeActive=false）。现靶链＝NEW c/a/f/DUP/ALOAD0/GETFIELD d.f(Lg/a;)/GETFIELD g/a.b(La/c/e/b;)/INVOKESPECIAL c/a/f.<init>(La/b;)V/INVOKEVIRTUAL d.a(Lc/i;)V（hasF2 双跳无 F3，同 0130 构）。entryInventoryField g/a.b:La/c/e/b; 声明在 EntityPlayer=a/c/e/a（兜底声明面 desc 唯一＝Weak，运行时沿链 getfield 语义成立）。clickMethod＝c/a/j.a(III)V（本窗 javap：(III)V 唯一＝protected final，CSLOT 首插守卫 containerClick 同 0130 r8 制式）；carriedField c/a/j.l:La/b/k;（0130 实证 h.l＝private⇒盘类侧反射按类型定位声明面唯一非 static ItemStack 型字段，制式沿用）；screenField d.o:Lc/i;；WHEEL＝runTick getEventDWheel 读点换装 stealWheel（同 0130 r8 勘正：runTick 全局吞轮为热键栏滚动，屏侧轮询不可得）。wheelCall＝org/lwjgl/input/Mouse.getEventDWheel()I 外部面 jar 内不可核＝Weak（引用侧由 shapeHost 断言核）。supplyList＝l.a:Ljava/util/List;（Session.registeredBlocksList 精选名单，r8b 用户裁定维持不换全表——0223 同 0130 时代语义，补齐/剔除面 Phase 5 议题）。pickerBase c/i（GuiScreen）；displayMethod d.a(Lc/i;)V。钩位字母漂移三键入 containerRefs（本窗 javap c/a/j＋c/i 实物，冒烟表参数化消费，0130 缺省回落其字母）：GuiContainer 谱 c/a/j 背景钩＝d()V（protected abstract）、前景钩＝**e_()V**（0130=c()V——0223 c()＝public final ()Z 异型不撞）；字段面 a:I/i:I/j:Ljava/util/List; 同 0130 字母（实证）；GuiScreen c/i drawScreen＝**a(IIF)V**（0130=a(II)V，partialTicks 参在位＝容器代形），mouseClicked a(III)V/keyPressed a(CI)V/init a(Ld;II)V 同形。L3 不入（容器代制式，谱系隔离承 phase2 spec §3 条款 5）。"
+      "notes": "【4C 切引擎（本窗 2026-12-14，design-container-engine §5 回归矩阵）】containerRefs 补 engine 键全表＝同 0130 无包装代形态、字母独立钉（本窗 javap c/a/j＋c/a/g＋a/b＋a/b/k＋c/i＋c/k＋d 实物）：槽表宿主＝c/a/j.j:List；slotCtor (Lj;Lb;III)V 赋值序 a=slotNumber/b=x/c=y（-c putfield 序实证，同 0130）；slotCanPlace＝a(La/b/k;)Z 形参代（vs 0130 a()Z 无参代——两代 Slot 闸面不同形活例）；invMethods＝a/b 六法（与 0130 同字母异栈型）；光标＝c/a/j.l 字段反射面；供源 blockList（l.a 名单）；纹理＝rebuildRefs tm=m:a/k＋a(String)I（r2 补钉件复用）；绘制三面＝c/k.b(IIIIII)V＋c/k.a(IIIIII)V＋c/j.b(String,III)V；主类宽高 d.b/c:I；guiCloseHook 不登（基类 a()V 回写保留＝编译盘等价面）。CSLOT/WHEEL/ENTRY 织入键不动。【r2 补钉（本窗实跑首验）】b1.8 切片背景首跑回落平涂＝PickerHooks.texture 唯一通道走 rebuildRefs（ref() 落 l2RebuildRefs，缺失即 IllegalStateException「picker rebuildRefs absent」实跑日志钉死）⇒本锚补登 tmField/tmLoadMethod 两键（盘类触面＝supply()+texture() 仅此，0110 谱其余 rebuildRefs 键本代不触＝不登不取证，AGENTS.md 锚表纪律）：本窗 javap 实证 主类 d 全字段面唯一 client/a/* 型＝m:Lnet/minecraft/client/a/k;（0130 tm=m:a/i 字母漂移活例）；a/k＝TextureManager 形（HashMap 双缓存 a/b＋IntBuffer c＋ctor(Lclient/q;)V），(String)I 返 int 单参声明面唯一＝a（双参 a(String,String)I 异 desc 不撞）。承 0130 收口制式＝容器形盘（mode=container，r7 裁定）：0124+ 容器代，GuiInventory c/a/f ctor(La/b;)V 与原生盘同形⇒CreativeContainer0223 直链实例化（本批新制盘类，仿 CreativeContainer0130——0223 字母体系≠0130，盘类 import 面独立钉）。ENTRY 换轨＝主类 runTick d.f()V 背包键分支（shape 断言 Mouse.getEventDWheel 命中＝法体在位，同 0130 制式）；SP 回落原生 c/a/f（creativeActive=false）。现靶链＝NEW c/a/f/DUP/ALOAD0/GETFIELD d.f(Lg/a;)/GETFIELD g/a.b(La/c/e/b;)/INVOKESPECIAL c/a/f.<init>(La/b;)V/INVOKEVIRTUAL d.a(Lc/i;)V（hasF2 双跳无 F3，同 0130 构）。entryInventoryField g/a.b:La/c/e/b; 声明在 EntityPlayer=a/c/e/a（兜底声明面 desc 唯一＝Weak，运行时沿链 getfield 语义成立）。clickMethod＝c/a/j.a(III)V（本窗 javap：(III)V 唯一＝protected final，CSLOT 首插守卫 containerClick 同 0130 r8 制式）；carriedField c/a/j.l:La/b/k;（0130 实证 h.l＝private⇒盘类侧反射按类型定位声明面唯一非 static ItemStack 型字段，制式沿用）；screenField d.o:Lc/i;；WHEEL＝runTick getEventDWheel 读点换装 stealWheel（同 0130 r8 勘正：runTick 全局吞轮为热键栏滚动，屏侧轮询不可得）。wheelCall＝org/lwjgl/input/Mouse.getEventDWheel()I 外部面 jar 内不可核＝Weak（引用侧由 shapeHost 断言核）。supplyList＝l.a:Ljava/util/List;（Session.registeredBlocksList 精选名单，r8b 用户裁定维持不换全表——0223 同 0130 时代语义，补齐/剔除面 Phase 5 议题）。pickerBase c/i（GuiScreen）；displayMethod d.a(Lc/i;)V。钩位字母漂移三键入 containerRefs（本窗 javap c/a/j＋c/i 实物，冒烟表参数化消费，0130 缺省回落其字母）：GuiContainer 谱 c/a/j 背景钩＝d()V（protected abstract）、前景钩＝**e_()V**（0130=c()V——0223 c()＝public final ()Z 异型不撞）；字段面 a:I/i:I/j:Ljava/util/List; 同 0130 字母（实证）；GuiScreen c/i drawScreen＝**a(IIF)V**（0130=a(II)V，partialTicks 参在位＝容器代形），mouseClicked a(III)V/keyPressed a(CI)V/init a(Ld;II)V 同形。L3 不入（容器代制式，谱系隔离承 phase2 spec §3 条款 5）。"
     },
     "L3": { "available": false, "reason": "容器盘不入 L3 字段组（phase2 spec §3 条款 5 谱系隔离仍守）——收口制式＝容器形，落 L2 mode=container 承载（承 0130 r7 裁定），与 a1.1.2/0630 的 L3 协议名面不同代不混用" },
     "wear": { "suppress": true, "anchor": "net/minecraft/a/b/k|b|(I)V", "damageField": "d:I", "reason": "damage-tag 引入窗 (20100130,20100131-2244] 罩 0223（damage-tag 案 §2；案卷 §9.2 必做条款）——0130 锚 wear 无面（窗前沿），0223 起适用。本窗 javap＋编译器 shape 断言实证：a/b/k.b(I)V 法体含 putfield d:I（itemDamage 累加形＝§9.5 指令形状锚，tiny 双命中 b/damageItem＋d/itemDamage）＝GATE 挂点（spec phase3 §3 条款 4，法返 V 首插 creativeActive()⇒RETURN 与 0630/a1.1.2 同形）" }

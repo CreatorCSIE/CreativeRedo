@@ -1,0 +1,106 @@
+[23:48:07] [LF/INFO] Loading agent (26.12-attic.9)
+[23:48:07] [LF/SEVERE] TLS connectivity
+[23:48:07] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[23:48:07] [LF/SEVERE]      You are running outdated Java.
+[23:48:07] [LF/SEVERE]      This might result in LegacyFix not being able to function properly (e.g. no sound, no skins, no auth fix).
+[23:48:07] [LF/SEVERE]      Please make your instance use up-to-date Java 8 (u401 or newer).
+[23:48:07] [LF/SEVERE]      Alternatively, please read instructions on how to install a TLS library to your instance to resolve this issue:
+[23:48:07] [LF/SEVERE]      https://github.com/betacraftuk/legacyfix/blob/develop/docs/Modern%20TLS%20on%20old%20Java.md
+[23:48:07] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[23:48:08] [LF/INFO] Patches:
+[23:48:08] [LF/INFO]     fml-tweak-sort - Applied
+[23:48:08] [LF/INFO]     game-dir - Applied
+[23:48:08] [LF/INFO]     proxy - Applied
+[23:48:08] [LF/INFO]     lwjgl-genlists - Applied
+[23:48:08] [LF/INFO]     unfullscreen-patch - Applied
+[23:48:08] [LF/INFO]     autosave - Applied
+[23:48:08] [LF/INFO]     bitdepth - Applied
+[23:48:08] [LF/INFO]     disable-controllers - Applied
+[23:48:08] [LF/INFO]     deawt - Applied
+[23:48:08] [LF/INFO]     mouse - Applied
+[23:48:08] [LF/INFO]     indev-sound - Applied
+[23:48:08] [LF/INFO]     screenshot - Unapplicable: Screenshot method not found
+[23:48:08] [LF/INFO]     gui-scale - Applied
+[23:48:08] [LF/INFO]     a1.1.1 - Applied
+[23:48:08] [LF/INFO]     texture-pack-folder - Applied
+[23:48:08] [LF/INFO]     classic-resize - Unapplicable: Detected version past in-20100110
+[23:48:08] [LF/INFO]     demo-patch - Applied
+[23:48:08] [LF/INFO] Addons:
+[23:48:08] [LF/INFO]     Skin64Addon
+[23:48:09] [LF/INFO] [skin64] resolved by structure (era A): base=net.minecraft.client.b.l biped=net.minecraft.client.b.h cube=net.minecraft.client.b.c vertex=net.minecraft.client.b.j face=net.minecraft.client.b.i render=net.minecraft.client.a.a.g texman=net.minecraft.client.a.k converter=net.minecraft.client.a.c
+[23:48:09] [LF/INFO] [skin64] matches verified row in_20100223 (801ce486bb7fd1b43a56bc5d226dfb1370c08678).
+[23:48:09] [LF/INFO] [skin64] 5 layer boxes armed: overlayOuterBodyToBase dropped (bake would double-render the layer bands).
+[23:48:09] [LF/INFO] [skin64] slim route armed: net.minecraft.client.b.h gains (FFI)V, 3 ctor sites in net.minecraft.client.a.a.g.
+L10N|uni=native-ascii
+L10N|premain|mode=zh|entries=956
+L10N|glyph=on
+L10N|agent-attached transformers=1 jvm=1.8.0_202 lf.version=in-20100223
+[CreativeRedo] premain attached; retransform=true; redefine=false
+[CreativeRedo] anchor loaded: c0.30-c directCtor 51BC951530207B538596941A6F353F87DFC24233
+[CreativeRedo] anchor loaded: c0.30-s allocateInstance+manualFields 619EA74C6D0AE5C0125D1E31E299105E100139AB
+[CreativeRedo] anchor loaded: in-20091223-1459 directCtor 94EE2E7AA7D093FA8DFC684BAA8BD8AFE002580F
+[CreativeRedo] anchor loaded: in-20100110 allocateInstance+manualFields A0B58472EBF12F7E562B09B8A51DCB4CACC57005
+[CreativeRedo] anchor loaded: in-20100130 allocateInstance+manualFields C871E820D5356B88B3AD854789162F8B9227C80C
+[CreativeRedo] anchor loaded: in-20100223 allocateInstance+manualFields 801CE486BB7FD1B43A56BC5D226DFB1370C08678
+[CreativeRedo] anchor loaded: inf-20100630-1340 reflectNewInstance+putfield 121FFF417950AD72005CA4D882CA6269E874547B
+[CreativeRedo] anchor loaded: inf-20100630-1835 reflectNewInstance+putfield 88C1931650B0E5BE349017E124A7785A745111E9
+[CreativeRedo] anchor loaded: a1.1.2 reflectNewInstance+putfield F9B4B66F9C18BF4800D80F1C8865A837F92C6105
+[CreativeRedo] anchor loaded: b1.7.3 reflectDirect 43DB9B498CB67058D2E12D394E6507722E71BB45
+[CreativeRedo] anchor loaded: b1.6.6 reflectDirect F95FE05711D09553CA2A9089F981741C13D6B8C4
+[CreativeRedo] MATCH in-20100223 <- C:\Users\GAME\AppData\Roaming\.attic\versions\in-20100223.jar
+[CreativeRedo] transformer registered for in-20100223
+[CreativeRedo] WROTE net/minecraft/client/d (3 method(s))
+[CreativeRedo] WROTE net/minecraft/a/c/e (1 method(s))
+[CreativeRedo] WROTE net/minecraft/a/b/k (1 method(s))
+[CreativeRedo] WROTE net/minecraft/client/a/e (1 method(s))
+[23:48:11] [LF/INFO] [skin64] model net.minecraft.client.b.h: left limbs -> (32,48)/(16,48), vDiv bracketed.
+[23:48:11] [LF/INFO] [skin64] alpha bracket installed in net.minecraft.client.b.h.a at 68 (pre=42, 5x8, post=21).
+[23:48:11] [LF/INFO] [skin64] render method vDiv 64/32 bracket installed (head=5, tail=14 @ 176).
+[23:48:11] [LF/INFO] [skin64] fp-arm: lf$fpArm render-fallback.
+[23:48:11] [LF/INFO] [skin64] model net.minecraft.client.b.h: 5 layer boxes (a/a/e, rot 3) + render/sync/setLayers wired.
+[23:48:11] [LF/INFO] [skin64] model net.minecraft.client.b.h: (FFI)V added, arm width -> slot 3, armR dx -> 1-w.
+[23:48:11] [LF/INFO] [skin64] model net.minecraft.client.b.h: arm pivots y -> 4-0.5w (steve 2.0 / slim 2.5).
+[23:48:11] [LF/INFO] [skin64] model net.minecraft.client.b.h: slim copy layer width -> slot 3, armY computed from w.
+[23:48:11] [LF/INFO] [skin64] face: 4 v-divisor site(s) -> lf$vDiv.
+[23:48:11] [LF/INFO] [skin64] cube "net.minecraft.client.b.c" loaded (skeleton, no mutation yet)
+[23:48:11] [LF/INFO] [skin64] texman: 3 decode site(s) -> SkinUtils.upgradeIfNeeded.
+L10N|FR|net.minecraft.client.c.j|profile=infdev-&|draw=a/b|width=a|glyph=tex:b,buf:d,base:c,widths:a,charset:amp-direct,uploader:self
+[CreativeRedo] in-20100223: Creative installed via net.minecraft.client.d (allocateInstance+manualFields)
+43
+LWJGL version: 2.9.4
+GL RENDERER: NVIDIA GeForce RTX 3060 Ti/PCIe/SSE2
+GL VENDOR: NVIDIA Corporation
+GL VERSION: 4.6.0 NVIDIA 591.59
+OpenGL 3.0: true
+OpenGL 3.1: true
+OpenGL 3.2: true
+ARB_compatibility: true
+PROFILE MASK: 0
+CORE PROFILE: false
+COMPATIBILITY PROFILE: false
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+OpenAL initialized.
+
+Coal: 15267, Iron: 9860, Gold: 4307, Diamond: 908
+[CreativeRedo] WROTE net/minecraft/client/c/a/j (1 method(s))
+[23:48:24] [LF/INFO] [skin64] sub-class: net.minecraft.client.b.m vDiv-bracketed 1 ctor(s).
+[23:48:24] [LF/INFO] [skin64] render net.minecraft.client.a.a.g: late-metadata model rebuild installed.
+[23:48:24] [LF/INFO] [skin64] render net.minecraft.client.a.a.g: 3 model ctor sites -> (FFI)V w/ SkinUtils.lf$slimW.
+[23:48:24] [LF/INFO] [skin64] render net.minecraft.client.a.a.g: armor model layers hidden per frame.
+[23:48:24] [LF/INFO] [skin64] fp-hand: first-person sleeve wired in net.minecraft.client.a.a.g (entry @0, shell call @11).
+[23:48:24] [LF/INFO] [skin64] render "net.minecraft.client.a.a.g" loaded (skeleton, no mutation yet)
+[23:48:24] [LF/INFO] [skin64] net.minecraft.client.a.c.a(BufferedImage) -> pass-through.
+[23:48:24] [LF/INFO] [skin64] texman upgrade: /mob/skeleton.png 64x32 -> 64x64
+[23:48:24] [LF/INFO] [skin64] texman upgrade: /char.png 64x32 -> 64x64
+[CreativeRedo] in-20100223: engine shell opened (items=43 maxOffset=0)
+[CreativeRedo] in-20100223: engine container opened
+[23:48:29] [LF/INFO] [skin64] arm width from profile metadata: slim (3)
+[CreativeRedo] in-20100223: engine shell opened (items=43 maxOffset=0)
+[CreativeRedo] in-20100223: engine container opened
+
+SoundSystem shutting down...
+    Author: Paul Lamb, www.paulscode.com
+

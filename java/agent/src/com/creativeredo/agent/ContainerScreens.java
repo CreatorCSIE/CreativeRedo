@@ -48,7 +48,7 @@ public final class ContainerScreens {
 		ClassLoader loader = mc.getClass().getClassLoader();
 		if (CreativeRedoHooks.creativeActive()) {
 			String gen = a.l3Gen;
-			if ("no-container".equals(gen) || "alpha".equals(gen)) {
+			if ("unwrapped".equals(gen) || "alpha".equals(gen)) {
 				// agent 盘 ctor＝(库存接口, 引擎 Object, version)——接口类名从 guiCtorDesc 首参解析
 				// （kd/gh）；引擎按锚 renderEngineField 反射注入（r01 勘误：GUI ctor 期 dc.b 未设，
 				// 盘内 this.b 直读必 NPE——统一走 container 支的 fieldOf 先例）。

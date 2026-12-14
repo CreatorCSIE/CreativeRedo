@@ -28,7 +28,7 @@
     "L2": { "available": false, "reason": "容器路线＝Phase 3（plan §3.3：Infdev/Alpha/Beta 供给＝容器式）；0227 后 picker 灭失（案卷 §1.6）；Session.registeredBlocksList 仍在册（0624 起 27 项）供 L3 数据源" },
     "L3": {
       "available": true,
-      "gen": "no-container",
+      "gen": "unwrapped",
       "entryMethod": "aw|i|()V",
       "guiInventoryClass": "ga",
       "guiCtorDesc": "(Lkd;)V",

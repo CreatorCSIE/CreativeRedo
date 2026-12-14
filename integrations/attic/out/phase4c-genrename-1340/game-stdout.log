@@ -1,0 +1,91 @@
+[23:54:32] [LF/INFO] Loading agent (26.12-attic.9)
+[23:54:32] [LF/SEVERE] TLS connectivity
+[23:54:32] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[23:54:32] [LF/SEVERE]      You are running outdated Java.
+[23:54:32] [LF/SEVERE]      This might result in LegacyFix not being able to function properly (e.g. no sound, no skins, no auth fix).
+[23:54:32] [LF/SEVERE]      Please make your instance use up-to-date Java 8 (u401 or newer).
+[23:54:32] [LF/SEVERE]      Alternatively, please read instructions on how to install a TLS library to your instance to resolve this issue:
+[23:54:32] [LF/SEVERE]      https://github.com/betacraftuk/legacyfix/blob/develop/docs/Modern%20TLS%20on%20old%20Java.md
+[23:54:32] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[23:54:33] [LF/INFO] Patches:
+[23:54:33] [LF/INFO]     fml-tweak-sort - Applied
+[23:54:33] [LF/INFO]     game-dir - Applied
+[23:54:33] [LF/INFO]     proxy - Applied
+[23:54:33] [LF/INFO]     lwjgl-genlists - Applied
+[23:54:33] [LF/INFO]     unfullscreen-patch - Applied
+[23:54:33] [LF/INFO]     autosave - Applied
+[23:54:33] [LF/INFO]     bitdepth - Applied
+[23:54:33] [LF/INFO]     disable-controllers - Applied
+[23:54:33] [LF/INFO]     deawt - Applied
+[23:54:33] [LF/INFO]     mouse - Applied
+[23:54:33] [LF/INFO]     indev-sound - Applied
+[23:54:33] [LF/INFO]     screenshot - Unapplicable: Screenshot method not found
+[23:54:33] [LF/INFO]     gui-scale - Applied
+[23:54:33] [LF/INFO]     a1.1.1 - Applied
+[23:54:33] [LF/INFO]     texture-pack-folder - Applied
+[23:54:33] [LF/INFO]     classic-resize - Unapplicable: Detected version past in-20100110
+[23:54:33] [LF/INFO]     demo-patch - Applied
+[23:54:33] [LF/INFO] Addons:
+[23:54:33] [LF/INFO]     Skin64Addon
+[23:54:34] [LF/INFO] [skin64] resolved by structure (era A): base=it biped=fg cube=bz vertex=hi face=fw render=dx texman=id converter=dv
+[23:54:34] [LF/INFO] [skin64] matches verified row inf_20100630_1340 (121fff417950ad72005ca4d882ca6269e874547b).
+[23:54:34] [LF/INFO] [skin64] 5 layer boxes armed: overlayOuterBodyToBase dropped (bake would double-render the layer bands).
+[23:54:35] [LF/INFO] [skin64] slim route armed: fg gains (FFI)V, 3 ctor sites in dx.
+L10N|uni=native-ascii
+L10N|premain|mode=zh|entries=956
+L10N|glyph=on
+L10N|agent-attached transformers=1 jvm=1.8.0_202 lf.version=inf-20100630-1340
+[CreativeRedo] premain attached; retransform=true; redefine=false
+[CreativeRedo] anchor loaded: c0.30-c directCtor 51BC951530207B538596941A6F353F87DFC24233
+[CreativeRedo] anchor loaded: c0.30-s allocateInstance+manualFields 619EA74C6D0AE5C0125D1E31E299105E100139AB
+[CreativeRedo] anchor loaded: in-20091223-1459 directCtor 94EE2E7AA7D093FA8DFC684BAA8BD8AFE002580F
+[CreativeRedo] anchor loaded: in-20100110 allocateInstance+manualFields A0B58472EBF12F7E562B09B8A51DCB4CACC57005
+[CreativeRedo] anchor loaded: in-20100130 allocateInstance+manualFields C871E820D5356B88B3AD854789162F8B9227C80C
+[CreativeRedo] anchor loaded: in-20100223 allocateInstance+manualFields 801CE486BB7FD1B43A56BC5D226DFB1370C08678
+[CreativeRedo] anchor loaded: inf-20100630-1340 reflectNewInstance+putfield 121FFF417950AD72005CA4D882CA6269E874547B
+[CreativeRedo] anchor loaded: inf-20100630-1835 reflectNewInstance+putfield 88C1931650B0E5BE349017E124A7785A745111E9
+[CreativeRedo] anchor loaded: a1.1.2 reflectNewInstance+putfield F9B4B66F9C18BF4800D80F1C8865A837F92C6105
+[CreativeRedo] anchor loaded: b1.7.3 reflectDirect 43DB9B498CB67058D2E12D394E6507722E71BB45
+[CreativeRedo] anchor loaded: b1.6.6 reflectDirect F95FE05711D09553CA2A9089F981741C13D6B8C4
+[CreativeRedo] MATCH inf-20100630-1340 <- C:\Users\GAME\AppData\Roaming\.attic\versions\inf-20100630-1340.jar
+[CreativeRedo] transformer registered for inf-20100630-1340
+[CreativeRedo] WROTE aw (2 method(s))
+[CreativeRedo] WROTE dd (1 method(s))
+[CreativeRedo] WROTE gi (1 method(s))
+[CreativeRedo] WROTE cb (1 method(s))
+[23:54:36] [LF/INFO] [skin64] model fg: left limbs -> (32,48)/(16,48), vDiv bracketed.
+[23:54:36] [LF/INFO] [skin64] alpha bracket installed in fg.a at 76 (pre=42, 5x9, post=21).
+[23:54:36] [LF/INFO] [skin64] render method vDiv 64/32 bracket installed (head=5, tail=14 @ 189).
+[23:54:36] [LF/INFO] [skin64] fp-arm: lf$fpArm render-fallback.
+[23:54:36] [LF/INFO] [skin64] model fg: 5 layer boxes (a/a/h, rot 3) + render/sync/setLayers wired.
+[23:54:36] [LF/INFO] [skin64] model fg: (FFI)V added, arm width -> slot 3, armR dx -> 1-w.
+[23:54:36] [LF/INFO] [skin64] model fg: arm pivots y -> 4-0.5w (steve 2.0 / slim 2.5).
+[23:54:36] [LF/INFO] [skin64] model fg: slim copy layer width -> slot 3, armY computed from w.
+[23:54:36] [LF/INFO] [skin64] face: 4 v-divisor site(s) -> lf$vDiv.
+[23:54:36] [LF/INFO] [skin64] cube "bz" loaded (skeleton, no mutation yet)
+[23:54:36] [LF/INFO] [skin64] texman: 3 decode site(s) -> SkinUtils.upgradeIfNeeded.
+[23:54:36] [LF/INFO] [skin64] texman: upload site a -> SkinUtils.fixSkinBands.
+L10N|FR|ej|profile=infdev-&|draw=a/b|width=a|glyph=tex:b,buf:d,base:c,widths:a,charset:amp-direct,uploader:self
+[CreativeRedo] inf-20100630-1340: playerController -> bt (native creative gates armed)
+[CreativeRedo] inf-20100630-1340: Creative installed via r (reflectNewInstance+putfield)
+28
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+OpenAL initialized.
+
+[CreativeRedo] WROTE hw (1 method(s))
+[CreativeRedo] inf-20100630-1340: gameMode X=100 armed (native bedrock exemption)
+[23:55:22] [LF/INFO] [skin64] sub-class: jj vDiv-bracketed 1 ctor(s).
+[23:55:22] [LF/INFO] [skin64] render dx: late-metadata model rebuild installed.
+[23:55:22] [LF/INFO] [skin64] render dx: 3 model ctor sites -> (FFI)V w/ SkinUtils.lf$slimW.
+[23:55:22] [LF/INFO] [skin64] render dx: armor model layers hidden per frame.
+[23:55:22] [LF/INFO] [skin64] fp-hand: first-person sleeve wired in dx (entry @0, shell call @12).
+[23:55:22] [LF/INFO] [skin64] render "dx" loaded (skeleton, no mutation yet)
+[23:55:22] [LF/INFO] [skin64] dv.a(BufferedImage) -> pass-through.
+[23:55:23] [LF/INFO] [skin64] texman upgrade: /char.png 64x32 -> 64x64
+[CreativeRedo] inf-20100630-1340: gameMode X=100 armed (native bedrock exemption)
+[CreativeRedo] inf-20100630-1340: creative screen opened (com.creativeredo.agent.CrGuiInfdev)
+[23:55:33] [LF/INFO] [skin64] arm width from profile metadata: slim (3)
+Shutting down...

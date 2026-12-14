@@ -41,23 +41,36 @@ public final class ShellFactory {
 			CreativeContainerCore.State s = CreativeContainerCore.newState(r);
 			Object inv = sh[3].newInstance();
 			Object container = null;
+			Object gui;
 			if (containerShim(sh)) {
 				container = sh[1].newInstance();
 				for (int row = 0; row < 9; row++) {
 					for (int col = 0; col < 8; col++) {
 						CreativeContainerCore.addSlot(r, container,
-								CreativeContainerCore.newSlot(r, inv, col + row * 8, 8 + col * 18, 18 + row * 18));
+								CreativeContainerCore.newSlot(r, null, inv, col + row * 8, 8 + col * 18, 18 + row * 18));
 					}
 				}
 				Object iu = r.fPlayerInv.get(arg1);
 				for (int i = 0; i < 9; i++) {
 					CreativeContainerCore.addSlot(r, container,
-							CreativeContainerCore.newSlot(r, iu, i, 8 + i * 18, 184));
+							CreativeContainerCore.newSlot(r, null, iu, i, 8 + i * 18, 184));
+				}
+				gui = sh[0].getConstructor(r.containerCls).newInstance(container);
+			} else {
+				// 无包装代（0130/0223，本窗 javap）：槽表宿主＝GuiContainer 本身（j:List raw add）、
+				// slotCtor 首参＝guiContainer、arg1＝玩家库存（ENTRY F2 链换发）＝热键栏宿主。
+				gui = sh[0].getConstructor(r.invCls).newInstance(arg1);
+				for (int row = 0; row < 9; row++) {
+					for (int col = 0; col < 8; col++) {
+						CreativeContainerCore.addSlot(r, gui,
+								CreativeContainerCore.newSlot(r, gui, inv, col + row * 8, 8 + col * 18, 18 + row * 18));
+					}
+				}
+				for (int i = 0; i < 9; i++) {
+					CreativeContainerCore.addSlot(r, gui,
+							CreativeContainerCore.newSlot(r, gui, arg1, i, 8 + i * 18, 184));
 				}
 			}
-			Object gui = containerShim(sh)
-					? sh[0].getConstructor(r.containerCls).newInstance(container)
-					: sh[0].getConstructor(r.invCls).newInstance(arg1);
 			CreativeContainerCore.finishOpen(s, gui, container, inv, mc, arg1);
 			System.out.println("[CreativeRedo] " + a.version + ": engine shell opened (items="
 					+ s.items.size() + " maxOffset=" + s.maxOffset + ")");
@@ -141,6 +154,8 @@ public final class ShellFactory {
 			mv.visitMaxs(0, 0);
 			mv.visitEnd();
 		} else {
+			// ASM 纪律：字段须先于方法 visit（本分支 b1.6.6 未触＝4C 首走，序已正）。
+			cw.visitField(Opcodes.ACC_PUBLIC, "crInv", "L" + invSup + ";", null, null).visitEnd();
 			mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(L" + invSup + ";)V", null, null);
 			mv.visitCode();
 			mv.visitVarInsn(Opcodes.ALOAD, 0);
@@ -151,7 +166,6 @@ public final class ShellFactory {
 			mv.visitInsn(Opcodes.RETURN);
 			mv.visitMaxs(0, 0);
 			mv.visitEnd();
-			cw.visitField(Opcodes.ACC_PUBLIC, "crInv", "L" + invSup + ";", null, null).visitEnd();
 		}
 		// bgHook：名+desc 从锚（beta a:(F)V／0223 d:()V）
 		String[] bg = split((String) cr.get("bgHook"));
@@ -356,21 +370,24 @@ public final class ShellFactory {
 		mv.visitInsn(Opcodes.IRETURN);
 		mv.visitMaxs(0, 0);
 		mv.visitEnd();
-		// changed → 空
-		m = split((String) im.get("changed"));
-		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
-		mv.visitCode();
-		mv.visitInsn(Opcodes.RETURN);
-		mv.visitMaxs(0, 0);
-		mv.visitEnd();
-		// useable → true
-		m = split((String) im.get("useable"));
-		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
-		mv.visitCode();
-		mv.visitInsn(Opcodes.ICONST_1);
-		mv.visitInsn(Opcodes.IRETURN);
-		mv.visitMaxs(0, 0);
-		mv.visitEnd();
+		// changed/useable＝beta 代法面（indev IInventory 六法无此二＝表驱动裁剪，本窗 javap a/b 实证）
+		if (im.get("changed") != null) {
+			m = split((String) im.get("changed"));
+			mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+			mv.visitCode();
+			mv.visitInsn(Opcodes.RETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+		}
+		if (im.get("useable") != null) {
+			m = split((String) im.get("useable"));
+			mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+			mv.visitCode();
+			mv.visitInsn(Opcodes.ICONST_1);
+			mv.visitInsn(Opcodes.IRETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+		}
 		cw.visitEnd();
 		return cw.toByteArray();
 	}

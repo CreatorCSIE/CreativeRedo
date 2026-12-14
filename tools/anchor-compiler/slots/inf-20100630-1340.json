@@ -23,7 +23,7 @@
   {"jsonPath": "layers.L1.entityClasses", "kind": "classMap", "targets": {"player": "net/minecraft/src/EntityPlayer", "entityLiving": "net/minecraft/src/EntityLiving", "entity": "net/minecraft/src/Entity", "world": "net/minecraft/src/World"}},
   {"jsonPath": "layers.L2.available", "kind": "manual", "reason": "时代判定（0227 后 picker 灭失，案卷 §1.6）"},
   {"jsonPath": "layers.L3.available", "kind": "manual", "reason": "时代判定（容器代 L3 在位）"},
-  {"jsonPath": "layers.L3.gen", "kind": "manual", "reason": "代际标签（no-container），非名槽"},
+  {"jsonPath": "layers.L3.gen", "kind": "manual", "reason": "代际标签（unwrapped＝无包装 Container 代，旧 no-container 误名清退——用户裁定 2026-12-14），非名槽"},
   {"jsonPath": "layers.L3.entryMethod", "kind": "method", "namedClass": "net/minecraft/src/Minecraft", "named": "runTick", "desc": "()V"},
   {"jsonPath": "layers.L3.guiInventoryClass", "kind": "class", "namedClass": "net/minecraft/src/GuiInventory"},
   {"jsonPath": "layers.L3.guiCtorDesc", "kind": "ctorDesc", "namedClass": "net/minecraft/src/GuiInventory", "desc": "(Lnet/minecraft/src/IInventory;)V"},
