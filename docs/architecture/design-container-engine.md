@@ -8,6 +8,9 @@
 > [phase4c-20100130](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4c-20100130/run-record.md)／
 > [phase4c-20100223](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4c-20100223/run-record.md)；
 > b1.7.3 接入面静态对照表随 0223 窗落盘＝「引擎接入点＝当年手抄接入点」逐项命中）。
+> **2026-12-15 语义改判注记**：本卷权威面收敛＝**创造盘 GUI 层**（b1.8 纯语义源不变）；各锚 wear 层
+> 名义由「b1.8 语义」改判＝**12w17a/1.3.1 系增量**（b1.8 原生照常耗耐久，wiki History 对榫＋案卷 §9.2 勘正）；
+> 飞行/放置不消耗回植面另见 [design-phase5.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-phase5.md)。
 > 上位纪律＝AGENTS.md「织入纪律」「锚表纪律」「创造盘语义权威分层（戒律）」；
 > 取证母本＝考古案卷 [minecraft-creative-mode-0.30-to-alpha-decay-analysis.md](file:///E:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md) §9.5；
 > 语义真源＝b1.8 语料 [GuiContainerCreative.java](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/GuiContainerCreative.java) ＋ [ContainerCreative.java](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/ContainerCreative.java)；
