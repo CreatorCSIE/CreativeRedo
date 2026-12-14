@@ -6,6 +6,11 @@
 > 全部取证锚点来自姊妹仓 `minecraft-verification-analysis` 的
 > [创造模式考古案](file:///e:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)
 > （§1.6 不可恢复裁定、§1.7 供给形态双谱系、§9 agent 三层上限、§9.5 工具链与去指纹化）。
+>
+> **语义权威分层（用户裁定 2026-12-15 改判）**：项目本质＝**b1.8 创造形态（盘 GUI＋免伤＋飞行＋瞬破）
+> 向无此形态旧版的回植**＋逐项在册的后代增量——创造盘对 b1.6.6 前本就是新特性，故边界不是「复古纯度」
+> 而是「**每一处语义可溯源，禁自创**」。在册增量：创造无限耐久＝12w17a（1.3.1 系）语义（b1.8 原生
+> 照常耗耐久，旧名义已勘正）；怪物对创造中立＝b1.9-pre5（未做，可选）；1.3.1 形态分页盘＝未来 Addon 意向。
 
 ---
 
@@ -20,8 +25,9 @@
 - **L1 特权层（全时线）**：0.30 直接构造原类（§1.5）；0.31～0414 `Unsafe.allocateInstance`＋手写字段（§6.1）；1231 缺布尔字段用影子状态；0110+ 类体 retransform 修正（B 键目标／`shouldDrawHUD`——该闸只管红心/气泡，热键栏不受影响，案卷 §6.2 勘误；伪创造转真，§6.2）；Alpha 反射构造＋`putfield`；b1.x 反射直通。
 - **L2 落格式供给·picker 谱系（全时线）**：0.30 复用原 `e/d`＋`d/a`；0.31+ 新写等价物（基类随时代换 `Screen`/`b/g`/`GuiScreen`；名单源 `creativeTiles`→`Session.allowedBlocks`→自遍历 `Block.blocksList`）。
 - **L3 容器式供给·GuiContainer 谱系（0124-2 起）**：0124-2 原生五件套（`Slot`/`GuiChest` 双 IInventory 桥/点击选中换位丢弃状态机，案卷 §1.7 出生区间 (0122, 20100124-2119]）——"创造面板＝虚拟箱子＋玩家背包"；0131+ 起移植 b1.8 语义增量（shift 收集／分页签／无限堆）。
-- **看齐补丁面**：0131+ 耐久抑制（单点 `ItemStack.damageItem(I)V`，§9.2）；免伤/掉落按 §3.5／§1.6 闸门对表。
-- **明确不做**：飞行注入（b1.7 前属加特性非恢复）；b1.8 饥饿面（老时代空真）。
+- **看齐补丁面**：0131+ 耐久抑制（单点 `ItemStack.damageItem(I)V`，§9.2——2026-12-15 名义改判＝12w17a/1.3.1 系增量，非 b1.8 原生）；免伤/掉落按 §3.5／§1.6 闸门对表。
+- **Phase 5 规划（第一优先级）**：**飞行回植**（b1.8 真源已钉：`PlayerCapabilities` 四旗标＋`EntityPlayerSP` 双击跳，语料普查仅 b1.8 家族在位＝对全靶为机制回植；旧「不做飞行注入」红线作废——与盘回植初衷自相矛盾）＋**放置不消耗**（b1.8 实物待形核）。
+- **明确不做**：b1.8 饥饿面（老时代空真）；虚空伤害旁路（b1.8 真语义在册，登记差异不实现）。
 
 ### 血统
 
@@ -39,7 +45,8 @@
 | Phase 1 | L1 特权层 × 锚表示例版（0.30 / 1223 / 0110 / 0630 / a1.1.2 / b1.7.3 六锚） | ✅ 六锚实跑全过（2026-12-12，四策略全路线贯通；[b1.7.3 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase1-b1.7.3/run-record.md)含 Test 身份勘误＋CLICK 早修取证；0630-1835 同族未跑） |
 | Phase 2 | L2 picker 层（0.30 原类复用＋0.31+ 等价物）＋0130 容器形收口批 | ✅ 五锚实跑全过（2026-12-13，复用×2＋纯切×1＋重建×2；[锚 4 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase2-in-20100110/run-record.md)含 RETARGET 首战＋v5～v15 视觉勘误链；[锚 5 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase2-in-20100130/run-record.md)含 L2 入口换轨首例（0128 现靶灭失→ENTRY-on-runTick）＋DMG 伤害闸旁路首织（survivalWorld 单闸⇒TARGET＋DMG 成对）＋容器批 c1～c7（0124+ 容器形收口：CSLOT 点击仲裁＋WHEEL 偷轮两织入首战，h.l private 翻案；补齐官方未覆盖面新方块（1223 前）挂 Phase 5）） |
 | Phase 3 | L3 容器层（b1.7.3 代盘）＋无包装 Container 代盘（0630×2/a1.1.2，容器系自 indev 连续）＋耐久抑制单点＋基岩/攻击原生门 | ✅ |
-| Phase 4 | 去指纹化收口：路线 A 映射数据化（Ornithe tiny）＋路线 B 形状匹配兜底（丢失版本），案卷 §9.5 | ⬜ |
+| Phase 4 | 去指纹化收口：路线 A 映射数据化（Ornithe tiny）＋路线 B 形状匹配兜底（丢失版本）＋通用容器引擎三代形全验（b1.6.6 beta 首靶／0130/0223 无包装代切引擎回归／b1.7.3 接入面对照）＋L3 gen 标签正名 unwrapped，案卷 §9.5 | ✅ 全批闭环（2026-12-14，[4C 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4c-20100223/run-record.md)含 b1.7.3 对照表；[design-container-engine](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-container-engine.md)） |
+| Phase 5 | 语义改判落地面：飞行回植＋放置不消耗（第一优先级）＋供给补齐/剔除等在册议题，见上 | ⬜ |
 
 ---
 
