@@ -1,8 +1,9 @@
-# CreativeRedo - Classic～Beta 创造供给恢复 javaagent (Legacy Minecraft Creative Restoration Agent)
+# CreativeRedo - Classic～1.0.0 创造形态 javaagent (Legacy Minecraft Creative Restoration Agent)
 
-> 用 javaagent 在运行时把 **创造模式的供给语义**恢复/看齐到 Minecraft Java 版 Classic～Beta 1.7.3 全时线：
-> 特权层（控制器身份＋瞬破＋免伤＋HUD）与落格式供给（Select Blocks 形态）**全时线可达**，
-> 容器式供给（b1.8 形态物品栏）**自 Indev 20100124-2 起可行**（0131 起协议更整）。
+> 用 javaagent 在运行时把 **创造模式的供给语义**恢复/看齐到 Minecraft Java 版 Classic～1.0.0 全时线：
+> ≤b1.7.3 段＝回植面（特权层＋落格式供给全时线可达，容器式供给自 Indev 20100124-2 起可行，0131 起协议更整）；
+> b1.8～1.0.0 段＝**看齐增量面**（盘/飞行/免伤原生在位零回植，agent 价值＝12w17a 无限耐久等后代语义前移；
+> 怪物中立自 b1.9-pre5 起原生）。覆盖范围 2026-12-15 起由 Beta 1.7.3 扩至 1.0.0。
 > 全部取证锚点来自姊妹仓 `minecraft-verification-analysis` 的
 > [创造模式考古案](file:///e:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)
 > （§1.6 不可恢复裁定、§1.7 供给形态双谱系、§9 agent 三层上限、§9.5 工具链与去指纹化）。
@@ -46,7 +47,7 @@
 | Phase 2 | L2 picker 层（0.30 原类复用＋0.31+ 等价物）＋0130 容器形收口批 | ✅ 五锚实跑全过（2026-12-13，复用×2＋纯切×1＋重建×2；[锚 4 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase2-in-20100110/run-record.md)含 RETARGET 首战＋v5～v15 视觉勘误链；[锚 5 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase2-in-20100130/run-record.md)含 L2 入口换轨首例（0128 现靶灭失→ENTRY-on-runTick）＋DMG 伤害闸旁路首织（survivalWorld 单闸⇒TARGET＋DMG 成对）＋容器批 c1～c7（0124+ 容器形收口：CSLOT 点击仲裁＋WHEEL 偷轮两织入首战，h.l private 翻案；补齐官方未覆盖面新方块（1223 前）挂 Phase 5）） |
 | Phase 3 | L3 容器层（b1.7.3 代盘）＋无包装 Container 代盘（0630×2/a1.1.2，容器系自 indev 连续）＋耐久抑制单点＋基岩/攻击原生门 | ✅ |
 | Phase 4 | 去指纹化收口：路线 A 映射数据化（Ornithe tiny）＋路线 B 形状匹配兜底（丢失版本）＋通用容器引擎三代形全验（b1.6.6 beta 首靶／0130/0223 无包装代切引擎回归／b1.7.3 接入面对照）＋L3 gen 标签正名 unwrapped，案卷 §9.5 | ✅ 全批闭环（2026-12-14，[4C 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4c-20100223/run-record.md)含 b1.7.3 对照表；[design-container-engine](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-container-engine.md)） |
-| Phase 5 | 语义改判落地面：飞行回植＋放置不消耗（第一优先级）＋供给补齐/剔除等在册议题，见上 | ⬜ |
+| Phase 5 | 语义改判落地面：飞行回植＋放置不消耗（第一优先级）＋**覆盖扩段 b1.8～1.0.0 看齐锚**（耐久抑制为主，盘/飞行原生零回植）＋供给补齐/剔除等在册议题，见 [design-phase5](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-phase5.md) | ⬜ 5A 文档批 ✅（717de12） |
 
 ---
 
@@ -125,7 +126,7 @@ GameModeSwitch＝离线 jar 改写＋8 条硬编码混淆分支，且止步于**
 
 ### Q4：支持哪些版本？
 
-以 `java/agent/registry/fingerprints/` 登记表为准，**未登记即不支持**（承 MCWorldAgent 纪律）。规划覆盖：Classic 0.28～0.30（后期盘）→ Indev 1223～0223 → Infdev → Alpha → Beta ≤1.7.3；L3 仅 0131 起；已丢失/无映射版本走路线 B 兜底（案卷 §1.7：c0.28 原始件无副本）。
+以 `java/agent/registry/fingerprints/` 登记表为准，**未登记即不支持**（承 MCWorldAgent 纪律）。规划覆盖：Classic 0.28～0.30（后期盘）→ Indev 1223～0223 → Infdev → Alpha → Beta 全时线 → **1.0.0**（2026-12-15 扩段）；≤b1.7.3＝回植面，b1.8～1.0.0＝看齐增量面（耐久抑制为主，盘/飞行原生）；L3 仅 0131 起；已丢失/无映射版本走路线 B 兜底（案卷 §1.7：c0.28 原始件无副本）。
 
 ---
 
