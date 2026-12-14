@@ -29,9 +29,10 @@ public final class AnchorSmokeTest {
 		String dir = args.length > 0 ? args[0]
 				: System.getenv("APPDATA") + File.separator + ".betacraft" + File.separator + "versions";
 		String[] ids = { "c0.30-c", "c0.30-s", "in-20091223-1459", "in-20100110", "in-20100130",
-				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3" };
+				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3", "b1.6.6" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
-		int[] expect = { 0, 1, 0, 2, 4, 5, 7, 7, 8, 8 };
+		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
+		int[] expect = { 0, 1, 0, 2, 4, 5, 7, 7, 8, 8, 8 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -84,6 +85,28 @@ public final class AnchorSmokeTest {
 	private static Anchor.MethodRef mref(String owner, String nameDesc) {
 		int c = nameDesc.indexOf(':');
 		return new Anchor.MethodRef(owner + "|" + nameDesc.substring(0, c) + "|" + nameDesc.substring(c + 1));
+	}
+
+	/** "owner|name:desc" 或 "owner|name|desc" → MethodRef（guiTexRect/texGetMethod 三元面）。 */
+	private static Anchor.MethodRef refOf(String triple) {
+		int p = triple.indexOf('|');
+		String rest = triple.substring(p + 1);
+		int q = rest.indexOf('|');
+		if (q >= 0) {
+			rest = rest.substring(0, q) + ":" + rest.substring(q + 1);
+		}
+		return mref(triple.substring(0, p), rest);
+	}
+
+	/** containerClick 等值兼容面：三元 "owner|name:desc" 直解，短形 "name:desc" 挂 owner。 */
+	private static Anchor.MethodRef tri(String owner, String nameDesc) {
+		return nameDesc.indexOf('|') >= 0 ? refOf(nameDesc) : mref(owner, nameDesc);
+	}
+
+	/** "name:desc" → [name, desc]。 */
+	private static String[] splitNameDesc(String nameDesc) {
+		int c = nameDesc.indexOf(':');
+		return new String[] { nameDesc.substring(0, c), nameDesc.substring(c + 1) };
 	}
 
 	private static int verify(Anchor a, File jar) throws Exception {
@@ -266,7 +289,7 @@ public final class AnchorSmokeTest {
 						mref(a.l2PickerBase, draw),
 						new Anchor.MethodRef(a.l2PickerBase + "|a|(III)V"),
 						new Anchor.MethodRef(a.l2PickerBase + "|a|(CI)V"),
-						new Anchor.MethodRef(a.l2PickerBase + "|a|(Lnet/minecraft/client/d;II)V"),
+						new Anchor.MethodRef(a.l2PickerBase + "|a|(L" + a.mainClass + ";II)V"),
 						new Anchor.MethodRef(a.l2EntryGui + "|<init>|" + a.l2EntryCtorDesc),
 				};
 				for (Anchor.MethodRef m : jm) {
@@ -315,7 +338,8 @@ public final class AnchorSmokeTest {
 						ok = false;
 					}
 					// h 覆写/字段面：背景＋前景钩在位（字母面参数化——0130=d/c，0223=d/e_，
-					// 本窗 javap c/a/j 实物：c()＝public final ()Z 异型不撞），a/i:I＋j:Ljava/util/List; 三字段在位。
+					// 本窗 javap c/a/j 实物：c()＝public final ()Z 异型不撞），a/i:I＋j 字段在位
+					// （j 代际分形＝无 Container 代 List 槽表／beta 代 Ldu; 容器引用，b1.6.6 本窗实证）。
 					String bg = (String) cr.get("bgHook");
 					String fg = (String) cr.get("fgHook");
 					if (bg == null) {
@@ -328,9 +352,11 @@ public final class AnchorSmokeTest {
 						fail(a.version, "L2 GuiContainer hooks absent: " + gc + "." + bg + "/" + fg);
 						ok = false;
 					}
+					String contCls = (String) cr.get("containerClass");
+					String jDesc = contCls == null ? "Ljava/util/List;" : "L" + contCls + ";";
 					if (!fieldExists(jf, gc, "a", "I") || !fieldExists(jf, gc, "i", "I")
-							|| !fieldExists(jf, gc, "j", "Ljava/util/List;")) {
-						fail(a.version, "L2 GuiContainer fields absent: " + gc + ".a/i/j");
+							|| !fieldExists(jf, gc, "j", jDesc)) {
+						fail(a.version, "L2 GuiContainer fields absent: " + gc + ".a/i/j:" + jDesc);
 						ok = false;
 					}
 					// ItemStack 方块构造直链面：(Lr;)V＋(Lr;I)V。
@@ -339,7 +365,52 @@ public final class AnchorSmokeTest {
 						fail(a.version, "L2 stack block ctors absent: " + stk);
 						ok = false;
 					}
-					// r8 勘正批：CSLOT 宿主（点击态机）＋光标堆字段、WHEEL 主类当前屏字段在位。
+					if (Boolean.TRUE.equals(cr.get("engine"))) {
+						// 引擎靶（b1.6.6 首靶，design-container-engine §3）：Container 代触面——
+						// doClick/canInteract/drag/addSlot/槽表字段＋invMethods 全表＋光标方法面＋
+						// 绘制三法＋纹理通道（CSLOT/carriedField 键缺省＝不验，覆写路）。
+						if (!methodExists(jf, tri(contCls, (String) cr.get("containerClick")))
+								|| !methodExists(jf, tri(contCls, (String) cr.get("containerCanInteract")))
+								|| !methodExists(jf, tri(contCls, (String) cr.get("containerDrag")))
+								|| !methodExists(jf, tri(contCls, (String) cr.get("containerAddMethod")))) {
+							fail(a.version, "L2 engine container methods absent: " + contCls);
+							ok = false;
+						}
+						String[] esf = splitNameDesc((String) cr.get("containerSlotsField"));
+						if (!fieldExists(jf, contCls, esf[0], esf[1])) {
+							fail(a.version, "L2 engine containerSlots absent: " + contCls + "." + esf[0]);
+							ok = false;
+						}
+						Map<String, Object> im = (Map<String, Object>) cr.get("invMethods");
+						for (Object md : im.values()) {
+							if (!methodExists(jf, mref(ii, (String) md))) {
+								fail(a.version, "L2 engine invMethod absent: " + md);
+								ok = false;
+							}
+						}
+						String cg = (String) cr.get("carriedGet");
+						String cs = (String) cr.get("carriedSet");
+						if (cg == null || cs == null || !methodExists(jf, refOf(cg)) || !methodExists(jf, refOf(cs))) {
+							fail(a.version, "L2 engine carried methods absent");
+							ok = false;
+						}
+						if (!methodExists(jf, refOf((String) cr.get("guiTexRect")))
+								|| !methodExists(jf, refOf((String) cr.get("guiGradient")))
+								|| !methodExists(jf, refOf((String) cr.get("guiDrawString")))
+								|| !methodExists(jf, refOf((String) cr.get("texGetMethod")))) {
+							fail(a.version, "L2 engine draw-channel methods absent");
+							ok = false;
+						}
+						String[] gfs = splitNameDesc((String) cr.get("screenField"));
+						if (!fieldExists(jf, a.mainClass, gfs[0], gfs[1]) || a.l2WheelCall == null) {
+							fail(a.version, "L2 engine screenField/wheelCall absent");
+							ok = false;
+						}
+						if (!fieldExists(jf, stk, "a", "I") || !fieldExists(jf, stk, "c", "I")) {
+							fail(a.version, "L2 engine stack fields absent: " + stk + ".a/c");
+							ok = false;
+						}
+					} else {
 					if (a.l2ClickMethod == null || !methodExists(jf, a.l2ClickMethod)) {
 						fail(a.version, "L2 CSLOT host absent: " + (a.l2ClickMethod == null
 								? "clickMethod ref missing" : a.l2ClickMethod.owner + "."
@@ -362,6 +433,7 @@ public final class AnchorSmokeTest {
 					if (!fieldExists(jf, stk, "a", "I") || !fieldExists(jf, stk, "c", "I")) {
 						fail(a.version, "L2 stack count/id fields absent: " + stk + ".a/c");
 						ok = false;
+					}
 					}
 				}
 			}

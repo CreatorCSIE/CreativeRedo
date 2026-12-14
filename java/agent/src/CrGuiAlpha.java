@@ -67,10 +67,8 @@ public final class CrGuiAlpha extends ee {
 			try {
 				org.lwjgl.opengl.GL11.glBindTexture(3553, this.engine.a("/gui/cr_creative.png"));
 				b(left, top, 0, 0, this.a, this.h);
-				// 滑块位置按页数定点（r04 勘误同 0630 侧）。
-				int pages = pageCount();
-				int page = (int) (this.scroll * (pages - 1) + 0.5F);
-				b(left + 154, top + 17 + (pages > 1 ? 145 * page / (pages - 1) : 0), 0, 208, 16, 16);
+				// 滑块连续定位（行级制式，b1.8 GCC L159 同式）。
+				b(left + 154, top + 17 + (int) (145.0F * this.scroll), 0, 208, 16, 16);
 				drawTitle(left, top);
 				return;
 			} catch (Throwable t) {
@@ -146,7 +144,7 @@ public final class CrGuiAlpha extends ee {
 			this.dragging = false;
 		}
 		this.prevDown = down;
-		if (this.dragging) {
+		if (this.dragging && maxOffset() > 0) {
 			this.scroll = clamp((mouseY - (y0 + 8)) / (y1 - y0 - 16.0F));
 			fillPage(this.scroll);
 		}
@@ -171,7 +169,11 @@ public final class CrGuiAlpha extends ee {
 	protected void b(int mouseX, int mouseY, int button) {
 		int wheel = org.lwjgl.input.Mouse.getEventDWheel();
 		if (wheel != 0) {
-			this.scroll = clamp(this.scroll + (wheel > 0 ? -1.0F : 1.0F) / pageCount());
+			int m = maxOffset();
+			if (m == 0) {
+				return; // 单页禁滚
+			}
+			this.scroll = clamp(this.scroll + (wheel > 0 ? -1.0F : 1.0F) / m);
 			fillPage(this.scroll);
 		}
 	}
@@ -215,19 +217,23 @@ public final class CrGuiAlpha extends ee {
 		}
 	}
 
-	private int pageCount() {
-		int pages = (items.size() + 71) / 72;
-		return pages < 1 ? 1 : pages;
+	private int maxOffset() {
+		// 勘正分页式（b1.8 行级语义，b1.6.6 引擎 r07 用户实证同款）：可滚行数
+		// ＝ceil(size/8)-9；≤0＝单页禁滚。旧离散页制（ceil(size/72) 整页跳）弃用。
+		int rows = (items.size() + 7) / 8;
+		int m = rows - 9;
+		return m < 0 ? 0 : m;
 	}
 
 	private void fillPage(float s) {
-		int page = (int) (s * (pageCount() - 1) + 0.5D);
-		if (page < 0) {
-			page = 0;
+		int m = maxOffset();
+		int off = m == 0 ? 0 : (int) (s * m + 0.5D);
+		if (off < 0) {
+			off = 0;
 		}
 		for (int row = 0; row < 9; row++) {
 			for (int col = 0; col < 8; col++) {
-				int idx = page * 72 + col + row * 8;
+				int idx = col + (row + off) * 8;
 				TMP.a(col + row * 8, idx < items.size() ? (ev) items.get(idx) : null);
 			}
 		}

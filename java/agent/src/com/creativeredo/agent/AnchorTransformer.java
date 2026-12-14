@@ -89,11 +89,13 @@ public final class AnchorTransformer implements ClassFileTransformer {
 		if (anchor.l2Available && "container".equals(anchor.l2Mode) && anchor.l2ClickMethod != null) {
 			Anchor.MethodRef cs = anchor.l2ClickMethod;
 			key(cs.owner, cs.name, cs.desc, "CSLOT");
-			if (anchor.l2WheelCall != null && anchor.l2EntryMethod != null
-					&& anchor.l2ScreenField != null) {
-				Anchor.MethodRef em2 = anchor.l2EntryMethod;
-				key(em2.owner, em2.name, em2.desc, "WHEEL");
-			}
+		}
+		// b1.6.6 批（design-container-engine §2）：WHEEL 注册与 CSLOT 解耦——beta 代点击走
+		// Container 覆写（无 clickMethod 键），吞轮换装仍必备（runTick 全局读轮实证）。
+		if (anchor.l2Available && "container".equals(anchor.l2Mode) && anchor.l2WheelCall != null
+				&& anchor.l2EntryMethod != null && anchor.l2ScreenField != null) {
+			Anchor.MethodRef em2 = anchor.l2EntryMethod;
+			key(em2.owner, em2.name, em2.desc, "WHEEL");
 		}
 		// Phase 3 3B 攻击缺陷批（本窗取证）：b1.7.3 原版 Test 语义＝raytrace 不写实体
 		// objectMouseOver（px.a(F)V@428 instanceof pj+IFNE）⇒创造无法攻击。TARGET 种别

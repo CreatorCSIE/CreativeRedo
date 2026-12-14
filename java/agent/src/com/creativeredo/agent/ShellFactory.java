@@ -1,0 +1,465 @@
+package com.creativeredo.agent;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Label;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+
+/**
+ * 通用容器引擎·薄壳生成器（design-container-engine §2.1，用户批准 2026-12-14）。
+ * 运行时 ASM 按锚表 containerRefs 造四型薄壳（Gui/Container/Slot/Inventory），
+ * sun.misc.Unsafe.defineClass 挂游戏 loader（harness -cp 单 loader 制实证；壳落
+ * com.creativeredo.agent 包＝签名域隔离，承 b1.7.3 CrRelocate 教训）。壳体内零直接
+ * 链接时代成员（默认包成员跨包不可直链＝tw.b 包私有先例）——一切语义走 Core 静态转发。
+ * 新类自产码无 StackMapTable 债（织入 1 制式）；只造新类不动既有类结构（织入 2 无关）。
+ */
+public final class ShellFactory {
+
+	private static final String CORE = "com/creativeredo/agent/CreativeContainerCore";
+	private static final String SINK = "com/creativeredo/agent/CreativeClickSink";
+	private static final Map<String, Class<?>[]> CACHE = new ConcurrentHashMap<String, Class<?>[]>();
+	private static Object unsafe;
+	private static Method defineClass;
+
+	private ShellFactory() {
+	}
+
+	/** 开盘：造 Container 壳→铺 72＋9 槽→造 Gui 壳→装配登记→返屏实例（PickerHooks display）。
+	 *  arg1＝ENTRY 换发实参（beta＝玩家 gq）。失败返 null＝调用侧回落原生盘。 */
+	public static Object open(Object mc, Object arg1, Anchor a) {
+		try {
+			Map<String, Object> cr = a.l2ContainerRefs;
+			ClassLoader loader = mc.getClass().getClassLoader();
+			Class<?>[] sh = shells(a, loader, cr);
+			CreativeContainerCore.Resolved r = resolved(a, loader);
+			CreativeContainerCore.State s = CreativeContainerCore.newState(r);
+			Object inv = sh[3].newInstance();
+			Object container = null;
+			if (containerShim(sh)) {
+				container = sh[1].newInstance();
+				for (int row = 0; row < 9; row++) {
+					for (int col = 0; col < 8; col++) {
+						CreativeContainerCore.addSlot(r, container,
+								CreativeContainerCore.newSlot(r, inv, col + row * 8, 8 + col * 18, 18 + row * 18));
+					}
+				}
+				Object iu = r.fPlayerInv.get(arg1);
+				for (int i = 0; i < 9; i++) {
+					CreativeContainerCore.addSlot(r, container,
+							CreativeContainerCore.newSlot(r, iu, i, 8 + i * 18, 184));
+				}
+			}
+			Object gui = containerShim(sh)
+					? sh[0].getConstructor(r.containerCls).newInstance(container)
+					: sh[0].getConstructor(r.invCls).newInstance(arg1);
+			CreativeContainerCore.finishOpen(s, gui, container, inv, mc, arg1);
+			System.out.println("[CreativeRedo] " + a.version + ": engine shell opened (items="
+					+ s.items.size() + " maxOffset=" + s.maxOffset + ")");
+			return gui;
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] engine open FAILED " + a.version + ": " + t);
+			t.printStackTrace(System.out);
+			return null;
+		}
+	}
+
+	private static boolean containerShim(Class<?>[] sh) {
+		return sh[1] != null;
+	}
+
+	private static final Map<String, CreativeContainerCore.Resolved> RES = new ConcurrentHashMap<String, CreativeContainerCore.Resolved>();
+
+	private static CreativeContainerCore.Resolved resolved(Anchor a, ClassLoader loader) throws Exception {
+		CreativeContainerCore.Resolved r = RES.get(a.version);
+		if (r == null) {
+			r = new CreativeContainerCore.Resolved(a, loader);
+			RES.put(a.version, r);
+		}
+		return r;
+	}
+
+	private static Class<?>[] shells(Anchor a, ClassLoader loader, Map<String, Object> cr) throws Exception {
+		Class<?>[] c = CACHE.get(a.version);
+		if (c != null) {
+			return c;
+		}
+		String base = "com/creativeredo/agent/CrShell_" + a.version.replaceAll("[^A-Za-z0-9]", "_");
+		String guiSup = (String) cr.get("guiContainer");
+		String contSup = (String) cr.get("containerClass");
+		String slotSup = (String) cr.get("slotClass");
+		String invSup = (String) cr.get("invIface");
+		byte[] guiB = genGui(base + "$Gui", guiSup, contSup, (String) cr.get("invIface"), cr);
+		byte[] contB = contSup == null ? null : genContainer(base + "$Container", contSup, cr);
+		byte[] slotB = genSlot(base + "$Slot", slotSup, cr);
+		byte[] invB = genInv(base + "$Inv", invSup, cr);
+		c = new Class<?>[] {
+				define(loader, base + "$Gui", guiB),
+				contB == null ? null : define(loader, base + "$Container", contB),
+				define(loader, base + "$Slot", slotB),
+				define(loader, base + "$Inv", invB) };
+		CACHE.put(a.version, c);
+		return c;
+	}
+
+	private static Class<?> define(ClassLoader loader, String name, byte[] bytes) throws Exception {
+		if (unsafe == null) {
+			Field theUnsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+			theUnsafe.setAccessible(true);
+			unsafe = theUnsafe.get(null);
+			defineClass = sun.misc.Unsafe.class.getDeclaredMethod("defineClass", String.class,
+					byte[].class, int.class, int.class, ClassLoader.class,
+					java.security.ProtectionDomain.class);
+			defineClass.setAccessible(true);
+		}
+		return (Class<?>) defineClass.invoke(unsafe, name.replace('/', '.'), bytes, 0, bytes.length,
+				loader, null);
+	}
+
+	// ---- 生成器（每型＝extends 锚名父＋覆写转发 Core 静态） ----
+
+	/** Gui 壳：ctor＝(container) 或 (inventory)（无 Container 代）；bg/fg/close 钩转发；
+	 *  implements CreativeClickSink（WHEEL steal 路由 sink 认；CSLOT 代点击＝Core.clickSink）。 */
+	private static byte[] genGui(String name, String sup, String contSup, String invSup,
+			Map<String, Object> cr) {
+		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+		cw.visit(50, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, name, null, sup,
+				new String[] { SINK });
+		MethodVisitor mv;
+		if (contSup != null) {
+			mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(L" + contSup + ";)V", null, null);
+			mv.visitCode();
+			mv.visitVarInsn(Opcodes.ALOAD, 0);
+			mv.visitVarInsn(Opcodes.ALOAD, 1);
+			mv.visitMethodInsn(Opcodes.INVOKESPECIAL, sup, "<init>", "(L" + contSup + ";)V", false);
+			mv.visitInsn(Opcodes.RETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+		} else {
+			mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(L" + invSup + ";)V", null, null);
+			mv.visitCode();
+			mv.visitVarInsn(Opcodes.ALOAD, 0);
+			mv.visitMethodInsn(Opcodes.INVOKESPECIAL, sup, "<init>", "()V", false);
+			mv.visitVarInsn(Opcodes.ALOAD, 0);
+			mv.visitVarInsn(Opcodes.ALOAD, 1);
+			mv.visitFieldInsn(Opcodes.PUTFIELD, name, "crInv", "L" + invSup + ";");
+			mv.visitInsn(Opcodes.RETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+			cw.visitField(Opcodes.ACC_PUBLIC, "crInv", "L" + invSup + ";", null, null).visitEnd();
+		}
+		// bgHook：名+desc 从锚（beta a:(F)V／0223 d:()V）
+		String[] bg = split((String) cr.get("bgHook"));
+		mv = cw.visitMethod(Opcodes.ACC_PROTECTED, bg[0], bg[1], null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "onBackground", "(Ljava/lang/Object;)V", false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		// fgHook
+		String[] fg = split((String) cr.get("fgHook"));
+		mv = cw.visitMethod(Opcodes.ACC_PROTECTED, fg[0], fg[1], null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "onForeground", "(Ljava/lang/Object;)V", false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		// guiCloseHook（可空）
+		String close = (String) cr.get("guiCloseHook");
+		if (close != null) {
+			String[] cl = split(close);
+			mv = cw.visitMethod(Opcodes.ACC_PUBLIC, cl[0], cl[1], null, null);
+			mv.visitCode();
+			mv.visitVarInsn(Opcodes.ALOAD, 0);
+			mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "onClose", "(Ljava/lang/Object;)V", false);
+			mv.visitInsn(Opcodes.RETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+		}
+		// 屏级事件泵鼠标法覆写（b1.6.6 r07 勘正：beta cy.e()V＝while(Mouse.next())f() 先抽干
+		// 队列，runTick @363 吞轮读点在屏在位时不可达＝WHEEL steal 死路——0130/0223 indev 无
+		// 此泵故换装可行）。f()V 每事件一跳：dWheel≠0＝分页消费＋吞事件；＝0＝透传 super（点击/
+		// 移动零影响）。键＝mouseEventHook（无此键代不产＝0130/0223 切引擎仍走 WHEEL 路）。
+		String mev = (String) cr.get("mouseEventHook");
+		if (mev != null) {
+			String[] mm = split(mev);
+			mv = cw.visitMethod(Opcodes.ACC_PUBLIC, mm[0], mm[1], null, null);
+			mv.visitCode();
+			mv.visitMethodInsn(Opcodes.INVOKESTATIC, "org/lwjgl/input/Mouse", "getEventDWheel",
+					"()I", false);
+			mv.visitVarInsn(Opcodes.ISTORE, 1);
+			Label passthru = new Label();
+			mv.visitVarInsn(Opcodes.ILOAD, 1);
+			mv.visitJumpInsn(Opcodes.IFEQ, passthru);
+			mv.visitVarInsn(Opcodes.ALOAD, 0);
+			mv.visitVarInsn(Opcodes.ILOAD, 1);
+			mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "wheel", "(Ljava/lang/Object;I)V", false);
+			mv.visitInsn(Opcodes.RETURN);
+			mv.visitLabel(passthru);
+			mv.visitVarInsn(Opcodes.ALOAD, 0);
+			mv.visitMethodInsn(Opcodes.INVOKESPECIAL, sup, mm[0], mm[1], false);
+			mv.visitInsn(Opcodes.RETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+		}
+		// sink 二法
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "creativeClick", "(III)Z", null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitVarInsn(Opcodes.ILOAD, 2);
+		mv.visitVarInsn(Opcodes.ILOAD, 3);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "clickSink", "(Ljava/lang/Object;III)Z", false);
+		mv.visitInsn(Opcodes.IRETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "creativeWheel", "(I)V", null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "wheel", "(Ljava/lang/Object;I)V", false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		cw.visitEnd();
+		return cw.toByteArray();
+	}
+
+	/** Container 壳：doClick＝Core.supplyClick 仲裁 true⇒ACONST_NULL/ARETURN，false⇒super；
+	 *  canInteract→true；drag→空体（b1.8 CC L85 同式）。 */
+	private static byte[] genContainer(String name, String sup, Map<String, Object> cr) {
+		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+		cw.visit(50, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, name, null, sup, null);
+		MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitMethodInsn(Opcodes.INVOKESPECIAL, sup, "<init>", "()V", false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		String[] click = split((String) cr.get("containerClick")); // du|a|(IIZLgq;)Liw;
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, click[0], click[1], null, null);
+		mv.visitCode();
+		// du.a(IIZLgq;)＝(slotId,button,shift,player) 四参（this=0…player=4，本窗 r04 校验器钉）
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitVarInsn(Opcodes.ILOAD, 2);
+		mv.visitVarInsn(Opcodes.ILOAD, 3);
+		mv.visitVarInsn(Opcodes.ALOAD, 4);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "supplyClick",
+				"(Ljava/lang/Object;IIZLjava/lang/Object;)Z", false);
+		Label back = new Label();
+		mv.visitJumpInsn(Opcodes.IFEQ, back);
+		mv.visitInsn(Opcodes.ACONST_NULL);
+		mv.visitInsn(Opcodes.ARETURN);
+		mv.visitLabel(back);
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitVarInsn(Opcodes.ILOAD, 2);
+		mv.visitVarInsn(Opcodes.ILOAD, 3);
+		mv.visitVarInsn(Opcodes.ALOAD, 4);
+		mv.visitMethodInsn(Opcodes.INVOKESPECIAL, sup, click[0], click[1], false);
+		mv.visitInsn(Opcodes.ARETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		String[] ci = split((String) cr.get("containerCanInteract"));
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, ci[0], ci[1], null, null);
+		mv.visitCode();
+		mv.visitInsn(Opcodes.ICONST_1);
+		mv.visitInsn(Opcodes.IRETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		String[] dr = split((String) cr.get("containerDrag"));
+		mv = cw.visitMethod(Opcodes.ACC_PROTECTED, dr[0], dr[1], null, null);
+		mv.visitCode();
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		cw.visitEnd();
+		return cw.toByteArray();
+	}
+
+	/** Slot 壳：ctor＝slotCtorDesc 原参表→super；canPlace→false（供给双保险）。 */
+	private static byte[] genSlot(String name, String sup, Map<String, Object> cr) {
+		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+		cw.visit(50, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, name, null, sup, null);
+		String ctor = (String) cr.get("slotCtorDesc");
+		MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", ctor, null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		int n = 1;
+		for (Class<?> t : paramsToLoad(ctor)) {
+			mv.visitVarInsn(t == int.class || t == boolean.class ? Opcodes.ILOAD : Opcodes.ALOAD, n);
+			n += t == long.class || t == double.class ? 2 : 1;
+		}
+		mv.visitMethodInsn(Opcodes.INVOKESPECIAL, sup, "<init>", ctor, false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		String[] cp = split((String) cr.get("slotCanPlace"));
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, cp[0], cp[1], null, null);
+		mv.visitCode();
+		mv.visitInsn(Opcodes.ICONST_0);
+		mv.visitInsn(Opcodes.IRETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		cw.visitEnd();
+		return cw.toByteArray();
+	}
+
+	/** Inventory 壳：invMethods 表逐法转发（size/get/getDec/set）＋常量面（name/limit/useable/changed）。 */
+	private static byte[] genInv(String name, String sup, Map<String, Object> cr) {
+		Map<String, Object> im = (Map<String, Object>) cr.get("invMethods");
+		String stack = (String) cr.get("stackClass");
+		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+		cw.visit(50, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, name, null, "java/lang/Object",
+				new String[] { sup });
+		MethodVisitor ctor = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+		ctor.visitCode();
+		ctor.visitVarInsn(Opcodes.ALOAD, 0);
+		ctor.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+		ctor.visitInsn(Opcodes.RETURN);
+		ctor.visitMaxs(0, 0);
+		ctor.visitEnd();
+		// size
+		String[] m = split((String) im.get("size"));
+		emit(cw, m, "invSize", "(Ljava/lang/Object;)I", "I");
+		// get (I)Lstack;
+		m = split((String) im.get("get"));
+		emitGet(cw, m, stack);
+		// getDec (II)Lstack;
+		m = split((String) im.get("getDec"));
+		emitGetDec(cw, m, stack);
+		// set (ILstack;)V
+		m = split((String) im.get("set"));
+		emitSet(cw, m, stack);
+		// name → "Creative"
+		m = split((String) im.get("name"));
+		MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+		mv.visitCode();
+		mv.visitLdcInsn("Creative");
+		mv.visitInsn(Opcodes.ARETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		// limit → 64
+		m = split((String) im.get("limit"));
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+		mv.visitCode();
+		mv.visitIntInsn(Opcodes.BIPUSH, 64);
+		mv.visitInsn(Opcodes.IRETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		// changed → 空
+		m = split((String) im.get("changed"));
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+		mv.visitCode();
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		// useable → true
+		m = split((String) im.get("useable"));
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+		mv.visitCode();
+		mv.visitInsn(Opcodes.ICONST_1);
+		mv.visitInsn(Opcodes.IRETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		cw.visitEnd();
+		return cw.toByteArray();
+	}
+
+	private static void emit(ClassWriter cw, String[] m, String core, String coreDesc, String ret) {
+		MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, core, coreDesc, false);
+		mv.visitInsn(ret.equals("I") ? Opcodes.IRETURN : Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+	}
+
+	private static void emitGet(ClassWriter cw, String[] m, String stack) {
+		MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "invGet", "(Ljava/lang/Object;I)Ljava/lang/Object;", false);
+		mv.visitTypeInsn(Opcodes.CHECKCAST, stack);
+		mv.visitInsn(Opcodes.ARETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+	}
+
+	private static void emitGetDec(ClassWriter cw, String[] m, String stack) {
+		MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitVarInsn(Opcodes.ILOAD, 2);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "invGetDec",
+				"(Ljava/lang/Object;II)Ljava/lang/Object;", false);
+		mv.visitTypeInsn(Opcodes.CHECKCAST, stack);
+		mv.visitInsn(Opcodes.ARETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+	}
+
+	private static void emitSet(ClassWriter cw, String[] m, String stack) {
+		MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitVarInsn(Opcodes.ALOAD, 2);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "invSet",
+				"(Ljava/lang/Object;ILjava/lang/Object;)V", false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+	}
+
+
+	private static String[] split(String nameDescOrTriple) {
+		String s = nameDescOrTriple;
+		int p = s.indexOf('|');
+		if (p >= 0) {
+			s = s.substring(p + 1);
+		}
+		int q = s.indexOf('|');
+		if (q >= 0) { // owner|name|desc 三元面归一（同 Core.norm）
+			s = s.substring(0, q) + ":" + s.substring(q + 1);
+		}
+		int c = s.indexOf(':');
+		return new String[] { s.substring(0, c), s.substring(c + 1) };
+	}
+
+	private static java.util.List<Class<?>> paramsToLoad(String desc) {
+		try {
+			java.util.List<Class<?>> out = new java.util.ArrayList<Class<?>>();
+			int i = 1;
+			while (desc.charAt(i) != ')') {
+				if (desc.charAt(i) == 'L') {
+					int e = desc.indexOf(';', i);
+					out.add(Object.class); // 仅取槽形占位（load 型＝引用）
+					i = e + 1;
+				} else if (desc.charAt(i) == 'I' || desc.charAt(i) == 'Z') {
+					out.add(int.class);
+					i++;
+				} else {
+					i++;
+				}
+			}
+			return out;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+}
+

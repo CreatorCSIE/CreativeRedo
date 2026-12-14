@@ -101,6 +101,19 @@ public final class PickerHooks {
 		// volatile 渲染缓存（renderBlocks/blockById/tmLoad…）按当前锚惰性建——两锚不同跑，复用安全。
 		anchor = a;
 		if ("container".equals(a.l2Mode)) {
+			// 引擎路（design-container-engine §2.2，b1.6.6 首靶）：engine:true＝换道 ShellFactory
+			// 运行时薄壳（arg1＝ENTRY 换发实参，beta 代＝玩家）；失败返 null 续走现编译盘路。
+			if (a.l2ContainerRefs != null && Boolean.TRUE.equals(a.l2ContainerRefs.get("engine"))) {
+				Object shell = ShellFactory.open(mc, inventory, a);
+				if (shell != null) {
+					display(mc, shell);
+					System.out.println("[CreativeRedo] " + versionKey + ": engine container opened");
+					return;
+				}
+				// 引擎失败＝直落原生盘（生成壳 ctor 面与编译盘不同形，不回退 newScreen 路）。
+				nativePicker(a, mc, inventory);
+				return;
+			}
 			// r7 批（design-0130c §1）：容器形盘 ctor＝(Lnet/minecraft/a/b;)V 与原生 b/a/d 同形，
 			// 参数型从 l2EntryCtorDesc 解析，实参＝ENTRY 换发的 arg1（玩家库存 M）。
 			String param = a.l2EntryCtorDesc.substring(2, a.l2EntryCtorDesc.indexOf(';'));

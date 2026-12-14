@@ -91,12 +91,8 @@ public final class CrGuiNoContainer extends hj {
 				Object tex = this.engineGet.invoke(this.engine, "/gui/cr_creative.png");
 				this.engineBind.invoke(this.engine, tex);
 				b(left, top, 0, 0, this.a, this.h);
-				// 滑块随背景层绘制＝b1.7.3 盘同位口径，r04 勘误＝位置按页数定点
-				// （页量化：pages 页只落 pages 个刻度，不存在的页位不出现）。
-				int pages = pageCount();
-				int page = (int) (this.scroll * (pages - 1) + 0.5F);
-				int track = pages > 1 ? 145 * page / (pages - 1) : 0;
-				b(left + 154, top + 17 + track, 0, 208, 16, 16);
+				// 滑块连续定位（行级制式，b1.8 GCC L159 同式；旧页量化弃用）。
+				b(left + 154, top + 17 + (int) (145.0F * this.scroll), 0, 208, 16, 16);
 				// 标题（r02 用户裁定补；r04 勘误＝ej.b＝a(…,false) 无阴影核心，
 				// ej.a(String,III) 系 x+1/y+1 阴影版字节码实证——b1.7.3 sj.b 同语义）。
 				this.g.b("Item selection", left + 8, top + 6, 4210752);
@@ -124,7 +120,7 @@ public final class CrGuiNoContainer extends hj {
 			this.dragging = false;
 		}
 		this.prevDown = down;
-		if (this.dragging) {
+		if (this.dragging && maxOffset() > 0) {
 			this.scroll = clamp((mouseY - (y0 + 8)) / (y1 - y0 - 16.0F));
 			fillPage(this.scroll);
 		}
@@ -149,7 +145,11 @@ public final class CrGuiNoContainer extends hj {
 	protected void b(int mouseX, int mouseY, int button) {
 		int wheel = org.lwjgl.input.Mouse.getEventDWheel();
 		if (wheel != 0) {
-			this.scroll = clamp(this.scroll + (wheel > 0 ? -1.0F : 1.0F) / pageCount());
+			int m = maxOffset();
+			if (m == 0) {
+				return; // 单页禁滚
+			}
+			this.scroll = clamp(this.scroll + (wheel > 0 ? -1.0F : 1.0F) / m);
 			fillPage(this.scroll);
 		}
 	}
@@ -194,20 +194,24 @@ public final class CrGuiNoContainer extends hj {
 		}
 	}
 
-	private int pageCount() {
-		int pages = (items.size() + 71) / 72;
-		return pages < 1 ? 1 : pages;
+	private int maxOffset() {
+		// 勘正分页式（b1.8 行级语义，b1.6.6 引擎 r07 用户实证同款）：可滚行数
+		// ＝ceil(size/8)-9；≤0＝单页禁滚。旧离散页制弃用（用户裁定 2026-12-14）。
+		int rows = (items.size() + 7) / 8;
+		int m = rows - 9;
+		return m < 0 ? 0 : m;
 	}
 
-	/** 页偏移（r02 重排：72 槽/页＝8 列×9 行；off 页号由 scroll 量化）。 */
+	/** 行级页偏移（CC L74 同式：idx=col+(row+off)·8）。 */
 	private void fillPage(float s) {
-		int page = (int) (s * (pageCount() - 1) + 0.5D);
-		if (page < 0) {
-			page = 0;
+		int m = maxOffset();
+		int off = m == 0 ? 0 : (int) (s * m + 0.5D);
+		if (off < 0) {
+			off = 0;
 		}
 		for (int row = 0; row < 9; row++) {
 			for (int col = 0; col < 8; col++) {
-				int idx = page * 72 + col + row * 8;
+				int idx = col + (row + off) * 8;
 				TMP.a(col + row * 8, idx < items.size() ? (hw) items.get(idx) : null);
 			}
 		}

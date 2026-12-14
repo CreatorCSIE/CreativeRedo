@@ -40,15 +40,18 @@ public final class CrContainerCreative extends dw {
 		return true;
 	}
 
-	/** b1.8 func_35374_a 同式：页偏移＝scroll×(size/8-8+1)，72 槽重填 tmp。 */
-	int pageCount() {
-		int pages = items.size() / 8 - 8 + 1;
-		return pages < 1 ? 1 : pages;
+	/** 勘正分页式（AGENTS.md 戒律＋b1.6.6 引擎 r07 用户实证行级跟手）：
+	 *  maxOffset=ceil(size/8)-9＝可滚行数；≤0＝单页禁滚。旧式 size/8-8+1 系
+	 *  b1.8 原式在册缺陷变体（末 scroll 越界＋单页抖动），禁作语义真源。 */
+	int maxOffset() {
+		int rows = (items.size() + 7) / 8;
+		int m = rows - 9;
+		return m < 0 ? 0 : m;
 	}
 
 	void fillPage(float scroll) {
-		int pages = pageCount();
-		int off = (int) (scroll * pages + 0.5D);
+		int pages = maxOffset();
+		int off = pages == 0 ? 0 : (int) (scroll * pages + 0.5D);
 		if (off < 0) {
 			off = 0;
 		}

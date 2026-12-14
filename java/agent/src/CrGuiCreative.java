@@ -68,7 +68,7 @@ public final class CrGuiCreative extends id {
 			this.dragging = false;
 		}
 		this.prevDown = down;
-		if (this.dragging) {
+		if (this.dragging && ((CrContainerCreative) this.j).maxOffset() > 0) {
 			float s = (mouseY - (y0 + 8)) / (y1 - y0 - 16.0F);
 			this.scroll = clamp(s);
 			((CrContainerCreative) this.j).fillPage(this.scroll);
@@ -97,7 +97,11 @@ public final class CrGuiCreative extends id {
 		super.f();
 		int wheel = org.lwjgl.input.Mouse.getEventDWheel();
 		if (wheel != 0) {
-			this.scroll = clamp(this.scroll + (wheel > 0 ? -1.0F : 1.0F) / ((CrContainerCreative) this.j).pageCount());
+			int m = ((CrContainerCreative) this.j).maxOffset();
+			if (m == 0) {
+				return; // 单页禁滚（勘正语义，b1.6.6 引擎 r07 同款）
+			}
+			this.scroll = clamp(this.scroll + (wheel > 0 ? -1.0F : 1.0F) / m);
 			((CrContainerCreative) this.j).fillPage(this.scroll);
 		}
 	}

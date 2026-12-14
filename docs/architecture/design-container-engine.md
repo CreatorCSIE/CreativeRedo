@@ -1,6 +1,9 @@
 # design-container-engine — 通用创造容器引擎（4A-2b 批，b1.6.6 首靶）
 
-> 状态：**待批准**（批准制，AGENTS.md 文档条款）。上位纪律＝AGENTS.md「织入纪律」「锚表纪律」「创造盘语义权威分层（戒律）」；
+> 状态：**批准 2026-12-14；引擎首靶实跑通**（b1.6.6 r06：installed via rl＋engine shell opened
+> items=197/maxOffset=16×3＋零 VerifyError 零绘制异常，见 [run-record](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4-b166-r06/run-record.md)；
+> 实跑勘正＝du.a 四参面 (slotId,button,shift,player) 无 stateId——§3 containerClick 行按此读）。
+> 上位纪律＝AGENTS.md「织入纪律」「锚表纪律」「创造盘语义权威分层（戒律）」；
 > 取证母本＝考古案卷 [minecraft-creative-mode-0.30-to-alpha-decay-analysis.md](file:///E:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md) §9.5；
 > 语义真源＝b1.8 语料 [GuiContainerCreative.java](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/GuiContainerCreative.java) ＋ [ContainerCreative.java](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/ContainerCreative.java)；
 > 接入面样本＝[CrGuiCreative.java](file:///e:/4k/github-projects/CreativeRedo/java/agent/src/CrGuiCreative.java) ＋ [CrContainerCreative.java](file:///e:/4k/github-projects/CreativeRedo/java/agent/src/CrContainerCreative.java)（移植面权威案例，非语义 oracle）。
@@ -103,6 +106,7 @@ shapeHost, shapeNew, rebuildRefs{tmField, tmLoadMethod}。
 | `renderEngineField`/`texGetMethod` | 纹理通道（beta＝Minecraft.p:jf；Indev＝tmField/tmLoadMethod 路并存） | `"p:Ljf;"` / `b:(Ljava/lang/String;)I` |
 | `supplyMode` | 供源形态 | `"itemsList"`（`gk.c:[Lgk;` 自遍历 1 起非空，承 b1.7.3 spec §3 条款 5）；0130/0223＝`"blockList"`（Session 谱 supplyList） |
 | `dragPoll` | 拖拽轮询钩位 | 预钉 `"bgHook"`（0223 制式）；备选 `"drawScreen"`（Cr* 制式）——实跑窗定夺 |
+| `mouseEventHook` | 屏级事件泵鼠标法覆写（beta `cy.e()V`＝`while(Mouse.next())f()` 先抽干队列＝runTick 吞轮换装死路，r07 勘正；dWheel≠0 分页消费＋吞事件，＝0 透传 super） | `"f:()V"`（本窗 -c cy.e/f 实证） |
 
 ## 4. b1.6.6 靶面（本窗实物核在，转正前逐槽终审）
 
