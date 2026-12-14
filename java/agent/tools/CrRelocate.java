@@ -19,7 +19,7 @@ public final class CrRelocate {
 
 	private static final String PKG = "com/creativeredo/agent/";
 	private static final String[] NAMES = { "CrGuiCreative", "CrContainerCreative", "CrInventoryCreative",
-			"CrGuiNoContainer", "CrInvNoContainer", "CrGuiAlpha", "CrInvAlpha" };
+			"CrGuiInfdev", "CrInvInfdev", "CrGuiAlpha", "CrInvAlpha" };
 
 	public static void main(String[] args) throws Exception {
 		for (String path : args) {

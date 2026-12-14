@@ -225,7 +225,7 @@
   {
    "jsonPath": "layers.L3.newGui",
    "kind": "manual",
-   "reason": "agent 侧类名（CrGuiNoContainer），非游戏面"
+   "reason": "agent 侧类名（CrGuiInfdev），非游戏面"
   },
   {
    "jsonPath": "layers.L3.newInventory",

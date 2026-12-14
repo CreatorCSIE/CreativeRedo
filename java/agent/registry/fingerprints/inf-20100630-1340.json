@@ -40,14 +40,14 @@
       "displayMethod": "a:(Ldc;)V",
       "renderEngineField": "n:Lid;",
       "playerClass": "gi",
-      "newGui": "com.creativeredo.agent.CrGuiNoContainer",
-      "newInventory": "com.creativeredo.agent.CrInvNoContainer",
+      "newGui": "com.creativeredo.agent.CrGuiInfdev",
+      "newInventory": "com.creativeredo.agent.CrInvInfdev",
       "gameModeField": "X:B",
       "playerCtor": "dd|<init>|(Law;Lfe;Lgg;)V",
       "controllerClass": "bt",
       "controllerField": "a:Lbb;",
       "controllerCtorArg": "aw",
-      "notes": "3C 本窗 javap 钉名（design-3c.md A2/A3/A5）：无 Container 代——ga extends hj ctor (Lkd;)V 直收库存；ENTRY 指令对 aw.i()V＝ALOAD0/NEW ga/DUP/ALOAD0/GETFIELD g:Ldd;/GETFIELD dd.b:Lht;/INVOKESPECIAL ga.<init>:(Lkd;)V/INVOKEVIRTUAL aw.a:(Ldc;)V；光标＝hj.l private hw（反射 Field 读写，基类 drawScreen 自画）。供给过滤＝gs.n[id]!=null && gs.n[id].a()==0（gs.a()I 基=0，9 直接子类 hv/hh/jv/ar/dq/dr/bn/et/jl 覆写 1..10＝不可获得；a()!=0 者 2D 路 ge.c[id]=null→NPE＝时代隐藏方块口径，用户裁定移 Phase 5）＋ge.c[256..1023] 非空枚。stub 撞名三雷（gs/kd/id）：Block 表 gs＋纹理件 id 全走反射（gs/id 型仅作描述符载体零方法调用）。布局 176×208（cr_creative.png 切片背景），滑块按页数定点。r07 用户裁定基岩门走原生开关：挖掘＝aw.a(I)V 左键瞬破（时代无进度制），@190 门 `block==gs.z && dd.X<100 → return`——gi.X:B＝Infdev 原生 gameMode 创造字段（全 jar 唯一引用即此门）；install 反射写 X=100＝基岩原生豁免，零织入（r06 的 gs.a(gi)F DIG 方案系死代码路，作废）。"
+      "notes": "3C 本窗 javap 钉名（design-3c.md A2/A3/A5）：无包装 Container 代（hj 槽表直绑 IInventory；容器系自 indev 连续——用户裁定 2026-12-14 正名，旧「无 Container 代」误名清退）——ga extends hj ctor (Lkd;)V 直收库存；ENTRY 指令对 aw.i()V＝ALOAD0/NEW ga/DUP/ALOAD0/GETFIELD g:Ldd;/GETFIELD dd.b:Lht;/INVOKESPECIAL ga.<init>:(Lkd;)V/INVOKEVIRTUAL aw.a:(Ldc;)V；光标＝hj.l private hw（反射 Field 读写，基类 drawScreen 自画）。供给过滤＝gs.n[id]!=null && gs.n[id].a()==0（gs.a()I 基=0，9 直接子类 hv/hh/jv/ar/dq/dr/bn/et/jl 覆写 1..10＝不可获得；a()!=0 者 2D 路 ge.c[id]=null→NPE＝时代隐藏方块口径，用户裁定移 Phase 5）＋ge.c[256..1023] 非空枚。stub 撞名三雷（gs/kd/id）：Block 表 gs＋纹理件 id 全走反射（gs/id 型仅作描述符载体零方法调用）。布局 176×208（cr_creative.png 切片背景），滑块按页数定点。r07 用户裁定基岩门走原生开关：挖掘＝aw.a(I)V 左键瞬破（时代无进度制），@190 门 `block==gs.z && dd.X<100 → return`——gi.X:B＝Infdev 原生 gameMode 创造字段（全 jar 唯一引用即此门）；install 反射写 X=100＝基岩原生豁免，零织入（r06 的 gs.a(gi)F DIG 方案系死代码路，作废）。"
     },
     "wear": { "suppress": true, "anchor": "hw|b|(I)V", "damageField": "d:I", "reason": "damageItem 单点罩全调用面（damage-tag 案 §2 引入窗 (20100130,20100131-2244]；案卷 §9.2 必做条款）；本窗 javap 法体实证 hw.b(I)V＝d+=amount→超 d()I→a--/d=0（§9.5 指令形状锚）＝GATE 挂点（spec phase3 §3 条款 4）" }
   },

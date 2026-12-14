@@ -2,7 +2,8 @@ import com.creativeredo.agent.Anchor;
 import com.creativeredo.agent.AnchorRegistry;
 
 /**
- * a1.1.2 代无 Container 创造盘（Phase 3 3C，design-3c.md B4-B10；r02 勘误重排）：extends 游戏 ee——
+ * a1.1.2 代创造盘（Phase 3 3C，design-3c.md B4-B10；r02 勘误重排）＝无包装 Container 代
+ * （容器系自 indev 连续，用户裁定 2026-12-14；GUI 面无光标字段＝eu.e 直写）：extends 游戏 ee——
  * 布局＝纹理真容（8 列×9 行=72 创造槽 x=8+18c/y=18+18r＋快捷栏 9 y=184，无背包区，
  * 滑块轨道 x=151..167）；背景/滚动条＝b1.8 切片 typed ey 绑定（引擎由 ContainerScreens 按锚
  * renderEngineField Object 注入——命名包 stub 不可引用默认包类型，绕道 3B 先例），失败一次记

@@ -2,7 +2,8 @@ import com.creativeredo.agent.Anchor;
 import com.creativeredo.agent.AnchorRegistry;
 
 /**
- * 0630 代无 Container 创造盘（Phase 3 3C，design-3c.md B4-B10；r02 勘误重排）：extends 游戏 hj——
+ * 0630 代创造盘（Phase 3 3C，design-3c.md B4-B10；r02 勘误重排）＝无包装 Container 代：
+ * hj 槽表直绑 IInventory，容器系自 indev 连续（用户裁定 2026-12-14，旧「无 Container 代」误名清退）；extends 游戏 hj——
  * 纹理像素实测＝**8 列×9 行=72 创造槽（x=8+18c/y=18+18r）＋快捷栏 9（y=184），无背包区**
  * （上窗「9×5+背包 y=121」布局笔记作废＝图标错位根因）；滑块轨道 x=151..167、y=18..177。
  * 背景/滚动条＝agent jar 内置 b1.8 切片 /gui/cr_creative.png（引擎 ContainerScreens 按锚注入
@@ -14,9 +15,9 @@ import com.creativeredo.agent.AnchorRegistry;
  * Block 表 gs＋纹理件 id 撞名三雷全走反射（design-3c.md B4）。
  * 默认包（继承游戏混淆类所需，AGENTS.md 织入 3；构建期 CrRelocate 改挂 com/creativeredo/agent）。
  */
-public final class CrGuiNoContainer extends hj {
+public final class CrGuiInfdev extends hj {
 
-	private static final CrInvNoContainer TMP = new CrInvNoContainer();
+	private static final CrInvInfdev TMP = new CrInvInfdev();
 
 	private final kd inv;
 	private final java.util.List items = new java.util.ArrayList();
@@ -29,7 +30,7 @@ public final class CrGuiNoContainer extends hj {
 	private boolean prevDown;
 	private boolean b18Skin = true;
 
-	public CrGuiNoContainer(kd inventory, Object engine, String versionKey) throws Exception {
+	public CrGuiInfdev(kd inventory, Object engine, String versionKey) throws Exception {
 		this.inv = inventory;
 		this.a = 176;
 		this.h = 208;

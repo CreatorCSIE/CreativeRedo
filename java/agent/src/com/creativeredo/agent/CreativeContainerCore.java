@@ -451,7 +451,7 @@ public final class CreativeContainerCore {
 		s.offset = s.pageOffset();
 	}
 
-	/** CSLOT sink 路（无 Container 代切引擎时用；beta＝容器覆写路不触）。 */
+	/** CSLOT sink 路（无包装 Container 代切引擎时用；beta＝容器覆写路不触）。 */
 	static boolean clickSink(Object gui, int x, int y, int button) {
 		return false;
 	}

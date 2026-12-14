@@ -1,11 +1,11 @@
 /**
  * 0630 代创造 tmp 库存（Phase 3 3C，design-3c.md B12；r02 勘误＝纹理真容 8×9=72 槽）：
  * 纯内存表，implements 游戏 kd（stubs 编译面，运行期同 loader 直链真接口——描述符逐位对表，
- * 承 3B CrInventoryCreative 先例）。分页重填由 CrGuiNoContainer.fillPage 驱动；
+ * 承 3B CrInventoryCreative 先例）。分页重填由 CrGuiInfdev.fillPage 驱动；
  * 关屏 clear()＝spec §6 关屏清理验收位。
  * 默认包（实现游戏混淆接口所需，AGENTS.md 织入 3 单 loader 直链路线）。
  */
-public final class CrInvNoContainer implements kd {
+public final class CrInvInfdev implements kd {
 
 	private final hw[] slots = new hw[72];
 

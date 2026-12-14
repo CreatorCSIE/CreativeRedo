@@ -54,7 +54,7 @@ ShellFactory（新，运行时 ASM）
   └─ 纪律自检：只造新类，不动既有类结构（织入 2 无关）；壳体内**零直接链接**时代成员——
       默认包成员直接链接跨包不可达（tw.b 包私有先例），一切字段读写/方法调用走 Core 反射面。
 既有织入面（AnchorTransformer 零新增种别）
-  INSTALL/HURT/CLICK/TARGET/GATE/ENTRY/WHEEL 全复用；CSLOT 仅无 Container 代（0130/0223）保留。
+  INSTALL/HURT/CLICK/TARGET/GATE/ENTRY/WHEEL 全复用；CSLOT 仅无包装 Container 代（0130/0223，无 doClick 覆写路）保留。
 ```
 
 ### 2.1 薄壳四型（生成规格）
@@ -89,7 +89,7 @@ shapeHost, shapeNew, rebuildRefs{tmField, tmLoadMethod}。
 | 键 | 语义 | b1.6.6 预钉（本窗 javap -p 实证，转正前 --reconcile 复跑） |
 |---|---|---|
 | `engine` | true＝换道 ShellFactory | true |
-| `containerClass` | 槽表宿主 Container（缺＝无 Container 代，CSLOT 路） | `du`；`containerSlotsField:"e:Ljava/util/List;"`；`containerAddMethod:"a:(Lgn;)V"` |
+| `containerClass` | 槽表宿主 Container（缺＝无包装代，CSLOT 路；容器系自 indev 连续——用户裁定 2026-12-14） | `du`；`containerSlotsField:"e:Ljava/util/List;"`；`containerAddMethod:"a:(Lgn;)V"` |
 | `containerCtorParam` | Gui ctor 形参型 | `"Ldu;"` |
 | `guiFields` | Gui 字段名表 | `width:"a:I", height:"i:I", container:"j:Ldu;", screenW:"c:I", screenH:"d:I", mc:"b:Lnet/minecraft/client/Minecraft;", font:"g:Lse;", allowUserInput:"f:Z"` |
 | `slotFields` | Slot 字段名表 | `x:"a:I", y:"b:I", slotNumber:"c:I", inventory:"e:Lls;"`（ctor 赋值序待 -c 终审） |
@@ -98,7 +98,7 @@ shapeHost, shapeNew, rebuildRefs{tmField, tmLoadMethod}。
 | `containerClick` | doClick（覆写＝创造全接管） | `"du|a|(IIZLgq;)Liw;"` |
 | `containerCanInteract` | 交互门（覆写→true） | `"du|b|(Lgq;)Z"` |
 | `containerDrag` | 拖分派（覆写→空体，b1.8 CC L85 空覆写同式） | `"du|a|(Liw;IIZ)V"` |
-| `carriedGet`/`carriedSet` | 光标宿主（beta＝InventoryPlayer 方法面；无 Container 代＝carriedField 反射面并存） | `"iu|i|()Liw;"` / `"iu|b|(Liw;)V"` |
+| `carriedGet`/`carriedSet` | 光标宿主（beta＝InventoryPlayer 方法面；indev/infdev＝GUI carriedField 反射面并存：0130 h.l／0630 hj.l 实证；a1.1.2＝GUI 无光标字段，切引擎时走影子光标形态） | `"iu|i|()Liw;"` / `"iu|b|(Liw;)V"` |
 | `playerInventoryField` | EntityPlayer→InventoryPlayer | `"gq|c|Liu;"` |
 | `stackCtorItem`/`stackCtorBlock` | ItemStack ctor 面 | `"(Lgk;)V"` / `"(Lun;I)V"`（count 字段 `a:I`、id 字段 `c:I`） |
 | `stackMaxMethod`/`stackCopyMethod` | 满堆上限/复制 | `c:()I` / `k:()Liw;`（-c 终审） |

@@ -10,7 +10,7 @@ import java.util.List;
  * Phase 3 3B/3C 入口 hook（spec §3 条款 3；design-3c.md B3）：AnchorTransformer ENTRY 把
  * 键分支 `new 原生背包 GUI→display` 指令对改写为 open(mc, arg1, arg2, version)——
  * 创造控制器在位⇒按锚 gen 路由反射造默认包 agent 盘类（container=CrGuiCreative(gs,Object)、
- * no-container=CrGuiNoContainer(kd,Object,String)、alpha=CrGuiAlpha(gh,Object,String)，Object/String 位
+ * infdev=CrGuiInfdev(kd,Object,String)、alpha=CrGuiAlpha(gh,Object,String)，Object/String 位
  * 绕「命名包不可引用默认包类型」编译限制）；否则回落原生 GUI＝解析 guiCtorDesc 参数表反射
  * ctor（arg1/arg2 依位喂，(Lgs;)V→[arg1]、(Lkd;)V→[arg1]、(Lgh;[Lev;)V→[arg1,arg2]）。
  * 异常只打日志＋尽力回落原生背包，绝不炸游戏（Phase 0 冒烟纪律）。混淆名全读锚表 layers.L3。

@@ -339,7 +339,7 @@ public final class AnchorSmokeTest {
 					}
 					// h 覆写/字段面：背景＋前景钩在位（字母面参数化——0130=d/c，0223=d/e_，
 					// 本窗 javap c/a/j 实物：c()＝public final ()Z 异型不撞），a/i:I＋j 字段在位
-					// （j 代际分形＝无 Container 代 List 槽表／beta 代 Ldu; 容器引用，b1.6.6 本窗实证）。
+					// （j 代际分形＝无包装代 GuiContainer 引用／beta 代 Ldu; 容器引用，b1.6.6 本窗实证）。
 					String bg = (String) cr.get("bgHook");
 					String fg = (String) cr.get("fgHook");
 					if (bg == null) {
@@ -509,7 +509,7 @@ public final class AnchorSmokeTest {
 			return true;
 		}
 		if ("no-container".equals(a.l3Gen)) {
-			return verifyL3NoContainer(a, jar);
+			return verifyL3Infdev(a, jar);
 		}
 		if ("alpha".equals(a.l3Gen)) {
 			return verifyL3Alpha(a, jar);
@@ -563,7 +563,7 @@ public final class AnchorSmokeTest {
 	}
 
 	/** 3C no-container（0630×2，design-3c.md B11）：hj 骨架＋kd 七法＋hw split＋ga ctor＋aw.i()。 */
-	private static boolean verifyL3NoContainer(Anchor a, File jar) throws Exception {
+	private static boolean verifyL3Infdev(Anchor a, File jar) throws Exception {
 		boolean ok = true;
 		JarFile jf = new JarFile(jar);
 		try {

@@ -123,7 +123,7 @@ public final class ShellFactory {
 
 	// ---- 生成器（每型＝extends 锚名父＋覆写转发 Core 静态） ----
 
-	/** Gui 壳：ctor＝(container) 或 (inventory)（无 Container 代）；bg/fg/close 钩转发；
+	/** Gui 壳：ctor＝(container) 或 (inventory)（无包装 Container 代）；bg/fg/close 钩转发；
 	 *  implements CreativeClickSink（WHEEL steal 路由 sink 认；CSLOT 代点击＝Core.clickSink）。 */
 	private static byte[] genGui(String name, String sup, String contSup, String invSup,
 			Map<String, Object> cr) {

@@ -50,7 +50,7 @@
       "controllerCtorArg": "net/minecraft/client/Minecraft",
       "gameModeField": "c:B",
       "playerCtor": "bi|<init>|(Lnet/minecraft/client/Minecraft;Lcn;Ldl;)V",
-      "notes": "3C 本窗 javap 钉名（design-3c.md A1/A4/A5，勘误：ly=Block 非 EntityPlayer——ly.n=Block[256] 自型数组；dm=EntityPlayer、bi=客户端玩家、Minecraft.g:Lbi;）。无 Container 代＋光标无独立字段＝eu.e public 直写（基类 drawScreen 直读直画）；lo extends ee ctor (Lgh;[Lev;)V（甲袋＝eu.c 数组直传）。ENTRY 指令对＝ALOAD0/NEW lo/DUP/ALOAD0/GETFIELD g:Lbi;/GETFIELD bi.b:Leu;/ALOAD0/GETFIELD g/GETFIELD bi.b/GETFIELD eu.c:[Lev;/INVOKESPECIAL/INVOKEVIRTUAL a:(Lbh;)V。供给过滤＝ly.n[id]!=null && bc.a(ly.n[id].f())（材质∈{0,10,11,13}；不过滤者 2D 路 di.c[id]=null→NPE＝时代隐藏方块天然规避）＋di.c[256..31999] 非空枚。stub 雷：a1.1.2 kd=字体与 0630 kd=IInventory 撞名⇒bh stub 省略 g 字段，两代盘不画文字。布局同 0630（176×208/45 创造槽）。"
+      "notes": "3C 本窗 javap 钉名（design-3c.md A1/A4/A5，勘误：ly=Block 非 EntityPlayer——ly.n=Block[256] 自型数组；dm=EntityPlayer、bi=客户端玩家、Minecraft.g:Lbi;）。无包装 Container 代＋GUI 面无光标字段＝eu.e public 直写（基类 drawScreen 直读直画；容器系自 indev 连续——用户裁定 2026-12-14 正名，lo extends ee 本窗 javap 复证）；lo extends ee ctor (Lgh;[Lev;)V（甲袋＝eu.c 数组直传）。ENTRY 指令对＝ALOAD0/NEW lo/DUP/ALOAD0/GETFIELD g:Lbi;/GETFIELD bi.b:Leu;/ALOAD0/GETFIELD g/GETFIELD bi.b/GETFIELD eu.c:[Lev;/INVOKESPECIAL/INVOKEVIRTUAL a:(Lbh;)V。供给过滤＝ly.n[id]!=null && bc.a(ly.n[id].f())（材质∈{0,10,11,13}；不过滤者 2D 路 di.c[id]=null→NPE＝时代隐藏方块天然规避）＋di.c[256..31999] 非空枚。stub 雷：a1.1.2 kd=字体与 0630 kd=IInventory 撞名⇒bh stub 省略 g 字段，两代盘不画文字。布局同 0630（176×208/45 创造槽）。"
     },
     "wear": { "suppress": true, "anchor": "ev|b|(I)V", "damageField": "d:I", "reason": "damageItem 单点（damage-tag 案 §2；案卷 §9.2 必做）；本窗 javap 实证 ev.b(I)V 与 inf hw.b(I)V 字节码逐条同构＝GATE 挂点（spec phase3 §3 条款 4）" }
   },

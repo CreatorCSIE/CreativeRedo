@@ -35,7 +35,7 @@
   {"jsonPath": "layers.L3.displayMethod", "kind": "methodShort", "namedClass": "net/minecraft/src/Minecraft", "named": "displayGuiScreen", "desc": "(Lnet/minecraft/src/GuiScreen;)V"},
   {"jsonPath": "layers.L3.renderEngineField", "kind": "field", "namedClass": "net/minecraft/src/Minecraft", "named": "renderEngine", "desc": "Lnet/minecraft/src/RenderEngine;"},
   {"jsonPath": "layers.L3.playerClass", "kind": "class", "namedClass": "net/minecraft/src/EntityPlayer"},
-  {"jsonPath": "layers.L3.newGui", "kind": "manual", "reason": "agent 侧类名（CrGuiNoContainer），非游戏面"},
+  {"jsonPath": "layers.L3.newGui", "kind": "manual", "reason": "agent 侧类名（CrGuiInfdev），非游戏面"},
   {"jsonPath": "layers.L3.newInventory", "kind": "manual", "reason": "agent 侧类名，非游戏面"},
   {"jsonPath": "layers.L3.gameModeField", "kind": "field", "namedClass": "net/minecraft/src/EntityPlayer", "named": "unusedMiningCooldown", "desc": "B", "note": "命名质量旗：tiny 名=unusedMiningCooldown，金标准语义=原生 gameMode 创造字段（r07 基岩门口径）——值同 X 名异"},
   {"jsonPath": "layers.L3.playerCtor", "kind": "ctor", "namedClass": "net/minecraft/src/EntityPlayerSP", "desc": "(Lnet/minecraft/src/Minecraft;Lnet/minecraft/src/World;Lnet/minecraft/src/Session;)V"},
