@@ -126,6 +126,42 @@ WeakHashMap per-player（织入纪律 2）；织入＝FLYTICK 三点＋FLYMOVE �
 形状不符整类作废制式同 PLACE）。离线复核＝双靶四类 WROTE＋javap 四点插位全中
 （flyPre@261→update@264／flyTick@474→super@477→flyPost@484／flyMovePre@463→a_@466→flyMovePost@473）。
 
+### 3c 5C-2 定版锚表（本窗 2026-12-15 jar javap＋可读源双榫收口）
+
+旧代形状级漂移逐靶钉表（禁借 b1.6.6 表制）：
+
+| 键 | inf-20100630×2 | a1.1.2 | in-20100130 | in-20100223 |
+|---|---|---|---|---|
+| spTick | dd\|e\|()V | bi\|j\|()V | client/g/a\|e\|()V | client/g/a\|f\|()V |
+| updateCall | gj\|a\|(Lgi;)V | lv\|a\|(Ldm;)V | g/b\|a\|()V（无参） | g/b\|a\|()V（无参） |
+| superTick | gi\|e\|()V | dm\|j\|()V | a/b/c/a\|e\|()V | a/c/e/a\|f\|()V |
+| moveHost／moveCall | ka\|e\|()V／d:(FF)V | ge\|j\|()V／b:(FF)V | **缺登**（endFix） | **缺登**（endFix） |
+| moveMethod | ka\|d\|(FF)V | ge\|b\|(FF)V | a/b/b\|a\|(L…f;L…d;)V（AILiving） | a/c/e\|f\|()V |
+| factorCall／owner／slot | a:(FFF)V／缺省 ka／0 | a:(FFF)V／缺省 ge／0 | d:(FFF)V／**a/b/d**／**3** | e:(FFF)V／缺省 a/c/e／**1** |
+| jump／sneak | d:Z／**null** | d:Z／e:Z | c:Z／**null** | c:Z／**null** |
+| motY／onGround | n:D／u:Z | ao:D／aV:Z | **k:F**／r:Z | **l:F**／s:Z |
+
+代形裁定（本窗实物）：①**Infdev 0630＝beta 制式全同构**（dd.e()V＝@5 update＋@9 super 直落；
+ka.e() 重力 n:D @185-211 在 d:(FF)V @270 前＝FLYMOVE 可用；ka.d 三点 @17/@148/@279 各前 ldc
+0.02f；1835 逐偏移全对榫）。②**a1.1.2＝唯一 sneak 在位旧代**（lv.e:Z，gd 泵 @93/@103 双写点＝
+b1.8 全制式 ±0.15D；bi.j 含 sneak/ySize 支不碍插位对榫）。③**Indev 双靶＝endFix 制式**：
+0130 移动泵在 AILiving.a(World,EntityLiving)V（EL.e() @16 entityAI 委派；moveFlying 全 jar
+零独立 moveEntityWithHeading 层），0223 收回 EntityLiving.f()V 三点 @271/@401/@530——两支
+重力/阻尼线均在 moveEntity **之后**＝FLYMOVE 罩点写回必被覆写 ⇒ `endFix:true`＝flyPost 尾
+写回 saved·0.6（saved＝flyTick 操控后 motY）；0130 receiver＝形参 slot3、0223＝this 别名
+slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新锚键。④**sneak 缺件在册**
+（0630×2/Indev×2 泵无 sneak 支＝下降操控缺件，双击复按退飞＝唯一沉降通道；禁自创语义，
+不进口潜行键）。⑤**Indev 物理全 float**（motionY＝F）⇒ FlyHooks motY 双面分派
+（Field.setDouble 对 float 抛 IllegalArgument，本窗 resolve 制式扩）。
+
+冒烟＝11 锚 expect {0,1,0,2,7,8,11,11,12,12,12} 全 PASS（Indev＋2＝无 FLYMOVE 种）；实跑五窗
+（[1340](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5c-inf-20100630-1340/run-record.md)／
+[1835](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5c-inf-20100630-1835/run-record.md)／
+[a1.1.2](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5c-a1.1.2/run-record.md)／
+[0130](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5c-in-20100130/run-record.md)／
+[0223](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5c-in-20100223/run-record.md)）
+织入 WROTE 全中＋`fly backport armed`×5＋零 FAILED/VerifyError；目验待用户。
+
 ## 3b 5F 覆盖扩段 b1.8～1.0.0＝只做特性回扩（用户裁定 2026-12-15 双条）
 
 - **定性**：段内工作面＝**特性回扩 only**——把后代创造特性选择性前移进来，每项回扩须单独

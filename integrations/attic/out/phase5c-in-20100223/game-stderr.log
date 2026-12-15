@@ -1,0 +1,18 @@
+LWJGL: Setting gamma disabled (-Dlwjgl.allowGamma to enable)
+LWJGL: VSync disabled (-Dlwjgl.vsync to enable)
+LWJGL: Bit depth enabled (-Dlwjgl.disableBitDepth to disable)
+LWJGL: Controllers disabled (-Dlwjgl.allowControllers to enable)
+libpng warning: iCCP: known incorrect sRGB profile
+Failed to fetch skin:
+java.net.SocketException: Unexpected end of file from server
+	at sun.net.www.http.HttpClient.parseHTTPHeader(HttpClient.java:851)
+	at sun.net.www.http.HttpClient.parseHTTP(HttpClient.java:678)
+	at sun.net.www.http.HttpClient.parseHTTPHeader(HttpClient.java:848)
+	at sun.net.www.http.HttpClient.parseHTTP(HttpClient.java:678)
+	at sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1587)
+	at sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1492)
+	at java.net.URL.openStream(URL.java:1045)
+	at uk.betacraft.legacyfix.proxy.api.MinecraftApi.fetchSkin(MinecraftApi.java:90)
+	at uk.betacraft.legacyfix.proxy.api.MinecraftApi.getSkin(MinecraftApi.java:127)
+	at uk.betacraft.legacyfix.proxy.handlers.SkinHandler.connect(SkinHandler.java:89)
+	at net.minecraft.client.a.j.run(Unknown Source)

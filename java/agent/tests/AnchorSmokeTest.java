@@ -34,7 +34,9 @@ public final class AnchorSmokeTest {
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
 		// 5C 批：beta 双靶各＋3＝FLYTICK＋FLYMOVE＋FLYFACTOR（b1.7.3/b1.6.6 12）。
-		int[] expect = { 0, 1, 0, 2, 5, 6, 8, 8, 9, 12, 12 };
+		// 5C-2 批：0630×2/a1.1.2 各＋3（beta 制式全同构）＝11/11/12；Indev 双靶 endFix 制式
+		// 无 FLYMOVE＝各＋2（0130 7、0223 8）。
+		int[] expect = { 0, 1, 0, 2, 7, 8, 11, 11, 12, 12, 12 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -241,27 +243,34 @@ public final class AnchorSmokeTest {
 			if (a.flySpTick != null) {
 				String inCls = Anchor.fieldDesc(a.flyInputField).substring(1,
 						Anchor.fieldDesc(a.flyInputField).length() - 1);
+				// 5C-2 代形：Indev 无 FLYMOVE 罩层（endFix 制式）＝物理字段宿主沿 spTick 超链上溯；
+				// sneak 缺件代＝null 跳检；motY desc 读锚（F/D 双面）；factorCall owner 可显式
+				// （0130＝EntityLiving 声明但宿主＝AILiving）。
+				String physOwner = a.flyMoveHost != null ? a.flyMoveHost.owner : a.flySpTick.owner;
+				String facOwner = a.flyFactorOwner != null ? a.flyFactorOwner
+						: a.flyMoveMethod.owner;
 				boolean flyOk = methodExists(jf, a.flySpTick)
 						&& containsInvoke(jf, a.flySpTick, a.flyUpdateCall, Opcodes.INVOKEVIRTUAL)
 						&& containsInvoke(jf, a.flySpTick, a.flySuperTick, Opcodes.INVOKESPECIAL)
-						&& methodExists(jf, a.flyMoveHost)
-						&& containsInvoke(jf, a.flyMoveHost,
-								mref(a.flyMoveHost.owner, a.flyMoveCall), Opcodes.INVOKEVIRTUAL)
+						&& (a.flyMoveHost == null || (methodExists(jf, a.flyMoveHost)
+								&& containsInvoke(jf, a.flyMoveHost,
+										mref(a.flyMoveHost.owner, a.flyMoveCall), Opcodes.INVOKEVIRTUAL)))
 						&& fieldExists(jf, a.flySpTick.owner, Anchor.fieldName(a.flyInputField),
 								Anchor.fieldDesc(a.flyInputField))
 						&& fieldExists(jf, inCls, Anchor.fieldName(a.flyJumpField), "Z")
-						&& fieldExists(jf, inCls, Anchor.fieldName(a.flySneakField), "Z")
-						&& fieldExists(jf, a.flyMoveHost.owner, Anchor.fieldName(a.flyMotYField), "D")
-						&& fieldExists(jf, a.flyMoveHost.owner, Anchor.fieldName(a.flyOnGroundField), "Z")
+						&& (a.flySneakField == null || a.flySneakField.isEmpty()
+								|| fieldExists(jf, inCls, Anchor.fieldName(a.flySneakField), "Z"))
+						&& fieldExists(jf, physOwner, Anchor.fieldName(a.flyMotYField),
+								Anchor.fieldDesc(a.flyMotYField))
+						&& fieldExists(jf, physOwner, Anchor.fieldName(a.flyOnGroundField), "Z")
 						&& methodExists(jf, a.flyMoveMethod)
 						&& containsInvoke(jf, a.flyMoveMethod,
-								mref(a.flyMoveMethod.owner, a.flyFactorCall), Opcodes.INVOKEVIRTUAL);
+								mref(facOwner, a.flyFactorCall), Opcodes.INVOKEVIRTUAL);
 				if (flyOk) {
-					hits += 3;
+					hits += a.flyMoveHost == null ? 2 : 3;
 				} else {
 					System.out.println("  miss " + a.version + ": FLY " + a.flySpTick.owner + "."
-							+ a.flySpTick.name + "/" + a.flyMoveHost.owner + "." + a.flyMoveHost.name
-							+ "/" + a.flyMoveMethod.name + " sites or fields");
+							+ a.flySpTick.name + "/" + a.flyMoveMethod.name + " sites or fields");
 				}
 			}
 			return hits;

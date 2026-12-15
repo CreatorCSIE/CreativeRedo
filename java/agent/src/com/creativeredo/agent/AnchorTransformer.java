@@ -866,7 +866,11 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				private MethodVisitor flyFactorWrap(final String km, MethodVisitor base) {
 					final String fname = Anchor.fieldName(anchor.flyFactorCall);
 					final String fdesc = Anchor.fieldDesc(anchor.flyFactorCall);
-					final String fowner = anchor.flyMoveMethod.owner;
+					// 5C-2（0130 代形）：宿主＝AILiving.onLivingUpdate 但调用 owner＝实体类；
+					// receiver＝形参/别名槽（本窗 javap 三点同槽实证）。缺省＝moveMethod.owner/slot0。
+					final String fowner = anchor.flyFactorOwner != null
+							? anchor.flyFactorOwner : anchor.flyMoveMethod.owner;
+					final int fslot = anchor.flyFactorRecvSlot;
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						private boolean hit;
 
@@ -875,7 +879,7 @@ public final class AnchorTransformer implements ClassFileTransformer {
 								boolean itf) {
 							if (op == Opcodes.INVOKEVIRTUAL && fowner.equals(owner)
 									&& fname.equals(n) && fdesc.equals(d)) {
-								mv.visitVarInsn(Opcodes.ALOAD, 0);
+								mv.visitVarInsn(Opcodes.ALOAD, fslot);
 								mv.visitLdcInsn(anchor.version);
 								mv.visitMethodInsn(Opcodes.INVOKESTATIC, FLY, "flyFactor",
 										"(FLjava/lang/Object;Ljava/lang/String;)F", false);

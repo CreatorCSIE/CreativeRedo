@@ -163,8 +163,19 @@ public final class Anchor {
 	 *  f5=jumpMovementFactor 真源；本代无该字段＝系数硬码，钩即字段进口）。 */
 	public final Anchor.MethodRef flyMoveMethod;
 	public final String flyFactorCall;
+	/** 5C-2（Indev 代形）：moveFlying 调用点 owner≠flyMoveMethod.owner 时显式声明
+	 *  （0130＝宿主 AILiving.a 但调用 owner＝EntityLiving a/b/d）；缺省＝flyMoveMethod.owner。 */
+	public final String flyFactorOwner;
+	/** 5C-2：调用点 receiver 局部槽（0130＝slot3 entityLiving2 形参／0223＝slot1 this 别名；
+	 *  缺省 0＝this。本窗 javap 逐点实证三点同槽）。 */
+	public final int flyFactorRecvSlot;
+	/** 5C-2：Indev 无 moveEntityWithHeading 罩层且重力在 moveEntity 之后（FLYMOVE 罩点写回
+	 *  被后续重力线覆盖）＝改 flyPost 尾写回（saved·0.6，saved＝flyTick 操控后 motY）。 */
+	public final boolean flyEndFix;
 	public final String flyInputField;
 	public final String flyJumpField;
+	/** 可空（5C-2 在册缺件）：Indev/Infdev 无 sneak 输入面（泵不写该旗标）＝下降操控缺件，
+	 *  双击复 toggling＝唯一升降通道（b1.8 制式子集，禁自创语义）。 */
 	public final String flySneakField;
 	public final String flyMotYField;
 	public final String flyOnGroundField;
@@ -286,6 +297,10 @@ public final class Anchor {
 		Object fmm = fly == null ? null : fly.get("moveMethod");
 		flyMoveMethod = fmm == null ? null : new MethodRef((String) fmm);
 		flyFactorCall = fly == null ? null : str(fly.get("factorCall"));
+		flyFactorOwner = fly == null ? null : str(fly.get("factorOwner"));
+		Object frs = fly == null ? null : fly.get("factorRecvSlot");
+		flyFactorRecvSlot = frs instanceof Number ? ((Number) frs).intValue() : 0;
+		flyEndFix = fly != null && Boolean.TRUE.equals(fly.get("endFix"));
 		flyInputField = fly == null ? null : str(fly.get("movementInputField"));
 		flyJumpField = fly == null ? null : str(fly.get("jumpInputField"));
 		flySneakField = fly == null ? null : str(fly.get("sneakInputField"));

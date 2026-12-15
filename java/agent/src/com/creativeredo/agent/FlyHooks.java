@@ -109,14 +109,16 @@ public final class FlyHooks {
 				s.jumpTicks--;
 			}
 			if (s.flying) {
-				double m = r.motY.getDouble(sp);
-				if (r.sneak.getBoolean(input)) {
+				double m = getMotY(r, sp);
+				if (r.sneak != null && r.sneak.getBoolean(input)) {
 					m -= 0.15;
 				}
 				if (cur) {
 					m += 0.15;
 				}
-				r.motY.setDouble(sp, m);
+				setMotY(r, sp, m);
+				// 5C-2 endFix（Indev）：saved＝操控后、本代移动泵改写前的 motY。
+				s.savedMotY = m;
 			}
 		} catch (Throwable t) {
 			log(version, t);
@@ -136,8 +138,17 @@ public final class FlyHooks {
 				return;
 			}
 			Res r = res(version, sp);
-			if (r != null && r.onGround.getBoolean(sp)) {
+			if (r == null) {
+				return;
+			}
+			if (r.onGround.getBoolean(sp)) {
 				s.flying = false;
+				return;
+			}
+			// 5C-2（Indev 代形）：无 moveEntityWithHeading 罩层可裹（重力线在 moveEntity
+			// 调用之后，罩点写回必被覆写）＝tick 尾终值写回 saved·0.6，抵消本代重力/阻尼。
+			if (r.anchor.flyEndFix) {
+				setMotY(r, sp, s.savedMotY * 0.6D);
 			}
 		} catch (Throwable t) {
 			log(version, t);
@@ -154,7 +165,7 @@ public final class FlyHooks {
 			}
 			Res r = res(version, ent);
 			if (r != null) {
-				s.savedMotY = r.motY.getDouble(ent);
+				s.savedMotY = getMotY(r, ent);
 			}
 		} catch (Throwable t) {
 			log(version, t);
@@ -171,7 +182,7 @@ public final class FlyHooks {
 			}
 			Res r = res(version, ent);
 			if (r != null) {
-				r.motY.setDouble(ent, s.savedMotY * 0.6D);
+				setMotY(r, ent, s.savedMotY * 0.6D);
 			}
 		} catch (Throwable t) {
 			log(version, t);
@@ -193,6 +204,20 @@ public final class FlyHooks {
 			log(version, t);
 		}
 		return def;
+	}
+
+	/** motY 双面（5C-2）：Indev＝float 字段（Field.setDouble 对 float 抛 IllegalArgument，
+	 *  按声明型分派）。 */
+	private static double getMotY(Res r, Object ent) throws IllegalAccessException {
+		return r.motY.getType() == float.class ? r.motY.getFloat(ent) : r.motY.getDouble(ent);
+	}
+
+	private static void setMotY(Res r, Object ent, double v) throws IllegalAccessException {
+		if (r.motY.getType() == float.class) {
+			r.motY.setFloat(ent, (float) v);
+		} else {
+			r.motY.setDouble(ent, v);
+		}
 	}
 
 	private static Res res(String version, Object sp) {
@@ -218,8 +243,12 @@ public final class FlyHooks {
 					Anchor.fieldDesc(a.flyInputField));
 			Class<?> inputCls = r.input.getType();
 			r.jump = field(inputCls, Anchor.fieldName(a.flyJumpField), "Z");
-			r.sneak = field(inputCls, Anchor.fieldName(a.flySneakField), "Z");
-			r.motY = field(sp.getClass(), Anchor.fieldName(a.flyMotYField), "D");
+			// 5C-2 在册缺件：Indev/Infdev 无 sneak 旗标面＝null 跳过下降支（禁自创语义）。
+			r.sneak = a.flySneakField == null || a.flySneakField.isEmpty() ? null
+					: field(inputCls, Anchor.fieldName(a.flySneakField), "Z");
+			// 5C-2 代形：Indev 物理全 float（motionY＝F），beta/alpha＝D——desc 读锚不硬编。
+			r.motY = field(sp.getClass(), Anchor.fieldName(a.flyMotYField),
+					Anchor.fieldDesc(a.flyMotYField));
 			r.onGround = field(sp.getClass(), Anchor.fieldName(a.flyOnGroundField), "Z");
 			System.out.println("[CreativeRedo] fly backport armed " + version);
 			return r;
