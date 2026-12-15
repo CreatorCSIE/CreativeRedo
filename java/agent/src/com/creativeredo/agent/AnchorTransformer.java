@@ -32,6 +32,7 @@ public final class AnchorTransformer implements ClassFileTransformer {
 	private static final String PICKER = "com/creativeredo/agent/PickerHooks";
 	private static final String SCREENS = "com/creativeredo/agent/ContainerScreens";
 	private static final String PLACE = "com/creativeredo/agent/PlaceHooks";
+	private static final String FLY = "com/creativeredo/agent/FlyHooks";
 
 	private final Anchor anchor;
 	private final boolean verbose;
@@ -126,6 +127,24 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			Anchor.MethodRef ph = anchor.placeHost;
 			key(ph.owner, ph.name, ph.desc, "PLACE");
 		}
+		// 5C（design-phase5 §3，b1.8 真源 L144-165/L928-937）：FLYTICK＝EntityPlayerSP.onLivingUpdate
+		// 三点（updateCall 前基线读／superTick 前翻转＋操控／后落地退飞）；FLYMOVE＝EntityLiving.
+		// onLivingUpdate 的 moveEntityWithHeading 调用点前后罩（d9 保存／d9·0.6 重力抵消）。
+		// 旗标宿主＝FlyHooks 影子表（旧代无 PlayerCapabilities，织入纪律 2）。
+		if (anchor.flySpTick != null) {
+			Anchor.MethodRef ft = anchor.flySpTick;
+			key(ft.owner, ft.name, ft.desc, "FLYTICK");
+		}
+		if (anchor.flyMoveHost != null) {
+			Anchor.MethodRef fmh = anchor.flyMoveHost;
+			key(fmh.owner, fmh.name, fmh.desc, "FLYMOVE");
+		}
+		// 5C-r02（用户实测勘正）：FLYFACTOR＝moveEntityWithHeading 法体 moveFlying 调用点
+		// 系数换发（飞行态 0.02⇒0.05，b1.8 jumpMovementFactor 支进口）。
+		if (anchor.flyMoveMethod != null && anchor.flyFactorCall != null) {
+			Anchor.MethodRef fmm = anchor.flyMoveMethod;
+			key(fmm.owner, fmm.name, fmm.desc, "FLYFACTOR");
+		}
 	}
 
 	private void key(String owner, String name, String desc, String kind) {
@@ -192,6 +211,12 @@ public final class AnchorTransformer implements ClassFileTransformer {
 							mvv = wheelSteal(km, mvv);
 						} else if ("PLACE".equals(t)) {
 							mvv = placeWrap(km, mvv);
+						} else if ("FLYTICK".equals(t)) {
+							mvv = flyTickWrap(km, mvv);
+						} else if ("FLYMOVE".equals(t)) {
+							mvv = flyMoveWrap(km, mvv);
+						} else if ("FLYFACTOR".equals(t)) {
+							mvv = flyFactorWrap(km, mvv);
 						} else {
 							mvv = installTail(km, mvv);
 						}
@@ -744,6 +769,131 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					};
 				}
 
+				/** FLYTICK（5C）：updateCall（INVOKEVIRTUAL updatePlayerMoveState）前插 flyPre＝
+				 *  jump 边沿基线读；superTick（INVOKESPECIAL EP.o）前插 flyTick＝双击翻转＋
+				 *  ±0.15D 操控、后插 flyPost＝落地退飞（b1.8 L144-165 三点定位）。形状＝双点
+				 *  皆命中否则整类作废（visitEnd 收口）。 */
+				private MethodVisitor flyTickWrap(final String km, MethodVisitor base) {
+					final Anchor.MethodRef up = anchor.flyUpdateCall;
+					final Anchor.MethodRef sup = anchor.flySuperTick;
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						private boolean hitUp;
+						private boolean hitSup;
+
+						@Override
+						public void visitMethodInsn(int op, String owner, String mname,
+								String mdesc, boolean itf) {
+							boolean isUp = op == Opcodes.INVOKEVIRTUAL && up != null
+									&& up.owner.equals(owner) && up.name.equals(mname)
+									&& up.desc.equals(mdesc);
+							boolean isSup = op == Opcodes.INVOKESPECIAL && sup != null
+									&& sup.owner.equals(owner) && sup.name.equals(mname)
+									&& sup.desc.equals(mdesc);
+							if (isUp) {
+								flyHook("flyPre");
+								hitUp = true;
+							} else if (isSup) {
+								flyHook("flyTick");
+							}
+							super.visitMethodInsn(op, owner, mname, mdesc, itf);
+							if (isSup) {
+								flyHook("flyPost");
+								hitSup = true;
+							}
+						}
+
+						@Override
+						public void visitEnd() {
+							if (hitUp && hitSup) {
+								shapeOk.add(km);
+							}
+							super.visitEnd();
+						}
+
+						private void flyHook(String name) {
+							mv.visitVarInsn(Opcodes.ALOAD, 0);
+							mv.visitLdcInsn(anchor.version);
+							mv.visitMethodInsn(Opcodes.INVOKESTATIC, FLY, name,
+									"(Ljava/lang/Object;Ljava/lang/String;)V", false);
+						}
+					};
+				}
+
+				/** FLYMOVE（5C）：moveHost 体内 INVOKEVIRTUAL moveCall 调用点前后插
+				 *  flyMovePre/Post（d9 保存／d9·0.6 回写＝b1.8 EntityPlayer L929-933 物理形；
+				 *  非飞行接收者＝影子表未中直通，mob 零行为差）。形状＝命中调用点否则作废。 */
+				private MethodVisitor flyMoveWrap(final String km, MethodVisitor base) {
+					final String mname = Anchor.fieldName(anchor.flyMoveCall);
+					final String mdesc = Anchor.fieldDesc(anchor.flyMoveCall);
+					final String mowner = anchor.flyMoveHost.owner;
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						private boolean hit;
+
+						@Override
+						public void visitMethodInsn(int op, String owner, String n, String d,
+								boolean itf) {
+							if (op == Opcodes.INVOKEVIRTUAL && mowner.equals(owner)
+									&& mname.equals(n) && mdesc.equals(d)) {
+								mv.visitVarInsn(Opcodes.ALOAD, 0);
+								mv.visitLdcInsn(anchor.version);
+								mv.visitMethodInsn(Opcodes.INVOKESTATIC, FLY, "flyMovePre",
+										"(Ljava/lang/Object;Ljava/lang/String;)V", false);
+								super.visitMethodInsn(op, owner, n, d, itf);
+								mv.visitVarInsn(Opcodes.ALOAD, 0);
+								mv.visitLdcInsn(anchor.version);
+								mv.visitMethodInsn(Opcodes.INVOKESTATIC, FLY, "flyMovePost",
+										"(Ljava/lang/Object;Ljava/lang/String;)V", false);
+								hit = true;
+								return;
+							}
+							super.visitMethodInsn(op, owner, n, d, itf);
+						}
+
+						@Override
+						public void visitEnd() {
+							if (hit) {
+								shapeOk.add(km);
+							}
+							super.visitEnd();
+						}
+					};
+				}
+
+				/** FLYFACTOR（5C-r02）：flyMoveMethod 体内 INVOKEVIRTUAL flyFactorCall
+				 *  （moveFlying fff)V）调用点前插换发钩（栈＝[this,f1,f2,factor] 上
+				 *  ALOAD 0/LDC/INVOKESTATIC (F;LObject;LString;)F＝pop factor 推回 float，
+				 *  栈效同衡）。形状＝至少命中一点否则整类作废（同 FLYMOVE 制式）。 */
+				private MethodVisitor flyFactorWrap(final String km, MethodVisitor base) {
+					final String fname = Anchor.fieldName(anchor.flyFactorCall);
+					final String fdesc = Anchor.fieldDesc(anchor.flyFactorCall);
+					final String fowner = anchor.flyMoveMethod.owner;
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						private boolean hit;
+
+						@Override
+						public void visitMethodInsn(int op, String owner, String n, String d,
+								boolean itf) {
+							if (op == Opcodes.INVOKEVIRTUAL && fowner.equals(owner)
+									&& fname.equals(n) && fdesc.equals(d)) {
+								mv.visitVarInsn(Opcodes.ALOAD, 0);
+								mv.visitLdcInsn(anchor.version);
+								mv.visitMethodInsn(Opcodes.INVOKESTATIC, FLY, "flyFactor",
+										"(FLjava/lang/Object;Ljava/lang/String;)F", false);
+								hit = true;
+							}
+							super.visitMethodInsn(op, owner, n, d, itf);
+						}
+
+						@Override
+						public void visitEnd() {
+							if (hit) {
+								shapeOk.add(km);
+							}
+							super.visitEnd();
+						}
+					};
+				}
+
 				private MethodVisitor installTail(final String mid, MethodVisitor base) {
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						@Override
@@ -805,7 +955,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					targets.get(className).remove(mk); // 本会话不再尝试该点
 				} else if ("RETARGET".equals(kind) || "GATE".equals(kind) || "ENTRY".equals(kind)
 						|| "TARGET".equals(kind) || "CSLOT".equals(kind) || "WHEEL".equals(kind)
-						|| "PLACE".equals(kind)) {
+						|| "PLACE".equals(kind) || "FLYTICK".equals(kind) || "FLYMOVE".equals(kind)
+							|| "FLYFACTOR".equals(kind)) {
 					// 改写体已写入 cw——整类作废返回原始字节，绝不动形状不符的现靶/耐久法。
 					AnchorRegistry.log(verbose, "SKIP " + className + "." + mk
 							+ ": " + kind + " shape not confirmed (class untouched)");

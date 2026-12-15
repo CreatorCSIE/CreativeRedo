@@ -83,7 +83,48 @@
   `flyHost:"类|法|desc"`、`jumpInputField`、`onGroundField`、`motYField`、`playerTickGate`。
 - **分批**：5C-1＝beta（b1.6.6/b1.7.3，玩家类面最接近 b1.8，先通制式）；
   5C-2＝Infdev/Alpha/Indev（三代形状级漂移各自钉）。
-- **验收面**：创造态双击起飞/再双击降落/落地退飞/关屏（回生存）即禁飞坠落；生存零回归。
+- **验收面**：创造态双击起飞/再双击降落/落地退飞；生存零回归。（r02 勘正：旧线「关屏（回生存）
+  即禁飞坠落」系**编造验收**——本 agent `active` 仅 install 置真、会话内无回生存通道，用户指正
+  移除；FlyHooks 的 !creativeActive 退飞闸保留为防御支（现不可达），若未来登回生存通道自动生效。）
+
+### 3a 5C-1 定版锚表（本窗 2026-12-15 jar javap 实物收口）
+
+b1.8 真源实物面本窗逐行对榫（可读源）：双击跳翻转＝[EntityPlayerSP L144-151](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/EntityPlayerSP.java#L144-L151)
+（jump 边沿基线读在 updatePlayerMoveState **前**＝L112 z1）；操控＝L153-161（sneak −0.15D 先、
+jump ＋0.15D 后，同按净零）；落地退飞＝L164-165（super 后 onGround 闸）；重力抵消物理＝
+[EntityPlayer L928-937](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/EntityPlayer.java#L928-L937)
+（save d9→jumpMovementFactor=0.05→super→motY=d9·0.6，悬停＝净零沉降）；计时递减＝
+EntityPlayer L303-304（super 内＝本窗 flyTick 判后自减同窗宽）。调用点＝EntityLiving.onLivingUpdate
+L735 INVOKEVIRTUAL（每 tick 单点，b1.6.6 @459／b1.7.3 @459 逐偏移对榫）。
+
+| 键 | b1.6.6 | b1.7.3 | 面 |
+|---|---|---|---|
+| spTick | da\|o\|()V | dc\|o\|()V | FLYTICK 宿主（EPSP.onLivingUpdate） |
+| updateCall | ui\|a\|(Lgq;)V | uo\|a\|(Lgs;)V | flyPre 插点（updatePlayerMoveState） |
+| superTick | gq\|o\|()V | gs\|o\|()V | flyTick 前／flyPost 后（INVOKESPECIAL） |
+| moveHost | lo\|o\|()V | ls\|o\|()V | FLYMOVE 宿主（EL.onLivingUpdate） |
+| moveCall | a_:(FF)V | a_:(FF)V | 调用点（INVOKEVIRTUAL 前后罩） |
+| moveMethod／factorCall | lo\|a_\|(FF)V／a:(FFF)V | ls\|a_\|(FF)V／a:(FFF)V | FLYFACTOR 宿主/moveFlying 换发点（r02） |
+| movementInputField | a:Lui; | a:Luo; | SP 输入面字段 |
+| jumpInputField／sneakInputField | d:Z／e:Z | d:Z／e:Z | MovementInput 旗标 |
+| motYField／onGroundField | aQ:D／aX:Z | aQ:D／aX:Z | Entity 物理面 |
+
+负证活证＝本代 da/dc.o 尾 invokespecial EP.o→return 直落（无双跳支、无 PlayerCapabilities 类、
+无 jumpMovementFactor 字段——跳力 0.42 硬码）：**机制回植定性坐实**（对 b1.8 家族为回植非新增，
+AGENTS.md 2026-12-15 改判条实物面）。
+
+在册差异（b1.8 对照）：①（r02 撤销）旧「无 jumpMovementFactor 字段面＝机动不增强」经用户实测
+否决——飞行水平偏慢系核心手感缺件，非可接受代形差。修复＝**FLYFACTOR 织入种**：lo/ls.a_(FF)V
+体内 INVOKEVIRTUAL a:(FFF)V（moveFlying 三点＝水/岩浆/陆，本窗 -c 双靶 @21/@159/@376 同构）
+系数换发 FlyHooks.flyFactor，飞行态⇒0.05F（b1.8 真源＝EntityPlayer L931 putfield bw=0.05f＋
+EntityLiving L551 空支取字段），非飞行直通原值＝零回归；残留微差＝b1.8 水/岩浆支硬码 0.02
+不走字段，本钩罩三点＝飞行入水机动 +2.5×（退化态，在册）；②allowFlying≡creativeActive()
+（本仓无「禁飞创造」形态）；③虚空支/canPlace/disableDamage 旗标归免伤面（HURT 已在册），
+飞行影子只承 isFlying＋计时。
+影子旗标＝[FlyHooks](file:///e:/4k/github-projects/CreativeRedo/java/agent/src/com/creativeredo/agent/FlyHooks.java)
+WeakHashMap per-player（织入纪律 2）；织入＝FLYTICK 三点＋FLYMOVE 罩点＋FLYFACTOR 系数换发（[AnchorTransformer](file:///e:/4k/github-projects/CreativeRedo/java/agent/src/com/creativeredo/agent/AnchorTransformer.java)
+形状不符整类作废制式同 PLACE）。离线复核＝双靶四类 WROTE＋javap 四点插位全中
+（flyPre@261→update@264／flyTick@474→super@477→flyPost@484／flyMovePre@463→a_@466→flyMovePost@473）。
 
 ## 3b 5F 覆盖扩段 b1.8～1.0.0＝只做特性回扩（用户裁定 2026-12-15 双条）
 
@@ -142,5 +183,5 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
 |---|---|---|
 | 5A | 文档批 | 本卷＋案卷勘正＋AGENTS/README 改判四处互链一致，链接核验 bad=0 |
 | 5B | 六锚各一窗 | 放置不消耗＋生存零回归 |
-| 5C-1/2 | 六锚分代 | 飞行制式全过＋生存零回归 |
+| 5C-1/2 | 六锚分代 | 飞行制式全过＋生存零回归。**5C-1 已闭环（2026-12-15 用户口令「通过」）**：beta 双靶 r01 制式通＋r02 FLYFACTOR 机动勘正通（run-record 四窗在册）；5C-2 待起 |
 | 既有面 | 每批实跑 | 4C 验收面（installed via/engine shell opened/零 VerifyError）不退化 |

@@ -1,0 +1,97 @@
+[22:43:52] [LF/INFO] Loading agent (26.12-attic.9)
+[22:43:52] [LF/SEVERE] TLS connectivity
+[22:43:52] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[22:43:52] [LF/SEVERE]      You are running outdated Java.
+[22:43:52] [LF/SEVERE]      This might result in LegacyFix not being able to function properly (e.g. no sound, no skins, no auth fix).
+[22:43:52] [LF/SEVERE]      Please make your instance use up-to-date Java 8 (u401 or newer).
+[22:43:52] [LF/SEVERE]      Alternatively, please read instructions on how to install a TLS library to your instance to resolve this issue:
+[22:43:52] [LF/SEVERE]      https://github.com/betacraftuk/legacyfix/blob/develop/docs/Modern%20TLS%20on%20old%20Java.md
+[22:43:52] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[22:43:52] [LF/INFO] Patches:
+[22:43:52] [LF/INFO]     fml-tweak-sort - Applied
+[22:43:52] [LF/INFO]     game-dir - Applied
+[22:43:52] [LF/INFO]     proxy - Applied
+[22:43:52] [LF/INFO]     lwjgl-genlists - Applied
+[22:43:52] [LF/INFO]     unfullscreen-patch - Applied
+[22:43:52] [LF/INFO]     autosave - Applied
+[22:43:52] [LF/INFO]     bitdepth - Applied
+[22:43:52] [LF/INFO]     disable-controllers - Applied
+[22:43:52] [LF/INFO]     deawt - Applied
+[22:43:52] [LF/INFO]     mouse - Applied
+[22:43:52] [LF/INFO]     indev-sound - Applied
+[22:43:52] [LF/INFO]     screenshot - Applied
+[22:43:52] [LF/INFO]     gui-scale - Applied
+[22:43:52] [LF/INFO]     a1.1.1 - Applied
+[22:43:52] [LF/INFO]     texture-pack-folder - Applied
+[22:43:52] [LF/INFO]     classic-resize - Unapplicable: Detected version past in-20100110
+[22:43:52] [LF/INFO]     demo-patch - Applied
+[22:43:52] [LF/INFO] Addons:
+[22:43:52] [LF/INFO]     Skin64Addon
+[22:43:54] [LF/INFO] [skin64] resolved by structure (era B): base=ko biped=fh cube=ps vertex=ib face=tz render=ds texman=ji converter=rr
+[22:43:54] [LF/INFO] [skin64] matches verified row b1.7.3 (43db9b498cb67058d2e12d394e6507722e71bb45).
+[22:43:54] [LF/INFO] [skin64] 5 layer boxes armed: overlayOuterBodyToBase dropped (bake would double-render the layer bands).
+[22:43:54] [LF/INFO] [skin64] slim route armed: fh gains (FFI)V, 3 ctor sites in ds.
+L10N|uni=native-ascii
+L10N|premain|mode=zh|entries=956
+L10N|glyph=on
+L10N|agent-attached transformers=1 jvm=1.8.0_202 lf.version=b1.7.3
+[CreativeRedo] premain attached; retransform=true; redefine=false
+[CreativeRedo] anchor loaded: c0.30-c directCtor 51BC951530207B538596941A6F353F87DFC24233
+[CreativeRedo] anchor loaded: c0.30-s allocateInstance+manualFields 619EA74C6D0AE5C0125D1E31E299105E100139AB
+[CreativeRedo] anchor loaded: in-20091223-1459 directCtor 94EE2E7AA7D093FA8DFC684BAA8BD8AFE002580F
+[CreativeRedo] anchor loaded: in-20100110 allocateInstance+manualFields A0B58472EBF12F7E562B09B8A51DCB4CACC57005
+[CreativeRedo] anchor loaded: in-20100130 allocateInstance+manualFields C871E820D5356B88B3AD854789162F8B9227C80C
+[CreativeRedo] anchor loaded: in-20100223 allocateInstance+manualFields 801CE486BB7FD1B43A56BC5D226DFB1370C08678
+[CreativeRedo] anchor loaded: inf-20100630-1340 reflectNewInstance+putfield 121FFF417950AD72005CA4D882CA6269E874547B
+[CreativeRedo] anchor loaded: inf-20100630-1835 reflectNewInstance+putfield 88C1931650B0E5BE349017E124A7785A745111E9
+[CreativeRedo] anchor loaded: a1.1.2 reflectNewInstance+putfield F9B4B66F9C18BF4800D80F1C8865A837F92C6105
+[CreativeRedo] anchor loaded: b1.7.3 reflectDirect 43DB9B498CB67058D2E12D394E6507722E71BB45
+[CreativeRedo] anchor loaded: b1.6.6 reflectDirect F95FE05711D09553CA2A9089F981741C13D6B8C4
+[CreativeRedo] MATCH b1.7.3 <- C:\Users\GAME\AppData\Roaming\.attic\versions\b1.7.3.jar
+[CreativeRedo] transformer registered for b1.7.3
+[CreativeRedo] WROTE net/minecraft/client/Minecraft (2 method(s))
+[CreativeRedo] WROTE dc (1 method(s))
+[CreativeRedo] WROTE gs (1 method(s))
+[CreativeRedo] WROTE ls (2 method(s))
+[CreativeRedo] WROTE nb (1 method(s))
+[22:43:56] [LF/INFO] [skin64] model fh: left limbs -> (32,48)/(16,48), vDiv bracketed.
+[22:43:56] [LF/INFO] [skin64] alpha bracket installed in fh.a at 76 (pre=42, 5x9, post=21).
+[22:43:56] [LF/INFO] [skin64] render method vDiv 64/32 bracket installed (head=5, tail=14 @ 189).
+[22:43:56] [LF/INFO] [skin64] fp-arm: lf$fpArm render-fallback.
+[22:43:56] [LF/INFO] [skin64] model fh: 5 layer boxes (a/a/h, rot 6) + render/sync/setLayers wired.
+[22:43:56] [LF/INFO] [skin64] model fh: (FFI)V added, arm width -> slot 3, armR dx -> 1-w.
+[22:43:56] [LF/INFO] [skin64] model fh: arm pivots y -> 4-0.5w (steve 2.0 / slim 2.5).
+[22:43:56] [LF/INFO] [skin64] model fh: slim copy layer width -> slot 3, armY computed from w.
+[22:43:56] [LF/INFO] [skin64] face: 4 v-divisor site(s) -> lf$vDiv.
+[22:43:56] [LF/INFO] [skin64] cube "ps" loaded (skeleton, no mutation yet)
+[CreativeRedo] WROTE iz (1 method(s))
+16 achievements
+151 recipes
+[22:43:57] [LF/INFO] [skin64] texman: 4 decode site(s) -> SkinUtils.upgradeIfNeeded.
+[22:43:57] [LF/INFO] [skin64] texman: upload site a -> SkinUtils.fixSkinBands.
+L10N|FR|sj|profile=beta-¡ì|draw=a/b|width=a|split=a|glyph=tex:a,buf:d,base:c,widths:b,charset:fp.a,uploader:ji.a
+L10N|glyph-bind=sj uploader=a
+[CreativeRedo] WROTE px (1 method(s))
+[22:43:57] [LF/INFO] [skin64] sub-class: lc vDiv-bracketed 1 ctor(s).
+[22:43:57] [LF/INFO] [skin64] render ds: late-metadata model rebuild installed.
+[22:43:57] [LF/INFO] [skin64] render ds: 3 model ctor sites -> (FFI)V w/ SkinUtils.lf$slimW.
+[22:43:57] [LF/INFO] [skin64] render ds: armor model layers hidden per frame.
+[22:43:57] [LF/INFO] [skin64] fp-hand: first-person sleeve wired in ds (entry @22, shell call @34).
+[22:43:57] [LF/INFO] [skin64] render "ds" loaded (skeleton, no mutation yet)
+[CreativeRedo] WROTE rq (1 method(s))
+[CreativeRedo] WROTE fj (1 method(s))
+[CreativeRedo] WROTE ob (1 method(s))
+[22:44:56] [LF/INFO] [skin64] rr.a(BufferedImage) -> pass-through.
+[CreativeRedo] b1.7.3: Creative installed via rq (reflectDirect)
+[22:44:56] [LF/INFO] [skin64] texman upgrade: /mob/char.png 64x32 -> 64x64
+[CreativeRedo] fly backport armed b1.7.3
+[22:44:56] [LF/INFO] [skin64] texman upgrade: /mob/zombie.png 64x32 -> 64x64
+[22:44:58] [LF/INFO] [skin64] texman upgrade: /mob/skeleton.png 64x32 -> 64x64
+[22:45:04] [LF/SEVERE] fetchSkin
+[22:45:10] [LF/SEVERE] fetchSkin
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+OpenAL initialized.
+

@@ -144,6 +144,30 @@ public final class Anchor {
 	public final String placeSwingMc;
 	public final String placeSwingIr;
 	public final Anchor.MethodRef placeSwingMethod;
+	/** 5C 飞行回植面（layers.flyRefs；缺层＝不织 FLY，design-phase5 §3）。
+	 *  flySpTick＝EntityPlayerSP.onLivingUpdate 宿主（FLYTICK 三点：updateCall 前 flyPre＝
+	 *  jump 边沿基线读，b1.8 L112 定位；superTick 前 flyTick＝双击翻转＋±0.15D 操控，
+	 *  L144-161 定位；后 flyPost＝落地退飞，L164-165 定位）；flyMoveHost＝EntityLiving.
+	 *  onLivingUpdate（FLYMOVE＝flyMoveCall 调用点前后罩 d9 保存／d9·0.6 沉降阻尼，
+	 *  b1.8 EntityPlayer L928-937 物理形）；flyInputField＝SP 类 movementInput 字段面；
+	 *  flyJumpField/flySneakField＝MovementInput 旗标；flyMotYField/flyOnGroundField＝
+	 *  Entity 物理字段面（旗标宿主＝FlyHooks 影子表，织入纪律 2）。 */
+	public final Anchor.MethodRef flySpTick;
+	public final Anchor.MethodRef flyUpdateCall;
+	public final Anchor.MethodRef flySuperTick;
+	public final Anchor.MethodRef flyMoveHost;
+	public final String flyMoveCall;
+	/** 5C-r02（用户实测「飞行水平偏慢」勘正）：FLYFACTOR＝moveEntityWithHeading 法体
+	 *  （flyMoveMethod）内 moveFlying 调用点（flyFactorCall `name:desc`）换发钩——飞行态
+	 *  空支系数 0.02⇒0.05（b1.8 EntityPlayer L931 putfield bw=0.05f＋EntityLiving L551
+	 *  f5=jumpMovementFactor 真源；本代无该字段＝系数硬码，钩即字段进口）。 */
+	public final Anchor.MethodRef flyMoveMethod;
+	public final String flyFactorCall;
+	public final String flyInputField;
+	public final String flyJumpField;
+	public final String flySneakField;
+	public final String flyMotYField;
+	public final String flyOnGroundField;
 
 	Anchor(Map<String, Object> root) {
 		version = str(root.get("version"));
@@ -248,6 +272,25 @@ public final class Anchor {
 		placeSwingIr = place == null ? null : str(place.get("swingIrField"));
 		Object sw = place == null ? null : place.get("swingMethod");
 		placeSwingMethod = sw == null ? null : new MethodRef((String) sw);
+		Object flo = map(root.get("layers")).get("flyRefs");
+		Map<String, Object> fly = flo instanceof Map ? map(flo) : null;
+		flySpTick = fly == null || fly.get("spTick") == null ? null
+				: new MethodRef((String) fly.get("spTick"));
+		Object fu = fly == null ? null : fly.get("updateCall");
+		flyUpdateCall = fu == null ? null : new MethodRef((String) fu);
+		Object fs = fly == null ? null : fly.get("superTick");
+		flySuperTick = fs == null ? null : new MethodRef((String) fs);
+		Object fm = fly == null ? null : fly.get("moveHost");
+		flyMoveHost = fm == null ? null : new MethodRef((String) fm);
+		flyMoveCall = fly == null ? null : str(fly.get("moveCall"));
+		Object fmm = fly == null ? null : fly.get("moveMethod");
+		flyMoveMethod = fmm == null ? null : new MethodRef((String) fmm);
+		flyFactorCall = fly == null ? null : str(fly.get("factorCall"));
+		flyInputField = fly == null ? null : str(fly.get("movementInputField"));
+		flyJumpField = fly == null ? null : str(fly.get("jumpInputField"));
+		flySneakField = fly == null ? null : str(fly.get("sneakInputField"));
+		flyMotYField = fly == null ? null : str(fly.get("motYField"));
+		flyOnGroundField = fly == null ? null : str(fly.get("onGroundField"));
 	}
 
 	/** `owner|name:desc` → owner（3C 链字段三元面助手）。 */

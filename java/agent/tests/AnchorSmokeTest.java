@@ -33,7 +33,8 @@ public final class AnchorSmokeTest {
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
-		int[] expect = { 0, 1, 0, 2, 5, 6, 8, 8, 9, 9, 9 };
+		// 5C 批：beta 双靶各＋3＝FLYTICK＋FLYMOVE＋FLYFACTOR（b1.7.3/b1.6.6 12）。
+		int[] expect = { 0, 1, 0, 2, 5, 6, 8, 8, 9, 12, 12 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -225,12 +226,42 @@ public final class AnchorSmokeTest {
 			// 5B PLACE 注入点＝宿主法在＋体内 INVOKEVIRTUAL placeUse 健在（放置分派点，design-phase5 §2）。
 			if (a.placeHost != null) {
 				if (jf.getEntry(a.placeHost.owner + ".class") != null
-						&& methodExists(jf, a.placeHost) && containsInvoke(jf, a.placeHost, a.placeUse)) {
+						&& methodExists(jf, a.placeHost)
+						&& containsInvoke(jf, a.placeHost, a.placeUse, Opcodes.INVOKEVIRTUAL)) {
 					hits++;
 				} else {
 					System.out.println("  miss " + a.version + ": PLACE " + a.placeHost.owner + "."
 							+ a.placeHost.name + a.placeHost.desc + " -> " + a.placeUse.owner + "."
 							+ a.placeUse.name + a.placeUse.desc);
+				}
+			}
+			// 5C FLY 注入点＝FLYTICK（spTick 体内 updateCall VIRTUAL＋superTick SPECIAL 双点）
+			// ＋FLYMOVE（moveHost 体内 moveCall VIRTUAL）＋字段面在位（movementInput/jump/
+			// sneak/motY/onGround 按锚 desc，design-phase5 §3——与 transformer 作废判据同面）。
+			if (a.flySpTick != null) {
+				String inCls = Anchor.fieldDesc(a.flyInputField).substring(1,
+						Anchor.fieldDesc(a.flyInputField).length() - 1);
+				boolean flyOk = methodExists(jf, a.flySpTick)
+						&& containsInvoke(jf, a.flySpTick, a.flyUpdateCall, Opcodes.INVOKEVIRTUAL)
+						&& containsInvoke(jf, a.flySpTick, a.flySuperTick, Opcodes.INVOKESPECIAL)
+						&& methodExists(jf, a.flyMoveHost)
+						&& containsInvoke(jf, a.flyMoveHost,
+								mref(a.flyMoveHost.owner, a.flyMoveCall), Opcodes.INVOKEVIRTUAL)
+						&& fieldExists(jf, a.flySpTick.owner, Anchor.fieldName(a.flyInputField),
+								Anchor.fieldDesc(a.flyInputField))
+						&& fieldExists(jf, inCls, Anchor.fieldName(a.flyJumpField), "Z")
+						&& fieldExists(jf, inCls, Anchor.fieldName(a.flySneakField), "Z")
+						&& fieldExists(jf, a.flyMoveHost.owner, Anchor.fieldName(a.flyMotYField), "D")
+						&& fieldExists(jf, a.flyMoveHost.owner, Anchor.fieldName(a.flyOnGroundField), "Z")
+						&& methodExists(jf, a.flyMoveMethod)
+						&& containsInvoke(jf, a.flyMoveMethod,
+								mref(a.flyMoveMethod.owner, a.flyFactorCall), Opcodes.INVOKEVIRTUAL);
+				if (flyOk) {
+					hits += 3;
+				} else {
+					System.out.println("  miss " + a.version + ": FLY " + a.flySpTick.owner + "."
+							+ a.flySpTick.name + "/" + a.flyMoveHost.owner + "." + a.flyMoveHost.name
+							+ "/" + a.flyMoveMethod.name + " sites or fields");
 				}
 			}
 			return hits;
@@ -848,10 +879,10 @@ public final class AnchorSmokeTest {
 		}
 	}
 
-	/** PLACE 形状（5B）：宿主法体内有 INVOKEVIRTUAL u.owner.u.name u.desc（分派点健在，
-	 *  与 transformer placeWrap 同判据——不符 transformer 整类作废）。 */
-	private static boolean containsInvoke(JarFile jf, Anchor.MethodRef host, final Anchor.MethodRef u)
-			throws Exception {
+	/** 分派点形状（5B PLACE／5C FLY 共用）：宿主法体内有 opcode u.owner.u.name u.desc
+	 *  （与 transformer 换发/插桩判据同面——不符 transformer 整类作废）。 */
+	private static boolean containsInvoke(JarFile jf, Anchor.MethodRef host, final Anchor.MethodRef u,
+			final int opcode) throws Exception {
 		InputStream in = jf.getInputStream(jf.getEntry(host.owner + ".class"));
 		try {
 			final boolean[] found = { false };
@@ -864,7 +895,7 @@ public final class AnchorSmokeTest {
 					return new MethodVisitor(Opcodes.ASM9) {
 						@Override
 						public void visitMethodInsn(int op, String owner, String mn, String md, boolean itf) {
-							if (op == Opcodes.INVOKEVIRTUAL && u.owner.equals(owner)
+							if (op == opcode && u.owner.equals(owner)
 									&& u.name.equals(mn) && u.desc.equals(md)) {
 								found[0] = true;
 							}
