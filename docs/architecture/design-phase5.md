@@ -1,6 +1,6 @@
 # design-phase5 — 语义改判与回植扩展（批准制草案）
 
-> 状态：**草案待批准（2026-12-15）**。上位裁定＝AGENTS.md「创造语义权威分层（2026-12-15 改判）」
+> 状态：**批准 2026-12-15（用户口令「批准 Phase 5 规划，按顺序开工」）——开工序＝5B→5C→5F→5G**。上位裁定＝AGENTS.md「创造语义权威分层（2026-12-15 改判）」
 > ＋「范围红线·真源准入」；案卷落点＝考古案 [§9.2 勘正块](file:///E:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)；
 > wiki 对榫＝minecraft.wiki/w/Creative History（浏览器抓取 2026-12-15：b1.8-pre＝飞行在位、
 > 无中立/耐久行；b1.9-pre5＝怪中立；12w17a＝无限耐久）。
