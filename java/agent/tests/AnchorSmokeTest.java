@@ -32,7 +32,8 @@ public final class AnchorSmokeTest {
 				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3", "b1.6.6" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
-		int[] expect = { 0, 1, 0, 2, 4, 5, 7, 7, 8, 8, 8 };
+		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
+		int[] expect = { 0, 1, 0, 2, 5, 6, 8, 8, 9, 9, 9 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -219,6 +220,17 @@ public final class AnchorSmokeTest {
 					hits++;
 				} else {
 					System.out.println("  miss " + a.version + ": PCC ctor " + a.l3ControllerClass);
+				}
+			}
+			// 5B PLACE 注入点＝宿主法在＋体内 INVOKEVIRTUAL placeUse 健在（放置分派点，design-phase5 §2）。
+			if (a.placeHost != null) {
+				if (jf.getEntry(a.placeHost.owner + ".class") != null
+						&& methodExists(jf, a.placeHost) && containsInvoke(jf, a.placeHost, a.placeUse)) {
+					hits++;
+				} else {
+					System.out.println("  miss " + a.version + ": PLACE " + a.placeHost.owner + "."
+							+ a.placeHost.name + a.placeHost.desc + " -> " + a.placeUse.owner + "."
+							+ a.placeUse.name + a.placeUse.desc);
 				}
 			}
 			return hits;
@@ -830,6 +842,36 @@ public final class AnchorSmokeTest {
 					return null;
 				}
 			}, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+			return found[0];
+		} finally {
+			in.close();
+		}
+	}
+
+	/** PLACE 形状（5B）：宿主法体内有 INVOKEVIRTUAL u.owner.u.name u.desc（分派点健在，
+	 *  与 transformer placeWrap 同判据——不符 transformer 整类作废）。 */
+	private static boolean containsInvoke(JarFile jf, Anchor.MethodRef host, final Anchor.MethodRef u)
+			throws Exception {
+		InputStream in = jf.getInputStream(jf.getEntry(host.owner + ".class"));
+		try {
+			final boolean[] found = { false };
+			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+				@Override
+				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
+					if (!host.name.equals(name) || !host.desc.equals(desc)) {
+						return null;
+					}
+					return new MethodVisitor(Opcodes.ASM9) {
+						@Override
+						public void visitMethodInsn(int op, String owner, String mn, String md, boolean itf) {
+							if (op == Opcodes.INVOKEVIRTUAL && u.owner.equals(owner)
+									&& u.name.equals(mn) && u.desc.equals(md)) {
+								found[0] = true;
+							}
+						}
+					};
+				}
+			}, 0);
 			return found[0];
 		} finally {
 			in.close();

@@ -49,6 +49,7 @@
       "controllerCtorArg": "aw",
       "notes": "同族双件之一（L3 全谱同 -1340，design-3c.md A2/A3/A5 取证自 -1340，本枚抽查关账）。"
     },
+    "placeRefs": { "placeHost": "aw|a|(I)V", "callShape": "useItem", "useMethod": "hw|a|(Lgi;Lfe;IIII)Z", "stackSizeField": "a:I", "stackDamageField": "d:I", "notes": "5B（design-phase5 §2，本窗 2026-12-15）：同 -1340——本窗实物核验两版 aw.class 字节全等（javap 法体 @308 INVOKEVIRTUAL hw.a(Lgi;Lfe;IIII)Z 唯一命中同偏移）。" },
     "wear": { "suppress": true, "anchor": "hw|b|(I)V", "damageField": "d:I", "reason": "同 -1340；本窗 javap 实证同谱（hw public final、b(I)V 体内 PUTFIELD d:I 两处）" }
   },
   "provenance": "案卷 §2.4／§8 SHA1 钉值；本窗 javap 抽查 2026-12-12 同形（bt(aw) ctor 活、五连、aw.b:Laj;、ka.a(eq,int) 在）。全量谱系见 inf-20100630-1340.json。"

@@ -31,6 +31,7 @@ public final class AnchorTransformer implements ClassFileTransformer {
 	private static final String HOOKS = "com/creativeredo/agent/CreativeRedoHooks";
 	private static final String PICKER = "com/creativeredo/agent/PickerHooks";
 	private static final String SCREENS = "com/creativeredo/agent/ContainerScreens";
+	private static final String PLACE = "com/creativeredo/agent/PlaceHooks";
 
 	private final Anchor anchor;
 	private final boolean verbose;
@@ -117,6 +118,14 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			Anchor.MethodRef pc = anchor.l3PlayerCtor;
 			key(pc.owner, pc.name, pc.desc, "ARM");
 		}
+		// 5B（design-phase5 §2，本窗七锚 javap 定形）：PLACE＝放置分派点 INVOKEVIRTUAL
+		// （useItem/onItemUse）换发 PlaceHooks save/restore 钩（b1.8 PlayerControllerTest 形回植；
+		// 生存态直通＝零回归）。宿主：beta/a1.1.2＝控制器 sendPlaceBlock，0630×2＝主类 clickMouse，
+		// indev＝主类 clickMouse 的 Item.onItemUse 位（本窗实物：0130 返 V、0223 返 Z）。
+		if (anchor.placeHost != null) {
+			Anchor.MethodRef ph = anchor.placeHost;
+			key(ph.owner, ph.name, ph.desc, "PLACE");
+		}
 	}
 
 	private void key(String owner, String name, String desc, String kind) {
@@ -181,6 +190,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 							mvv = cslotGuard(km, mvv);
 						} else if ("WHEEL".equals(t)) {
 							mvv = wheelSteal(km, mvv);
+						} else if ("PLACE".equals(t)) {
+							mvv = placeWrap(km, mvv);
 						} else {
 							mvv = installTail(km, mvv);
 						}
@@ -693,6 +704,46 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					};
 				}
 
+				/** 5B PLACE 放置不消耗：宿主法体内 placeUse 的 INVOKEVIRTUAL 换发
+				 *  `LDC version + INVOKESTATIC PlaceHooks.<shape>`（栈效同衡：原 [receiver+6 参]→
+				 *  钩 [Object×3+IIII+String]，返型同）。形状验证＝至少命中一调用点，
+				 *  不符整类作废（保守同 ENTRY/WHEEL——宿主若兼 ENTRY/WHEEL 则同批作废回原始字节）。 */
+				private MethodVisitor placeWrap(final String km, MethodVisitor base) {
+					final Anchor.MethodRef u = anchor.placeUse;
+					final boolean vShape = "onItemUseV".equals(anchor.placeShape);
+					// 0130 代形＝swing 链补触发需 mc 实例：宿主＝主类泵 a(I)V，ALOAD 0＝this＝mc
+					// （本窗勘正；其余形不传）。
+					final boolean swing = vShape && anchor.placeSwingMc != null;
+					final String hookName = "useItem".equals(anchor.placeShape) ? "useItemNoConsume"
+							: vShape ? "onItemUseNoConsumeV" : "onItemUseNoConsumeZ";
+					final String hookDesc = "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;"
+							+ "IIIILjava/lang/String;)" + (vShape ? "V" : "Z");
+					final String hookDescSwing = "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;"
+							+ "IIIILjava/lang/Object;Ljava/lang/String;)V";
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						@Override
+						public void visitMethodInsn(int op, String owner, String mname,
+								String mdesc, boolean itf) {
+							if (op == Opcodes.INVOKEVIRTUAL && u.owner.equals(owner)
+									&& u.name.equals(mname) && u.desc.equals(mdesc)) {
+								if (swing) {
+									mv.visitVarInsn(Opcodes.ALOAD, 0);
+									mv.visitLdcInsn(anchor.version);
+									mv.visitMethodInsn(Opcodes.INVOKESTATIC, PLACE, hookName,
+											hookDescSwing, false);
+								} else {
+									mv.visitLdcInsn(anchor.version);
+									mv.visitMethodInsn(Opcodes.INVOKESTATIC, PLACE, hookName,
+											hookDesc, false);
+								}
+								shapeOk.add(km);
+								return;
+							}
+							super.visitMethodInsn(op, owner, mname, mdesc, itf);
+						}
+					};
+				}
+
 				private MethodVisitor installTail(final String mid, MethodVisitor base) {
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						@Override
@@ -753,7 +804,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					AnchorRegistry.log(verbose, "SKIP " + className + "." + mk + ": shape not confirmed");
 					targets.get(className).remove(mk); // 本会话不再尝试该点
 				} else if ("RETARGET".equals(kind) || "GATE".equals(kind) || "ENTRY".equals(kind)
-						|| "TARGET".equals(kind) || "CSLOT".equals(kind) || "WHEEL".equals(kind)) {
+						|| "TARGET".equals(kind) || "CSLOT".equals(kind) || "WHEEL".equals(kind)
+						|| "PLACE".equals(kind)) {
 					// 改写体已写入 cw——整类作废返回原始字节，绝不动形状不符的现靶/耐久法。
 					AnchorRegistry.log(verbose, "SKIP " + className + "." + mk
 							+ ": " + kind + " shape not confirmed (class untouched)");

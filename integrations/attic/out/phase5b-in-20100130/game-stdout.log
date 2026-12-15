@@ -1,0 +1,84 @@
+[21:49:13] [LF/INFO] Loading agent (26.12-attic.9)
+[21:49:13] [LF/SEVERE] TLS connectivity
+[21:49:13] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[21:49:13] [LF/SEVERE]      You are running outdated Java.
+[21:49:13] [LF/SEVERE]      This might result in LegacyFix not being able to function properly (e.g. no sound, no skins, no auth fix).
+[21:49:13] [LF/SEVERE]      Please make your instance use up-to-date Java 8 (u401 or newer).
+[21:49:13] [LF/SEVERE]      Alternatively, please read instructions on how to install a TLS library to your instance to resolve this issue:
+[21:49:13] [LF/SEVERE]      https://github.com/betacraftuk/legacyfix/blob/develop/docs/Modern%20TLS%20on%20old%20Java.md
+[21:49:13] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[21:49:13] [LF/INFO] Patches:
+[21:49:13] [LF/INFO]     fml-tweak-sort - Applied
+[21:49:13] [LF/INFO]     game-dir - Applied
+[21:49:13] [LF/INFO]     proxy - Applied
+[21:49:13] [LF/INFO]     lwjgl-genlists - Applied
+[21:49:13] [LF/INFO]     unfullscreen-patch - Applied
+[21:49:13] [LF/INFO]     autosave - Applied
+[21:49:13] [LF/INFO]     bitdepth - Applied
+[21:49:13] [LF/INFO]     disable-controllers - Applied
+[21:49:13] [LF/INFO]     deawt - Applied
+[21:49:13] [LF/INFO]     mouse - Unapplicable: No MouseHelper found
+[21:49:13] [LF/INFO]     indev-sound - Applied
+[21:49:13] [LF/INFO]     screenshot - Unapplicable: Screenshot method not found
+[21:49:13] [LF/INFO]     gui-scale - Applied
+[21:49:13] [LF/INFO]     a1.1.1 - Applied
+[21:49:13] [LF/INFO]     texture-pack-folder - Applied
+[21:49:13] [LF/INFO]     classic-resize - Unapplicable: Detected version past in-20100110
+[21:49:13] [LF/INFO]     demo-patch - Applied
+[21:49:13] [LF/INFO] Addons:
+[21:49:13] [LF/INFO]     Skin64Addon
+[21:49:15] [LF/INFO] [skin64] resolved by structure (era B): base=net.minecraft.client.e.e biped=net.minecraft.client.e.b cube=net.minecraft.client.e.a vertex=net.minecraft.client.e.d face=net.minecraft.client.e.c render=null texman=net.minecraft.client.a.i converter=none
+[21:49:15] [LF/INFO] [skin64] slim anchors absent, player models stay 4px.
+L10N|uni=native-ascii
+L10N|premain|mode=zh|entries=956
+L10N|glyph=on
+L10N|agent-attached transformers=1 jvm=1.8.0_202 lf.version=in-20100130
+[CreativeRedo] premain attached; retransform=true; redefine=false
+[CreativeRedo] anchor loaded: c0.30-c directCtor 51BC951530207B538596941A6F353F87DFC24233
+[CreativeRedo] anchor loaded: c0.30-s allocateInstance+manualFields 619EA74C6D0AE5C0125D1E31E299105E100139AB
+[CreativeRedo] anchor loaded: in-20091223-1459 directCtor 94EE2E7AA7D093FA8DFC684BAA8BD8AFE002580F
+[CreativeRedo] anchor loaded: in-20100110 allocateInstance+manualFields A0B58472EBF12F7E562B09B8A51DCB4CACC57005
+[CreativeRedo] anchor loaded: in-20100130 allocateInstance+manualFields C871E820D5356B88B3AD854789162F8B9227C80C
+[CreativeRedo] anchor loaded: in-20100223 allocateInstance+manualFields 801CE486BB7FD1B43A56BC5D226DFB1370C08678
+[CreativeRedo] anchor loaded: inf-20100630-1340 reflectNewInstance+putfield 121FFF417950AD72005CA4D882CA6269E874547B
+[CreativeRedo] anchor loaded: inf-20100630-1835 reflectNewInstance+putfield 88C1931650B0E5BE349017E124A7785A745111E9
+[CreativeRedo] anchor loaded: a1.1.2 reflectNewInstance+putfield F9B4B66F9C18BF4800D80F1C8865A837F92C6105
+[CreativeRedo] anchor loaded: b1.7.3 reflectDirect 43DB9B498CB67058D2E12D394E6507722E71BB45
+[CreativeRedo] anchor loaded: b1.6.6 reflectDirect F95FE05711D09553CA2A9089F981741C13D6B8C4
+[CreativeRedo] MATCH in-20100130 <- C:\Users\GAME\AppData\Roaming\.attic\versions\in-20100130.jar
+[CreativeRedo] transformer registered for in-20100130
+[CreativeRedo] WROTE net/minecraft/client/d (4 method(s))
+[CreativeRedo] WROTE net/minecraft/a/b/d (1 method(s))
+[CreativeRedo] WROTE net/minecraft/client/a/d (1 method(s))
+[21:49:16] [LF/INFO] [skin64] model net.minecraft.client.e.b: left limbs -> (32,48)/(16,48), vDiv bracketed.
+[21:49:16] [LF/INFO] [skin64] model net.minecraft.client.e.b: layer anchors absent, hat stays the only overlay.
+[21:49:16] [LF/INFO] [skin64] face: 4 v-divisor site(s) -> lf$vDiv.
+[21:49:16] [LF/INFO] [skin64] cube "net.minecraft.client.e.a" loaded (skeleton, no mutation yet)
+[21:49:16] [LF/INFO] [skin64] texman: 2 decode site(s) -> SkinUtils.upgradeIfNeeded.
+L10N|FR|net.minecraft.client.b.l|profile=dev31-quad|draw=a/b|width=a|glyph=tex:b,buf:null,base:null,widths:a,charset:amp-direct,uploader:self
+[CreativeRedo] in-20100130: Creative installed via net.minecraft.client.d (allocateInstance+manualFields)
+43
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+OpenAL initialized.
+
+23 frames
+Name: MinecraftBody
+Triangles: 3070
+OFS_SHADERS: 1310 (current location: 1310)
+OFS_TRIANGLES: 1310 (current location: 1310)
+OFS_ST: 38150 (current location: 38150)
+OFS_XYZ_NORMAL: 55950 (current location: 55950)
+Animation frames: 23
+[CreativeRedo] WROTE net/minecraft/client/b/a/h (1 method(s))
+[21:49:29] [LF/INFO] [skin64] arm width from profile metadata: slim (3)
+[CreativeRedo] in-20100130: engine shell opened (items=43 maxOffset=0)
+[CreativeRedo] in-20100130: engine container opened
+[CreativeRedo] in-20100130: engine shell opened (items=43 maxOffset=0)
+[CreativeRedo] in-20100130: engine container opened
+[CreativeRedo] in-20100130: engine shell opened (items=43 maxOffset=0)
+[CreativeRedo] in-20100130: engine container opened
+[CreativeRedo] in-20100130: engine shell opened (items=43 maxOffset=0)
+[CreativeRedo] in-20100130: engine container opened

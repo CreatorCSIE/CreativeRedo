@@ -1,0 +1,5 @@
+LWJGL: Setting gamma disabled (-Dlwjgl.allowGamma to enable)
+LWJGL: VSync disabled (-Dlwjgl.vsync to enable)
+LWJGL: Bit depth enabled (-Dlwjgl.disableBitDepth to disable)
+LWJGL: Controllers disabled (-Dlwjgl.allowControllers to enable)
+libpng warning: iCCP: known incorrect sRGB profile

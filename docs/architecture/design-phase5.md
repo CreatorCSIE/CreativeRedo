@@ -30,14 +30,46 @@
   「放置分派点」（`sendPlaceBlock`/`useItem` 调用位混淆名）注 save/restore 对（记
   stackSize＋damage→调 use→回写）。**副产品在册**：同罩 useItem 期损耗（b1.8 实物同形）；
   挖掘 clickBlock 路另册不动。
-- **取证预案**（逐锚 javap -c）：钉各代放置分派宿主＋形参表（0130/0223＝controller 支或
-  player 右键支，Infdev/Alpha＝ItemInWorldManager 谱前身，b1.6.6/b1.7.3＝Test 件覆写面）。
-- **锚键预案**（containerRefs 外新表 `placeRefs`）：`placeHost:"类|法|desc"`、
-  `stackSizeField`、`stackDamageGet/Set`（方法面或字段面，逐代声明）。
-- **织入种**：候选新种 `PLACE`（法体 use 调用位前后包 save/restore）——AnchorTransformer
-  种别表扩充，走织入纪律 1（ASM 识别＋Javassist 插入）。
+- **取证定版（本窗 2026-12-15 七锚 javap 实物，回植定性坐实）**：b1.6.6/b1.7.3 原生 Test 件
+  **无 sendPlaceBlock 覆写**（tiny 全表负；save/restore 形系 b1.8 始见）＝对全七靶皆机制回植。
+  分派面三代形：
+
+| 靶 | placeHost | 调用形（callShape） | 被换 INVOKEVIRTUAL | 扣堆位 |
+|---|---|---|---|---|
+| b1.6.6 | `nx\|a\|(Lgq;Lfb;Liw;IIII)Z` | useItem（receiver=stack） | `iw\|a\|(Lgq;Lfb;IIII)Z` @45-59 法尾 | ItemBlock 本体（无创造门） |
+| b1.7.3 | `ob\|a\|(Lgs;Lfd;Liz;IIII)Z` | useItem | `iz\|a\|(Lgs;Lfd;IIII)Z` @45-59 同偏移带 | 同形 |
+| a1.1.2 | `hq\|a\|(Ldm;Lcn;Lev;IIII)Z` | useItem | `ev\|a\|(Ldm;Lcn;IIII)Z` @45-59 | 同形（il/ia 无覆写负活证） |
+| inf-0630×2 | `aw\|a\|(I)V`（clickMouse，两版 aw.class 字节全等） | useItem | `hw\|a\|(Lgi;Lfe;IIII)Z` @308 全类唯一 | 同形（@285 原生 save stackSize 制式活证） |
+| in-20100223 | `net/minecraft/client/d\|a\|(I)V` | onItemUseZ（receiver=Item） | `net/minecraft/a/b/i\|a\|(Lnet…k;Lnet…g;IIII)Z` @538 唯一 | ItemBlock `--stackSize` |
+| in-20100130 | `net/minecraft/client/d\|a\|(I)V` | onItemUseV（0130 返 V） | `net/minecraft/a/c/h\|a\|(Lnet…i;Lnet…f;IIII)V` @394 唯一 | 同位；**无 itemDamage 字段**（damage-tag 0131 才生＝stackDamageField null） |
+
+  覆写面负活证：beta 双靶 oo/pf（0130/0223 的 c/c・d/c Creative）无放置覆写；xb/xk MP 覆写
+  仅委托 super（可读源 L141-144 活证）＝单宿主罩全链。
+- **锚键定版**（layers 新表 `placeRefs`，七锚全登）：`placeHost:"类|法|desc"`、`callShape`
+  （useItem/onItemUseV/onItemUseZ）、`useMethod:"类|法|desc"`、`stackSizeField`、
+  `stackDamageField`（0130＝null，余 a/d 字段面）。
+- **织入种定版**：新种 `PLACE`＝宿主法体内 placeUse 的 INVOKEVIRTUAL 换发
+  `LDC version＋INVOKESTATIC PlaceHooks.<shape>`（栈效同衡；全 ASM 制式同工具链决策，
+  AnchorTransformer placeWrap＋shape 不符整类作废）。钩面＝[PlaceHooks.java](file:///e:/4k/github-projects/CreativeRedo/java/agent/src/com/creativeredo/agent/PlaceHooks.java)
+  三形：`creativeActive` 门（生存直通零回归）＋save/restore 罩（count/damage 字段反射面，
+  混淆名全读锚表）。
 - **验收面**：创造态连放同堆 N 次 count/damage 不变；生存态零回归（creativeActive 门）；
-  六靶各一窗。
+  七锚各一窗（织入面 WROTE＋零 VerifyError＋4C 验收面不退化；放置行为＝用户目验面）。
+- **冒烟**：AnchorSmokeTest 扩 PLACE 断言（宿主法在＋体内 INVOKEVIRTUAL placeUse 健在），
+  expect 表七锚各＋1；本窗 build＋11 锚全 PASS。
+- **用户实测勘正批（本窗 2026-12-15，两案同根各表）**：
+  1. **0130 放置无手臂动画**＝织入语义副作用（非钉位早）：0130 代形＝动画由调用侧
+     `stackSize != i13` 变化检测驱动（Minecraft L435 ⇒ `q.a.g.b()V`＝entityRenderer.itemRenderer.
+     equipAnimationSpeed），save/restore 罩后调用侧看无变化＝分支灭。0223 无此题（动画由
+     onItemUse 返 Z 驱动＝钩透传返回值天然保留）。修复＝形 B 织入加 `ALOAD 0`（mc）透传＋
+     placeRefs 三键 `swingMcField/swingIrField/swingMethod`（0130 锚在册），钩内「耗堆发生」
+     时补触发同链——b1.8 语义（创造放置有动画且不耗）达成，代形差非语义差。
+  2. **0223 盘拾取错块＋异块直替不删**＝clickSink 坐标系错配（CSLOT 引擎代通病，0130 同伏）：
+     泵喂绝对坐标，原生 `Slot.isAtCursorPos` 体内先减 `(screenW-xSize)/2,(screenH-ySize)/2`
+     再撞相对槽位（0130 b/a/e.a／0223 c/a/g.a 本窗 javap 实证）；引擎 clickSink 拿绝对坐标
+     直撞相对槽表＝全体 miss⇒透传基类态机＝swap 语义泄漏（症状全对榫）。修复＝clickSink
+     命中环前加同换算（guiFields 四键既有锚面，零新键）；beta 容器代不触（supplyClick 槽号制）。
+  两案皆 5B 织入面缺陷，非锚表错钉；重跑窗＝phase5b-r02-<v>。
 
 ## 3 5C 飞行回植（首靶之二）
 
@@ -85,6 +117,12 @@
 供给补齐（1223 前 l.a 未覆盖面）／隐藏块剔除（Infdev+ 全表扫描路）／窗外点击丢弃光标／
 shift 转背包／a1.1.2 影子光标形态／第零形态两件（0.0.18a/0.0.19a）opt-in 造盘——
 末项门槛三条见 AGENTS.md 红线（default-off 非禁止；启动先裁贴哪件子形态＋进口名义，口令激活）。
+**创造盘 27 格隐身面（用户裁定 2026-12-15＝暂不管；若做只按 1.3.1 语义）**：27 格主库存
+不显示＝b1.8～1.2 真源同形（案卷 §9.5 布局＝网格＋热键栏行，引擎常数所本）；泄漏路本窗
+盘点＝indev 盘内无 shift 支天然安全，beta 容器代盘热键栏 shift＝quickMove→隐身 27（原生
+同缺陷），世界拾取进 27 全代际原生如此。「盘显 27 格」形制真源＝1.3.1（Addon 同源在册，
+temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 实物布局锚＋单独裁定，非 b1.8
+基座面。
 
 ## 5 5E 怪物中立（b1.9-pre5 增量，待裁）
 

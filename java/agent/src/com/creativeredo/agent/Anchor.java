@@ -127,6 +127,23 @@ public final class Anchor {
 	/** 可空（3C-r11）：PCC 构造器参数声明类型 internal name（a1.1.2=net/minecraft/client/Minecraft——
 	 *  运行时 mc 系 legacyfix 子类 fm，getConstructor 必按声明型查，实证 NoSuchMethod il.<init>(fm)）。 */
 	public final String l3ControllerCtorArg;
+	/** 5B 放置不消耗面（layers.placeRefs；缺层＝不织 PLACE，design-phase5 §2）。
+	 *  placeHost＝放置分派宿主法；callShape＝useItem（receiver=stack，返 Z）／
+	 *  onItemUseV／onItemUseZ（receiver=Item，0130 返 V、0223 返 Z）；placeUse＝被换
+	 *  INVOKEVIRTUAL 三元；stackSizeField/stackDamageField＝ItemStack 整型字段面
+	 *  （damage 缺位＝0130 无 itemDamage，本窗 javap 实证）。 */
+	public final Anchor.MethodRef placeHost;
+	public final String placeShape;
+	public final Anchor.MethodRef placeUse;
+	public final String placeSizeField;
+	public final String placeDamageField;
+	/** 0130 时代形（本窗 2026-12-15 用户实测勘正）：手臂动画＝调用侧 stackSize 变化检测
+	 *  （Minecraft L435 itemRenderer.equipAnimationSpeed）——save/restore 罩后调用侧看无变化
+	 *  ＝动画灭；钩内需补触发同链（b1.8 真源 swing 在 Item 层内，本代＝主类泵局部分支，
+	 *  代形差非语义差）。三键＝mc.q 实体渲染器字段名／.a 物品渲染器字段名／g.b()V 动画法。 */
+	public final String placeSwingMc;
+	public final String placeSwingIr;
+	public final Anchor.MethodRef placeSwingMethod;
 
 	Anchor(Map<String, Object> root) {
 		version = str(root.get("version"));
@@ -218,6 +235,19 @@ public final class Anchor {
 		l3ControllerClass = l3 == null ? null : str(l3.get("controllerClass"));
 		l3ControllerField = l3 == null ? null : str(l3.get("controllerField"));
 		l3ControllerCtorArg = l3 == null ? null : str(l3.get("controllerCtorArg"));
+		Object plo = map(root.get("layers")).get("placeRefs");
+		Map<String, Object> place = plo instanceof Map ? map(plo) : null;
+		placeHost = place == null || place.get("placeHost") == null ? null
+				: new MethodRef((String) place.get("placeHost"));
+		placeShape = place == null ? null : str(place.get("callShape"));
+		Object pu = place == null ? null : place.get("useMethod");
+		placeUse = pu == null ? null : new MethodRef((String) pu);
+		placeSizeField = place == null ? null : str(place.get("stackSizeField"));
+		placeDamageField = place == null ? null : str(place.get("stackDamageField"));
+		placeSwingMc = place == null ? null : str(place.get("swingMcField"));
+		placeSwingIr = place == null ? null : str(place.get("swingIrField"));
+		Object sw = place == null ? null : place.get("swingMethod");
+		placeSwingMethod = sw == null ? null : new MethodRef((String) sw);
 	}
 
 	/** `owner|name:desc` → owner（3C 链字段三元面助手）。 */

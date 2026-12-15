@@ -577,6 +577,12 @@ public final class CreativeContainerCore {
 		try {
 			Resolved r = s.r;
 			java.util.List<Object> slots = (java.util.List<Object>) r.fContSlots.get(gui);
+			// indev 坐标制式（本窗 2026-12-15 勘正，0223 拾取错块根因）：泵喂绝对坐标，
+			// 原生 Slot.isAtCursorPos 体内先减 (screenW-xSize)/2,(screenH-ySize)/2 再撞相对槽位
+			// （0130 b/a/e.a／0223 c/a/g.a 本窗 javap 实证）——clickSink 必同换算，否则全体
+			// miss⇒透传基类态机＝swap 语义泄漏（拾到别的块＋异块直替不删）。
+			x -= (r.fGuiScreenW.getInt(gui) - r.fGuiWidth.getInt(gui)) / 2;
+			y -= (r.fGuiScreenH.getInt(gui) - r.fGuiHeight.getInt(gui)) / 2;
 			int hit = -1;
 			for (int k = 0; k < slots.size() && k < GRID; k++) {
 				Object slot = slots.get(k);
