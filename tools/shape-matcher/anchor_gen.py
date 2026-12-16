@@ -982,6 +982,50 @@ class Gen:
                                         "capFlagField": "%s:Z" % name2}
                     return
 
+    # ---- N 组：5F-2 怪中立（World 索敌咽喉，design-phase5 §4 真源＝b1.9-pre5 World L2577-2593） ----
+    def group_N(self):
+        """getClosestPlayer(DDDD)LEP; 圈体母本＝CHECKCAST EP＋INVOKEINTERFACE java/util/List＋
+        (DDD)D 距离调用＋唯一 List 字段读点。体内已读 capField＝原生过滤已在位（pre5+）＝
+        不登（回扩对象仅 b1.8 前段）。候选≠1＝miss 不登（红线：置信不足宁缺）。"""
+        self.neutral = None
+        if not self.native_gate:
+            return
+        ep = self.native_gate["playerClass"]  # 混淆默认包：slash==dot
+        cap = self.native_gate["capField"].split(":")[0]
+        want = "(DDDD)L%s;" % ep
+        cands = []
+        for cls, c in self.C.items():
+            if cls.startswith("java."):
+                continue
+            for key, body in c["methods"].items():
+                if not key.endswith(want):
+                    continue
+                if not re.search(r"checkcast\s+#\d+\s+// class %s(\s|$)" % re.escape(ep), body):
+                    continue
+                if "invokeinterface" not in body or "java/util/List" not in body:
+                    continue
+                if not re.search(r"invokevirtual\s+#\d+\s+// Method [\w./$]+\.([\w$]+):\(DDD\)D", body):
+                    continue
+                lists = set()
+                for m in re.finditer(
+                        r"getfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):Ljava/util/List;", body):
+                    lists.add(m.group(1))
+                if len(lists) != 1:
+                    continue
+                native = bool(re.search(
+                    r"getfield\s+#\d+\s+// Field (?:[\w./$]+\.)?%s:L" % re.escape(cap), body))
+                cands.append((cls, key, lists.pop(), native))
+        if len(cands) != 1:
+            self.ev.append("neutral: %d candidates (miss)" % len(cands))
+            return
+        cls, key, fld, native = cands[0]
+        if native:
+            self.ev.append("neutral: native filter in place (no backport)")
+            return
+        i = key.index("(")
+        self.neutral = {"anchor": "%s|%s|%s" % (slash(cls), key[:i], key[i:]),
+                        "playerListField": "%s:Ljava/util/List;" % fld}
+
     # ---- 汇总 ----
     def run(self):
         self.group_A()
@@ -1037,11 +1081,14 @@ class Gen:
         self.group_B()
         self.group_D()
         self.group_G()
+        self.group_N()
         wear = dict(self.wear)
         if self.native_gate:
             wear["nativeGate"] = self.native_gate
-        return {"version": None, "era": self.era, "strategy": "L1-native",
-                "layers": {"wear": wear}}
+        layers = {"wear": wear}
+        if self.neutral:
+            layers["neutral"] = dict(self.neutral)
+        return {"version": None, "era": self.era, "strategy": "L1-native", "layers": layers}
 
 
 # ---------- 对账 ----------
@@ -1213,7 +1260,8 @@ def main():
                 json.dump(out, fp, indent=1, ensure_ascii=False)
                 fp.write("\n")
         verdict = "NATIVE" if out["layers"]["wear"].get("nativeGate") else "MISS"
-        print("%s %s -> %s" % (a.version, verdict, a.out))
+        print("%s %s neutral=%s -> %s" % (a.version, verdict,
+              "weave" if out["layers"].get("neutral") else "none", a.out))
         sys.exit(0 if verdict == "NATIVE" else 1)
     out = gen.run()
     gold = json.load(open(a.gold, encoding="utf-8")) if a.gold else None

@@ -20,7 +20,7 @@
 | **飞行** | **b1.8** | [PlayerCapabilities](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/PlayerCapabilities.java) 四旗标＋[EntityPlayerSP L144-173](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/EntityPlayerSP.java#L144-L173) 双击跳；语料普查仅 b1.8 家族在位 | **机制回植** | 5C |
 | **放置不消耗** | **b1.8（实物钉，wiki 无行）** | [PlayerControllerTest.sendPlaceBlock L49-53](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/PlayerControllerTest.java#L42-L56) save/restore 形（[ItemBlock L63](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/ItemBlock.java#L46-L70) 本体无创造门＝扣堆在 Item 层、抵消在控制器层；MP [L174-179](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/PlayerControllerMP.java#L166-L180) 旗标同形） | 回植 | 5B |
 | 无限耐久 | 12w17a（1.3.1 系） | 引入窗实钉＝考古案 [§9.2 勘正①](file:///E:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)（damage-tag 案 §2＝字段起源节）；闸形母本＝1.3.1 实物 `ri.a(ILjv;)V`@51-68 | 增量 | ✅ 已实现——名义改判（b1.8 原生照常耗）；**5F-1 落段（2026-12-16）＝b1.8～1.0.0 十一靶 nativeGate 锚在册（strategy=L1-native，GATE 织入 native/legacy 分派），余逐靶实跑窗** |
-| 怪物中立 | b1.9-pre5 | wiki History 行 | 增量 | 5E 可选待裁 |
+| 怪物中立 | b1.9-pre5 | 实物钉形（2026-12-16，5F-2）＝可读源 [World.java L2577-2593](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/World.java#L2577-L2593) func_40473_b(DDDD)→EntityPlayer 圈体 `!capabilities.disableDamage` 过滤（实体版 func_40480_b L2573-2575 纯委托；EntityMob.findPlayerToAttack 调实体版＝单咽喉）；b1.8 同形无闸＝负证（[World.java L2438-2452](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/World.java#L2438-L2452)） | 增量 | ✅ 5F-2 落段（2026-12-16）＝NEUTRAL 织入实装、回扩 8 靶在册（§5）；余逐靶实跑窗 |
 | 1.3.1 形态盘 GUI | 1.3.1 | 取证源在册（2026-12-15）：[minecraft-release-bug-analysis](file:///E:/4k/github-projects/minecraft-release-bug-analysis) 仓 `minecraft-client/1.3.1.jar`＋`temp/index/1.3.1/` 三表（classes/members/strings）；盘类坐实＝`aqm`（串面 `/gui/creative_inv/`＋`/gui/allitems.png`＋`inventory.binSlot`＋`getEventDWheel`＋Tab 列表遍历）＋**搜索同 jar 坐实（用户勘正 2026-12-15，我前判「无迹」撤回）**：`qf`＝ItemGroup 13 枚枚举含 `search`/`search.png` 条目，`aqm` 法面 `enableRepeatEvents`＋`ArrayList`＋`contains/remove/clear/append`＝搜索过滤机制——**形制＝Category 分页签＋搜索同体出生** | Addon 另立项；**搜索面裁定＝暂不移植，可行性待证据钉**（前置盘点：各代文本输入控件面〔种子/改名编辑框先例逐代〕＋物品名来源面〔getItemName/翻译键〕＋键泵 focus 制式——难度实证后再裁做否） |
 | 瞬破 | 0.30 原生 | 案卷全时线 | 原生在位 | ✅ |
 
@@ -205,11 +205,23 @@ shift 转背包／a1.1.2 影子光标形态／第零形态两件（0.0.18a/0.0.1
 temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 实物布局锚＋单独裁定，非 b1.8
 基座面。
 
-## 5 5E 怪物中立（b1.9-pre5 增量，待裁）
+## 5 5E→5F-2 怪物中立（b1.9-pre5 增量回扩 b1.8 段，2026-12-16 收口）
 
-现行「怪攻创造玩家但咬不动」＝b1.8 原生行为，真源自洽。若按 1.3.1 全对齐做中立化：
-注入面＝各代 EntityCreature 索敌支（setTarget 跳创造玩家）＝新织入族；后代增量非 b1.8 基座，
-**做与不做皆在册合法**，等用户裁。
+旧 5E「待裁」已裁（用户口令「那就继续5F-2」2026-12-16，spec [phase5f §3](file:///e:/4k/github-projects/CreativeRedo/specs/phase5f.md) 同批批准）。
+
+- **真源定版**＝b1.9-pre5 [World.java L2577-2593](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/World.java#L2577-L2593)
+  `getClosestPlayer(DDDD)→EntityPlayer` 圈体 `!capabilities.disableDamage` 过滤＝创造玩家不入索敌候选集；
+  实体版 func_40480_b（L2573-2575）纯委托坐标版，EntityMob.findPlayerToAttack 调实体版＝**单咽喉**
+  （b1.8 实物调用方 11 文件全走该法＝单织点论证）。b1.8 同形无闸（L2438-2452＋EntityMob 负证）＝回扩定性。
+- **织入制式**＝新种 NEUTRAL：World 索敌咽喉法（锚键 `layers.neutral.anchor`）圈体 ASTORE 玩家后插
+  旗标跳闸（continue 形＝回跳循环条件标，AnchorTransformer neutralSkip 缓冲态机）；旗标复用
+  wear.nativeGate 三键（disableDamage 同族，缺＝不织）；形状不符整类作废（制式沿用 PLACE）。
+- **回扩对象＝8 靶**（含 b1.8-pre 补列勘正）：b1.8-pre1-091357／b1.8-pre2-131225／b1.8／b1.8.1／
+  b1.9-pre1／pre2／pre3-1402／pre4-1434；b1.9-pre5／pre6／1.0.0-rc1／rc2-1656／1.0.0＝原生过滤在位＝不织。
+- **产锚产线**＝生成器 group_N 判据（desc `(DDDD)L<EP>;`＋checkcast EP＋invokeinterface List＋
+  (DDD)D 调用＋唯一 List getfield；体内已读 capField＝原生过滤在位＝不登；候选≠1＝miss 不登记）。
+- **冒烟**＝AnchorSmokeTest 扩 NEUTRAL 块（法在＋圈体回跳形＋玩家表字段），24 锚全 PASS
+  （weave 8×2 点／none 5×1 点）。**余＝逐靶实跑窗**（验收＝创造态怪不主动索敌＋生存态索敌零回归）。
 
 ## 6 不做与边界
 

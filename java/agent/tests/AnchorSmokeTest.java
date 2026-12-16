@@ -10,6 +10,7 @@ import java.util.jar.JarFile;
 
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
@@ -41,8 +42,9 @@ public final class AnchorSmokeTest {
 		// 5C 批：beta 双靶各＋3＝FLYTICK＋FLYMOVE＋FLYFACTOR（b1.7.3/b1.6.6 12）。
 		// 5C-2 批：0630×2/a1.1.2 各＋3（beta 制式全同构）＝11/11/12；Indev 双靶 endFix 制式
 		// 无 FLYMOVE＝各＋2（0130 7、0223 8）。
+		// 5F-2：前 8 枚（b1.8-pre1～pre4-1434）＋NEUTRAL＝各 2；pre5＋ 原生过滤在位＝不登保持 1。
 		int[] expect = { 0, 1, 0, 2, 7, 8, 11, 11, 12, 12, 12,
-				1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -182,6 +184,19 @@ public final class AnchorSmokeTest {
 				} else {
 					System.out.println("  miss " + a.version + ": GATE " + a.wearAnchor.owner + "."
 							+ a.wearAnchor.name + a.wearAnchor.desc + " /d=" + a.wearDamageField);
+				}
+			}
+			if (a.neutralAnchor != null) {
+				// 5F-2 NEUTRAL 注入点（与 transformer 织入判据同面）：World 咽喉法在＋
+				// 圈体形制（CHECKCAST EP→ASTORE→回跳 GOTO＋List 遍历＋(DDD)D 距离）＋
+				// 玩家表字段在位＋体内无 capField 读（已读＝原生过滤在位＝不该登此键）。
+				if (methodExists(jf, a.neutralAnchor) && containsNeutralLoop(jf, a)
+						&& fieldExists(jf, a.neutralAnchor.owner,
+								Anchor.fieldName(a.neutralListField), "Ljava/util/List;")) {
+					hits++;
+				} else {
+					System.out.println("  miss " + a.version + ": NEUTRAL " + a.neutralAnchor.owner + "."
+							+ a.neutralAnchor.name + a.neutralAnchor.desc);
 				}
 			}
 			if (a.dmgBypassMethod != null) {
@@ -1009,6 +1024,110 @@ public final class AnchorSmokeTest {
 		}
 		String d = a.wearAnchor.desc;
 		return d.startsWith("(IL") && d.endsWith(";)V");
+	}
+
+	/** 5F-2 NEUTRAL 圈体形制断言（neutralSkip 缓冲态机的同形简化）：CHECKCAST EP 在位、
+	 *  其后有 ASTORE、存在回跳至 CHECKCAST 之前的 GOTO（＝循环条件块）、List 接口遍历在位、
+	 *  体内无 capField 读（已读＝原生过滤在位＝不该登 neutral 键）。 */
+	private static boolean containsNeutralLoop(JarFile jf, final Anchor a) throws Exception {
+		final Anchor.MethodRef m = a.neutralAnchor;
+		if (jf.getEntry(m.owner + ".class") == null) {
+			return false;
+		}
+		final String ep = a.wearNativePlayer;
+		final String cap = Anchor.fieldName(a.wearNativeCapField);
+		InputStream in = jf.getInputStream(jf.getEntry(m.owner + ".class"));
+		try {
+			final boolean[] cast = { false };
+			final boolean[] store = { false };
+			final boolean[] back = { false };
+			final boolean[] listIf = { false };
+			final boolean[] capRead = { false };
+			final int[] idx = { 0 };
+			final int[] castIdx = { -1 };
+			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+				@Override
+				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
+					if (!m.name.equals(name) || !m.desc.equals(desc)) {
+						return null;
+					}
+					final java.util.Map<Label, Integer> defs = new java.util.HashMap<Label, Integer>();
+					return new MethodVisitor(Opcodes.ASM9) {
+						@Override
+						public void visitLabel(Label label) {
+							defs.put(label, Integer.valueOf(idx[0]));
+							idx[0]++;
+						}
+
+						@Override
+						public void visitTypeInsn(int op, String type) {
+							if (op == Opcodes.CHECKCAST && ep.equals(type) && !cast[0]) {
+								cast[0] = true;
+								castIdx[0] = idx[0];
+							}
+							idx[0]++;
+						}
+
+						@Override
+						public void visitVarInsn(int op, int v) {
+							if (cast[0] && op == Opcodes.ASTORE) {
+								store[0] = true;
+							}
+							idx[0]++;
+						}
+
+						@Override
+						public void visitJumpInsn(int op, Label label) {
+							Integer def = defs.get(label);
+							if (op == Opcodes.GOTO && def != null && cast[0]
+									&& def.intValue() < castIdx[0]) {
+								back[0] = true;
+							}
+							idx[0]++;
+						}
+
+						@Override
+						public void visitFieldInsn(int op, String owner, String f, String d) {
+							if (cap.equals(f)) {
+								capRead[0] = true;
+							}
+							idx[0]++;
+						}
+
+						@Override
+						public void visitMethodInsn(int op, String owner, String f, String d, boolean itf) {
+							if (itf && "java/util/List".equals(owner)) {
+								listIf[0] = true;
+							}
+							idx[0]++;
+						}
+
+						@Override
+						public void visitInsn(int op) {
+							idx[0]++;
+						}
+
+						@Override
+						public void visitIntInsn(int op, int v) {
+							idx[0]++;
+						}
+
+						@Override
+						public void visitLdcInsn(Object v) {
+							idx[0]++;
+						}
+
+						@Override
+						public void visitIincInsn(int v, int inc) {
+							idx[0]++;
+						}
+					};
+				}
+			}, 0);
+			return cast[0] && store[0] && back[0] && listIf[0] && !capRead[0];
+		} finally {
+			in.close();
+		}
 	}
 
 	/** wear GATE 断言：方法存在＋体内 PUTFIELD owner.damageField:I（案卷 §9.5 指令形状锚）。 */

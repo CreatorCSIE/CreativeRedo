@@ -84,6 +84,11 @@ public final class Anchor {
 	public final String wearNativePlayer;
 	public final String wearNativeCapField;
 	public final String wearNativeCapFlag;
+	/** 5F-2 怪中立面（layers.neutral；缺组＝不织 NEUTRAL）。anchor＝World 索敌咽喉法
+	 *  （getClosestPlayer(DDDD)LEP; 圈体母本）；playerListField＝`name:Ljava/util/List;`
+	 *  （圈遍历的玩家表字段，冒烟形状键）。旗标复用 wear.nativeGate 三键（同源同族）。 */
+	public final Anchor.MethodRef neutralAnchor;
+	public final String neutralListField;
 	/** L3 容器面（Phase 3 spec §3 条款 2/3；available=false 或缺层＝不织 ENTRY）。 */
 	public final boolean l3Available;
 	public final String l3Gen;
@@ -259,6 +264,11 @@ public final class Anchor {
 		wearNativePlayer = ngate == null ? null : str(ngate.get("playerClass"));
 		wearNativeCapField = ngate == null ? null : str(ngate.get("capField"));
 		wearNativeCapFlag = ngate == null ? null : str(ngate.get("capFlagField"));
+		Object no = map(root.get("layers")).get("neutral");
+		Map<String, Object> neutral = no instanceof Map ? map(no) : null;
+		Object na = neutral == null ? null : neutral.get("anchor");
+		neutralAnchor = na == null ? null : new MethodRef((String) na);
+		neutralListField = neutral == null ? null : str(neutral.get("playerListField"));
 		Object l3o = map(root.get("layers")).get("L3");
 		Map<String, Object> l3 = l3o instanceof Map ? map(l3o) : null;
 		l3Available = l3 != null && Boolean.TRUE.equals(l3.get("available"));

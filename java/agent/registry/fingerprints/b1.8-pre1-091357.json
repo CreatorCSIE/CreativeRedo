@@ -16,6 +16,11 @@
         "capFlagField": "a:Z"
       },
       "notes": "5F-1 补正批（2026-12-16 用户勘正：b1.8-pre1/pre2＝version-index L374-377 在册原始行，初版 11 靶漏列）：damageItem＝ul|a|(ILki;)V，耐久字段＝d:I；nativeGate＝EP sz .aS→PlayerCapabilities .a（Z 旗标＝disableDamage；pre1-2/pre2 可读源树 field_35759_a 在位实证＝b1.8 家族形）。制式同主批（1.3.1 实物闸形母本，真源 12w17a）。091357≡091358 别名对 SHA1 实测全等。"
+    },
+    "neutral": {
+      "anchor": "ru|a|(DDDD)Lsz;",
+      "playerListField": "i:Ljava/util/List;",
+      "notes": "5F-2（2026-12-16，design-phase5 §4）：怪中立回扩＝World 索敌咽喉 ru|a|(DDDD)Lsz; 圈体织入（真源 b1.9-pre5 可读源 World.java L2577-2593 getClosestPlayer(DDDD)LEP; 圈体 `!capabilities.disableDamage` 过滤；实体版 func_40480_b L2573-2575 纯委托；EntityMob.findPlayerToAttack 调实体版＝单咽喉，b1.8 调用方 11 文件全走该法）。旗标复用 wear.nativeGate 三键（disableDamage 同族）；playerListField＝圈遍历玩家表 i:Ljava/util/List;。生成器 group_N 判据＝desc＋checkcast EP＋invokeinterface List＋(DDD)D 调用＋唯一 List getfield；候选≠1＝miss 不登记。"
     }
   },
   "provenance": "锚表纪律双路制②（AGENTS.md 2026-12-16）：anchor_gen.py --native-seg 产 draft（drafts/5f1/）→AnchorSmokeTest 全键 PASS→族内实跑抽查窗；SHA1 本窗实算；version-index L374-377 对榫（原始行）。本段 strategy=L1-native＝只织 wear GATE。"

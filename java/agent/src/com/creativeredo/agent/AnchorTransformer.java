@@ -79,6 +79,13 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			Anchor.MethodRef wa = anchor.wearAnchor;
 			key(wa.owner, wa.name, wa.desc, "GATE");
 		}
+		// 5F-2（design-phase5 §4，真源＝b1.9-pre5 World.getClosestPlayer(DDDD) 圈体
+		// `!capabilities.disableDamage` 过滤）：NEUTRAL＝圈体 ASTORE 玩家后插旗标跳闸
+		// （continue 形，回跳循环条件标）。旗标三键复用 wear.nativeGate（缺＝不织）。
+		if (anchor.neutralAnchor != null && anchor.wearNativePlayer != null) {
+			Anchor.MethodRef nn = anchor.neutralAnchor;
+			key(nn.owner, nn.name, nn.desc, "NEUTRAL");
+		}
 		// Phase 3 3B（spec §3 条款 3）：runTick 键分支 new GuiInventory→display 指令对
 		// 条件替换为 ContainerScreens.open（形状不符整类作废）。
 		if (anchor.l3Available && anchor.l3EntryMethod != null) {
@@ -222,6 +229,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 							mvv = retargetBody(km, mvv);
 						} else if ("GATE".equals(t)) {
 							mvv = wearGuard(km, mvv);
+						} else if ("NEUTRAL".equals(t)) {
+							mvv = neutralSkip(km, mvv);
 						} else if ("ENTRY".equals(t)) {
 							mvv = entrySwap(km, mvv);
 						} else if ("TARGET".equals(t)) {
@@ -319,7 +328,236 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					};
 				}
 
-				/** TARGET 实体索敌解锁：吞 `INSTANCEOF creativeClass + IFNE` 指令对换发 POP
+				/** 5F-2 怪中立（design-phase5 §4，真源＝b1.9-pre5 World.getClosestPlayer(DDDD)
+			 *  圈体 `!capabilities.disableDamage` 过滤＝创造玩家对怪索敌不可见；实体版宿主法
+			 *  纯委托、调用方全文件自动继承＝单织点）。织＝缓冲法体，`CHECKCAST EP＋ASTORE 槽`
+			 *  对后插 `ALOAD 槽/GETFIELD capField/GETFIELD 旗标:Z/IFNE cond`——cond＝圈体首条
+			 *  回跳 GOTO（目标标定义先于 CHECKCAST＝循环条件块）＝continue 形，与原生逐支同效。
+			 *  保守面：对不在／回跳 GOTO 未见＝原样透发不标 shapeOk＝整类作废（TARGET 同款）；
+			 *  缓冲制式＝JDK8 无 lambda 先例（本仓匿名类制），指令以描述符入表、回放单 switch。 */
+			private MethodVisitor neutralSkip(final String mid, final MethodVisitor base) {
+				final String ep = anchor.wearNativePlayer;
+				final String capName = Anchor.fieldName(anchor.wearNativeCapField);
+				final String capDesc = Anchor.fieldDesc(anchor.wearNativeCapField);
+				final String flagCls = capDesc.substring(1, capDesc.length() - 1);
+				final String flagName = Anchor.fieldName(anchor.wearNativeCapFlag);
+				final java.util.List<Object[]> ins = new java.util.ArrayList<Object[]>();
+				final java.util.Map<Label, Integer> defs = new java.util.HashMap<Label, Integer>();
+				final int[] st = { 0 }; // 0=圈前 1=CHECKCAST 后 2=ASTORE 后缓冲中 3=已织直发
+				final int[] castIdx = { -1 };
+				final int[] slot = { -1 };
+				final int[] insertIdx = { -1 };
+				base.visitCode();
+				return new MethodVisitor(Opcodes.ASM9) {
+					private void rec(Object[] d) {
+						if (st[0] < 3) {
+							ins.add(d);
+						} else {
+							replay(d);
+						}
+					}
+
+					private void replay(Object[] d) {
+						switch (((Integer) d[0]).intValue()) {
+						case 1:
+							base.visitInsn(((Integer) d[1]).intValue());
+							break;
+						case 2:
+							base.visitIntInsn(((Integer) d[1]).intValue(), ((Integer) d[2]).intValue());
+							break;
+						case 3:
+							base.visitVarInsn(((Integer) d[1]).intValue(), ((Integer) d[2]).intValue());
+							break;
+						case 4:
+							base.visitTypeInsn(((Integer) d[1]).intValue(), (String) d[2]);
+							break;
+						case 5:
+							base.visitFieldInsn(((Integer) d[1]).intValue(), (String) d[2],
+									(String) d[3], (String) d[4]);
+							break;
+						case 6:
+							base.visitMethodInsn(((Integer) d[1]).intValue(), (String) d[2],
+									(String) d[3], (String) d[4], ((Boolean) d[5]).booleanValue());
+							break;
+						case 7:
+							base.visitJumpInsn(((Integer) d[1]).intValue(), (Label) d[2]);
+							break;
+						case 8:
+							base.visitLabel((Label) d[1]);
+							break;
+						case 9:
+							base.visitLdcInsn(d[1]);
+							break;
+						case 10:
+							base.visitIincInsn(((Integer) d[1]).intValue(), ((Integer) d[2]).intValue());
+							break;
+						case 11:
+							base.visitTableSwitchInsn(((Integer) d[1]).intValue(),
+									((Integer) d[2]).intValue(), (Label) d[3], (Label[]) d[4]);
+							break;
+						case 12:
+							base.visitLookupSwitchInsn((Label) d[1], (int[]) d[2], (Label[]) d[3]);
+							break;
+						case 13:
+							base.visitMultiANewArrayInsn((String) d[1], ((Integer) d[2]).intValue());
+							break;
+						case 14:
+							base.visitInvokeDynamicInsn((String) d[1], (String) d[2],
+									(org.objectweb.asm.Handle) d[3], (Object[]) d[4]);
+							break;
+						case 15:
+							base.visitLineNumber(((Integer) d[1]).intValue(), (Label) d[2]);
+							break;
+						case 16:
+							base.visitTryCatchBlock((Label) d[1], (Label) d[2], (Label) d[3],
+									(String) d[4]);
+							break;
+						default:
+							break;
+						}
+					}
+
+					/** 回放缓冲表 [from,to) 并织守卫（insertIdx＝ASTORE 后位）。 */
+					private void flush(int to, Label cond) {
+						for (int i = 0; i < insertIdx[0]; i++) {
+							replay(ins.get(i));
+						}
+						base.visitVarInsn(Opcodes.ALOAD, slot[0]);
+						base.visitFieldInsn(Opcodes.GETFIELD, ep, capName, capDesc);
+						base.visitFieldInsn(Opcodes.GETFIELD, flagCls, flagName, "Z");
+						base.visitJumpInsn(Opcodes.IFNE, cond);
+						for (int i = insertIdx[0]; i < to; i++) {
+							replay(ins.get(i));
+						}
+						ins.clear();
+						st[0] = 3;
+						shapeOk.add(mid);
+					}
+
+					@Override
+					public void visitInsn(int op) {
+						rec(new Object[] { Integer.valueOf(1), Integer.valueOf(op) });
+					}
+
+					@Override
+					public void visitIntInsn(int op, int v) {
+						rec(new Object[] { Integer.valueOf(2), Integer.valueOf(op), Integer.valueOf(v) });
+					}
+
+					@Override
+					public void visitVarInsn(int op, int v) {
+						if (st[0] == 1 && op == Opcodes.ASTORE) {
+							slot[0] = v;
+							insertIdx[0] = ins.size() + 1; // ASTORE 自身先入表
+							st[0] = 2;
+						} else if (op == Opcodes.ASTORE || op == Opcodes.ISTORE || op == Opcodes.LSTORE
+								|| op == Opcodes.FSTORE || op == Opcodes.DSTORE
+								|| op == Opcodes.RET) {
+							st[0] = st[0] == 1 ? 0 : st[0];
+						}
+						rec(new Object[] { Integer.valueOf(3), Integer.valueOf(op), Integer.valueOf(v) });
+					}
+
+					@Override
+					public void visitTypeInsn(int op, String type) {
+						if (op == Opcodes.CHECKCAST && ep.equals(type)) {
+							st[0] = 1;
+							castIdx[0] = ins.size();
+						}
+						rec(new Object[] { Integer.valueOf(4), Integer.valueOf(op), type });
+					}
+
+					@Override
+					public void visitFieldInsn(int op, String owner, String name, String desc) {
+						rec(new Object[] { Integer.valueOf(5), Integer.valueOf(op), owner, name, desc });
+					}
+
+					@Override
+					public void visitMethodInsn(int op, String owner, String name, String desc,
+							boolean itf) {
+						rec(new Object[] { Integer.valueOf(6), Integer.valueOf(op), owner, name, desc,
+								Boolean.valueOf(itf) });
+					}
+
+					@Override
+					public void visitJumpInsn(int op, Label label) {
+						Integer def = defs.get(label);
+						if (st[0] == 2 && op == Opcodes.GOTO && def != null
+								&& def.intValue() < castIdx[0]) {
+							flush(ins.size(), label); // 当前 GOTO 尚未入表：[0,size) 回放后补发
+							base.visitJumpInsn(Opcodes.GOTO, label);
+							return;
+						}
+						rec(new Object[] { Integer.valueOf(7), Integer.valueOf(op), label });
+					}
+
+					@Override
+					public void visitLabel(Label label) {
+						defs.put(label, Integer.valueOf(ins.size()));
+						rec(new Object[] { Integer.valueOf(8), label });
+					}
+
+					@Override
+					public void visitLdcInsn(Object v) {
+						rec(new Object[] { Integer.valueOf(9), v });
+					}
+
+					@Override
+					public void visitIincInsn(int v, int inc) {
+						rec(new Object[] { Integer.valueOf(10), Integer.valueOf(v), Integer.valueOf(inc) });
+					}
+
+					@Override
+					public void visitTableSwitchInsn(int min, int max, Label dflt, Label... labels) {
+						rec(new Object[] { Integer.valueOf(11), Integer.valueOf(min), Integer.valueOf(max),
+								dflt, labels });
+					}
+
+					@Override
+					public void visitLookupSwitchInsn(Label dflt, int[] keys, Label[] labels) {
+						rec(new Object[] { Integer.valueOf(12), dflt, keys, labels });
+					}
+
+					@Override
+					public void visitMultiANewArrayInsn(String desc, int dims) {
+						rec(new Object[] { Integer.valueOf(13), desc, Integer.valueOf(dims) });
+					}
+
+					@Override
+					public void visitInvokeDynamicInsn(String name, String desc,
+							org.objectweb.asm.Handle bsm, Object... args) {
+						rec(new Object[] { Integer.valueOf(14), name, desc, bsm, args });
+					}
+
+					@Override
+					public void visitLineNumber(int line, Label start) {
+						rec(new Object[] { Integer.valueOf(15), Integer.valueOf(line), start });
+					}
+
+					@Override
+					public void visitTryCatchBlock(Label s, Label e, Label h, String type) {
+						rec(new Object[] { Integer.valueOf(16), s, e, h, type });
+					}
+
+					@Override
+					public void visitMaxs(int maxStack, int maxLocals) {
+						if (st[0] < 3) {
+							for (int i = 0; i < ins.size(); i++) {
+								replay(ins.get(i));
+							}
+							ins.clear();
+						}
+						base.visitMaxs(0, 0);
+					}
+
+					@Override
+					public void visitEnd() {
+						base.visitEnd();
+					}
+				};
+			}
+
+			/** TARGET 实体索敌解锁：吞 `INSTANCEOF creativeClass + IFNE` 指令对换发 POP
 				 *  （前置 GETFIELD Minecraft.c 的 ob 引用由 POP 消费，栈效同衡）。@103 reach-32
 				 *  门系 instanceof pj+IFEQ，模式天然区分不碰。形状＝至少命中一对，否则整类作废。 */
 				private MethodVisitor targetUnlock(final String mid, MethodVisitor base) {
