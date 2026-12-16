@@ -39,7 +39,8 @@ public final class CreativeRedo {
 			return;
 		}
 		if (a.injectMethods.isEmpty() && !"rebuild".equals(a.hurtChain)
-				&& !"rebuild".equals(a.l2Mode) && !"container".equals(a.l2Mode)) {
+				&& !"rebuild".equals(a.l2Mode) && !"container".equals(a.l2Mode)
+				&& !a.wearSuppress) {
 			if (verbose) {
 				System.out.println("[CreativeRedo] " + a.version
 						+ ": zero-weave baseline (directCtor), no transformer");

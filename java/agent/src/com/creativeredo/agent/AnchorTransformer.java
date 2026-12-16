@@ -45,9 +45,15 @@ public final class AnchorTransformer implements ClassFileTransformer {
 		this.anchor = anchor;
 		this.verbose = verbose;
 		String mcField = anchor.mainControllerField;
-		int c = mcField.indexOf(':');
-		this.mcFieldName = mcField.substring(0, c);
-		this.mcFieldDesc = mcField.substring(c + 1);
+		if (mcField != null) {
+			int c = mcField.indexOf(':');
+			this.mcFieldName = mcField.substring(0, c);
+			this.mcFieldDesc = mcField.substring(c + 1);
+		} else {
+			// 5F-1 native 段锚无 L1 面（INSTALL 种别不注册，本对字段无读点）。
+			this.mcFieldName = null;
+			this.mcFieldDesc = null;
+		}
 		for (Anchor.MethodRef m : anchor.injectMethods) {
 			key(m.owner, m.name, m.desc, "INSTALL");
 		}
@@ -66,7 +72,10 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			key(rm.owner, rm.name, rm.desc, "RETARGET");
 		}
 		// Phase 3 3A（spec §3 条款 4）：damageItem 法体首插创造态早退＝耐久抑制单点。
-		if (anchor.wearSuppress && anchor.wearAnchor != null) {
+		// 5F-1 native 段扩：nativeGate 在位＝早退判定换原生 capabilities 读（须有实体形参槽，
+		// 槽缺＝该点不织＝保守作废）。
+		if (anchor.wearSuppress && anchor.wearAnchor != null
+				&& (anchor.wearNativeCapField == null || entityArgSlot(anchor.wearAnchor.desc) >= 0)) {
 			Anchor.MethodRef wa = anchor.wearAnchor;
 			key(wa.owner, wa.name, wa.desc, "GATE");
 		}
@@ -145,6 +154,22 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			Anchor.MethodRef fmm = anchor.flyMoveMethod;
 			key(fmm.owner, fmm.name, fmm.desc, "FLYFACTOR");
 		}
+	}
+
+	/** damageItem desc 首对象形参（Entity）槽位：(I L…;)V＝2；无对象形参＝-1（native 不织）。 */
+	private static int entityArgSlot(String desc) {
+		int slot = 1;
+		for (int i = 1; i < desc.length() && desc.charAt(i) != ')'; i++) {
+			char ch = desc.charAt(i);
+			if (ch == 'L') {
+				return slot;
+			}
+			if (ch == '[') {
+				return -1;
+			}
+			slot += (ch == 'D' || ch == 'J') ? 2 : 1;
+		}
+		return -1;
 	}
 
 	private void key(String owner, String name, String desc, String kind) {
@@ -264,11 +289,32 @@ public final class AnchorTransformer implements ClassFileTransformer {
 						public void visitCode() {
 							super.visitCode();
 							Label pass = new Label();
-							mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "creativeActive",
-									"()Z", false);
-							mv.visitJumpInsn(Opcodes.IFEQ, pass);
-							mv.visitInsn(Opcodes.RETURN);
-							mv.visitLabel(pass);
+							if (anchor.wearNativeCapField != null) {
+								// 5F-1 native 段（design-phase5 §2）：真源＝12w17a/1.3.1 实物闸形
+								// （ri.a(ILjv;)V@51-68＝instanceof EntityPlayer→cap 旗标→跳耗损），
+								// 本段旗标＝disableDamage 同族（b1.8 aW:Lnb;→nb.a:Z 取证定版）。
+								int slot = entityArgSlot(anchor.wearAnchor.desc);
+								String pc = anchor.wearNativePlayer;
+								String capDesc = Anchor.fieldDesc(anchor.wearNativeCapField);
+								mv.visitVarInsn(Opcodes.ALOAD, slot);
+								mv.visitTypeInsn(Opcodes.INSTANCEOF, pc);
+								mv.visitJumpInsn(Opcodes.IFEQ, pass);
+								mv.visitTypeInsn(Opcodes.CHECKCAST, pc);
+								mv.visitFieldInsn(Opcodes.GETFIELD, pc,
+										Anchor.fieldName(anchor.wearNativeCapField), capDesc);
+								mv.visitFieldInsn(Opcodes.GETFIELD,
+										capDesc.substring(1, capDesc.length() - 1),
+										Anchor.fieldName(anchor.wearNativeCapFlag), "Z");
+								mv.visitJumpInsn(Opcodes.IFEQ, pass);
+								mv.visitInsn(Opcodes.RETURN);
+								mv.visitLabel(pass);
+							} else {
+								mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "creativeActive",
+										"()Z", false);
+								mv.visitJumpInsn(Opcodes.IFEQ, pass);
+								mv.visitInsn(Opcodes.RETURN);
+								mv.visitLabel(pass);
+							}
 						}
 					};
 				}

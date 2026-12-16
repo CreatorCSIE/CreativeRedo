@@ -77,6 +77,13 @@ public final class Anchor {
 	public final boolean wearSuppress;
 	public final Anchor.MethodRef wearAnchor;
 	public final String wearDamageField;
+	/** 5F-1 native 段（layers.wear.nativeGate；缺组＝GATE 走旧靶 creativeActive() 影子路）。
+	 *  playerClass＝EntityPlayer 混淆名；capField＝`name:desc`（desc＝LPlayerCapabilities;）；
+	 *  capFlagField＝`name:Z`（EP hurt 法体首读闸形旗标＝b1.8 disableDamage 同族，
+	 *  design-phase5 §2 真源实物取证：b1.8 aW:Lnb;→nb.a:Z；1.3.1 对榫＝ri.a(ILjv;)V@51-68）。 */
+	public final String wearNativePlayer;
+	public final String wearNativeCapField;
+	public final String wearNativeCapFlag;
 	/** L3 容器面（Phase 3 spec §3 条款 2/3；available=false 或缺层＝不织 ENTRY）。 */
 	public final boolean l3Available;
 	public final String l3Gen;
@@ -185,7 +192,9 @@ public final class Anchor {
 		jarSha1 = str(root.get("jarSha1")).toUpperCase();
 		era = str(root.get("era"));
 		strategy = str(root.get("strategy"));
-		Map<String, Object> l1 = map(map(root.get("layers")).get("L1"));
+		Object l1o = map(root.get("layers")).get("L1");
+		// 5F-1 native 段锚（strategy=L1-native）＝无 L1 层，容忍空表（只织 wear GATE）。
+		Map<String, Object> l1 = l1o instanceof Map ? map(l1o) : new java.util.HashMap<String, Object>();
 		mainClass = str(l1.get("mainClass"));
 		controllerBase = str(l1.get("controllerBase"));
 		creativeClass = str(l1.get("creativeClass"));
@@ -245,6 +254,11 @@ public final class Anchor {
 		Object wa = wear == null ? null : wear.get("anchor");
 		wearAnchor = wa == null ? null : new MethodRef((String) wa);
 		wearDamageField = wear == null ? null : str(wear.get("damageField"));
+		Object ngo = wear == null ? null : wear.get("nativeGate");
+		Map<String, Object> ngate = ngo instanceof Map ? map(ngo) : null;
+		wearNativePlayer = ngate == null ? null : str(ngate.get("playerClass"));
+		wearNativeCapField = ngate == null ? null : str(ngate.get("capField"));
+		wearNativeCapFlag = ngate == null ? null : str(ngate.get("capFlagField"));
 		Object l3o = map(root.get("layers")).get("L3");
 		Map<String, Object> l3 = l3o instanceof Map ? map(l3o) : null;
 		l3Available = l3 != null && Boolean.TRUE.equals(l3.get("available"));

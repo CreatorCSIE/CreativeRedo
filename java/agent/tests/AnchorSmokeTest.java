@@ -29,14 +29,18 @@ public final class AnchorSmokeTest {
 		String dir = args.length > 0 ? args[0]
 				: System.getenv("APPDATA") + File.separator + ".betacraft" + File.separator + "versions";
 		String[] ids = { "c0.30-c", "c0.30-s", "in-20091223-1459", "in-20100110", "in-20100130",
-				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3", "b1.6.6" };
+				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3", "b1.6.6",
+				// 5F-1 native 段（b1.8～1.0.0，strategy=L1-native）：只织 wear GATE＝expect 各 1。
+				"b1.8", "b1.8.1", "b1.9-pre1", "b1.9-pre2", "b1.9-pre3-1402", "b1.9-pre4-1434",
+				"b1.9-pre5", "b1.9-pre6", "1.0.0-rc1", "1.0.0-rc2-1656", "1.0.0" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
 		// 5C 批：beta 双靶各＋3＝FLYTICK＋FLYMOVE＋FLYFACTOR（b1.7.3/b1.6.6 12）。
 		// 5C-2 批：0630×2/a1.1.2 各＋3（beta 制式全同构）＝11/11/12；Indev 双靶 endFix 制式
 		// 无 FLYMOVE＝各＋2（0130 7、0223 8）。
-		int[] expect = { 0, 1, 0, 2, 7, 8, 11, 11, 12, 12, 12 };
+		int[] expect = { 0, 1, 0, 2, 7, 8, 11, 11, 12, 12, 12,
+				1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -116,15 +120,24 @@ public final class AnchorSmokeTest {
 	private static int verify(Anchor a, File jar) throws Exception {
 		JarFile jf = new JarFile(jar);
 		try {
-			// 类在位
-			entry(jf, a.mainClass);
-			entry(jf, a.controllerBase);
-			entry(jf, a.creativeClass);
+			// 类在位（5F-1 native 段锚无 L1 面＝mainClass null，跳检只走 GATE 断言）。
+			if (a.mainClass != null) {
+				entry(jf, a.mainClass);
+				entry(jf, a.controllerBase);
+				entry(jf, a.creativeClass);
+			}
 			int hits = 0;
 			String mcField = a.mainControllerField;
-			int c = mcField.indexOf(':');
-			final String fname = mcField.substring(0, c);
-			final String fdesc = mcField.substring(c + 1);
+			final String fname;
+			final String fdesc;
+			if (mcField != null) {
+				int c = mcField.indexOf(':');
+				fname = mcField.substring(0, c);
+				fdesc = mcField.substring(c + 1);
+			} else {
+				fname = null;
+				fdesc = null;
+			}
 			for (Anchor.MethodRef m : a.injectMethods) {
 				if (methodShape(jf, m, a, fname, fdesc)) {
 					hits++;
@@ -159,8 +172,10 @@ public final class AnchorSmokeTest {
 				}
 			}
 			if (a.wearSuppress && a.wearAnchor != null) {
-				// GATE 形状（Phase 3 spec §3 条款 4）：damageItem 法在且体内 PUTFIELD 耐久字段。
-				if (methodWearShape(jf, a)) {
+				// GATE 形状（Phase 3 spec §3 条款 4）：damageItem 法在且体内 PUTFIELD 耐久字段；
+				// 5F-1 nativeGate 在位＝另验原生读三面（EP 在位＋cap 字段＋旗标 Z 字段）。
+				if (methodWearShape(jf, a)
+						&& (a.wearNativeCapField == null || nativeGateShape(jf, a))) {
 					hits++;
 				} else {
 					System.out.println("  miss " + a.version + ": GATE " + a.wearAnchor.owner + "."
@@ -972,6 +987,26 @@ public final class AnchorSmokeTest {
 		} finally {
 			in.close();
 		}
+	}
+
+	/** 5F-1 nativeGate 断言（与 transformer 织入判据同面）：EP 类在位＋capField 沿链在位
+	 *  （desc＝LPC;）＋PC 类旗标 Z 字段在位＋damageItem desc 带实体形参（(IL…;)V）。 */
+	private static boolean nativeGateShape(JarFile jf, Anchor a) throws Exception {
+		String pc = a.wearNativePlayer;
+		if (jf.getEntry(pc + ".class") == null) {
+			return false;
+		}
+		String capDesc = Anchor.fieldDesc(a.wearNativeCapField);
+		if (!fieldExists(jf, pc, Anchor.fieldName(a.wearNativeCapField), capDesc)) {
+			return false;
+		}
+		String flagCls = capDesc.substring(1, capDesc.length() - 1);
+		if (jf.getEntry(flagCls + ".class") == null
+				|| !fieldExists(jf, flagCls, Anchor.fieldName(a.wearNativeCapFlag), "Z")) {
+			return false;
+		}
+		String d = a.wearAnchor.desc;
+		return d.startsWith("(IL") && d.endsWith(";)V");
 	}
 
 	/** wear GATE 断言：方法存在＋体内 PUTFIELD owner.damageField:I（案卷 §9.5 指令形状锚）。 */

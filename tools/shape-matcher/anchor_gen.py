@@ -15,6 +15,7 @@ L2/L3 盘键组＝5F-0b 范围，本生成器不产（spec §1 产线条款）�
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -940,6 +941,47 @@ class Gen:
                         return cand
         return best
 
+    # ---- G 组：nativeGate（5F-1 b1.8～1.0.0 段 creativeActive 原生读） ----
+    def group_G(self):
+        """PlayerCapabilities 类＝恰 4 boolean 实例字段（b1.8 四旗标族）；capField＝EP 继承链上
+        该类型字段；capFlagField＝EP hurt 法体（hurtMethods[0]）首读 `getfield capField` 后紧跟的
+        PC.Z 读点（免伤闸形＝disableDamage 同族旗标，design-phase5 §2 真源实物取证首项 b1.8 对榫：
+        aW:Lnb; → nb.a:Z）。miss＝不登（红线：置信不足宁缺）。"""
+        self.native_gate = None
+        pcs = set()
+        for nm, c in self.C.items():
+            if nm.startswith("java."):
+                continue
+            zs = [f for t, f, st in c["fields"] if t == "boolean" and not st]
+            if len(zs) == 4:
+                pcs.add(nm)
+        if not pcs or not self.ep or not self.hurt_methods:
+            return
+        hk = self.hurt_methods[0].split("|")
+        body = self.body(dot(hk[0]), hk[1] + hk[2])
+        fs = field_sites(body)
+        chain = [self.ep]
+        anc = self.C.get(self.ep, {}).get("super")
+        while anc and anc in self.C:
+            chain.append(anc)
+            anc = self.C[anc].get("super")
+        for i, (op, owner, name, desc) in enumerate(fs):
+            if op != "getfield" or not desc.startswith("L"):
+                continue
+            pc = dot(desc[1:])
+            if pc not in pcs:
+                continue
+            host = next((h for h in chain for t, f, st in self.C[h]["fields"]
+                         if f == name and dot(t) == pc), None)
+            if host is None:
+                continue
+            for op2, owner2, name2, desc2 in fs[i + 1:i + 4]:
+                if op2 == "getfield" and desc2 == "Z" and dot(owner2 or "") == pc:
+                    self.native_gate = {"playerClass": slash(self.ep),
+                                        "capField": "%s:L%s;" % (name, slash(pc)),
+                                        "capFlagField": "%s:Z" % name2}
+                    return
+
     # ---- 汇总 ----
     def run(self):
         self.group_A()
@@ -987,6 +1029,19 @@ class Gen:
         if self.fly:
             out["layers"]["flyRefs"] = self.fly
         return out
+
+    def run_native(self):
+        """5F-1 native 段产锚（spec phase5f §0）：只产 wear 面＋元数据，
+        strategy＝L1-native（本段不装 L1/盘/飞行/免伤/放置＝原生零回植）。"""
+        self.group_A()
+        self.group_B()
+        self.group_D()
+        self.group_G()
+        wear = dict(self.wear)
+        if self.native_gate:
+            wear["nativeGate"] = self.native_gate
+        return {"version": None, "era": self.era, "strategy": "L1-native",
+                "layers": {"wear": wear}}
 
 
 # ---------- 对账 ----------
@@ -1134,6 +1189,10 @@ def main():
     ap.add_argument("--family", default="g2", choices=["g1", "g2"])
     ap.add_argument("--gold", help="金标准 registry JSON（回归门对账）")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--native-seg", action="store_true",
+                    help="5F-1 native 段模式：只产 wear＋nativeGate（strategy=L1-native）")
+    ap.add_argument("--version", help="native-seg 转正件版本名")
+    ap.add_argument("--emit", help="native-seg draft JSON 落盘路径")
     a = ap.parse_args()
 
     actual = sha1_of(a.jar)
@@ -1142,6 +1201,20 @@ def main():
         sys.exit(2)
 
     gen = Gen(a.jar, a.jdk8, a.family)
+    if a.native_seg:
+        out = gen.run_native()
+        out["version"] = a.version
+        out["jarSha1"] = a.sha1.upper()
+        out["jarFile"] = os.path.basename(a.jar).replace(".jar", "")
+        lines = ["# anchor_gen v2 native-seg draft — %s" % a.version, "```json",
+                 json.dumps(out, indent=1, ensure_ascii=False), "```"]
+        if a.emit:
+            with open(a.emit, "w", encoding="utf-8") as fp:
+                json.dump(out, fp, indent=1, ensure_ascii=False)
+                fp.write("\n")
+        verdict = "NATIVE" if out["layers"]["wear"].get("nativeGate") else "MISS"
+        print("%s %s -> %s" % (a.version, verdict, a.out))
+        sys.exit(0 if verdict == "NATIVE" else 1)
     out = gen.run()
     gold = json.load(open(a.gold, encoding="utf-8")) if a.gold else None
     if gold:
