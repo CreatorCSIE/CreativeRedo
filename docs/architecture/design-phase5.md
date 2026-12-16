@@ -160,7 +160,8 @@ slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新
 [a1.1.2](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5c-a1.1.2/run-record.md)／
 [0130](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5c-in-20100130/run-record.md)／
 [0223](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5c-in-20100223/run-record.md)）
-织入 WROTE 全中＋`fly backport armed`×5＋零 FAILED/VerifyError；目验待用户。
+织入 WROTE 全中＋`fly backport armed`×5＋零 FAILED/VerifyError；**目验通过（用户活测 2026-12-15，
+口令确认 2026-12-16）＝5C-2 闭环**——五靶飞行制式全过＋生存零回归。
 
 ## 3b 5F 覆盖扩段 b1.8～1.0.0＝只做特性回扩（用户裁定 2026-12-15 双条）
 
@@ -222,6 +223,16 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
   (DDD)D 调用＋唯一 List getfield；体内已读 capField＝原生过滤在位＝不登；候选≠1＝miss 不登记）。
 - **冒烟**＝AnchorSmokeTest 扩 NEUTRAL 块（法在＋圈体回跳形＋玩家表字段），24 锚全 PASS
   （weave 8×2 点／none 5×1 点）。**余＝逐靶实跑窗**（验收＝创造态怪不主动索敌＋生存态索敌零回归）。
+- **样窗缺陷批（b1.8，2026-12-16）**——冒烟＝形状断言不覆盖栈效与循环落点，首跑窗方为真门：
+  1. **r01＝GATE VerifyError**（`ul.a(ILkj;)V` 空栈 pop）：native 支 `IFEQ pass` 后栈已空却
+     直接 CHECKCAST——1.3.1 母本 `ri.a(ILjv;)V@51-68` checkcast 前有第二 ALOAD，本仓漏写；
+     修复＝IFEQ 后补 `ALOAD slot`（[run-record r01](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.8/run-record.md)）。
+  2. **r02＝游戏冻结**（用户实测）：neutralSkip `IFNE` 落点误取回跳 GOTO 目标＝条件块（@11），
+     javac 条件前置 for 形增量 IINC（@95）在条件块后＝跳增死循环；修复＝落点改 GOTO 前紧邻
+     IINC 增量块（新 Label），GOTO 前无 IINC＝透发作废（保守面扩）；冒烟同步强化
+     「回跳 GOTO 前紧邻＝IINC」断言（8 靶全中＝形制统一）；离线复验＝DumpPlace＋javap
+     `ifne→iinc` 落位在案（[run-record r02](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.8-r02/run-record.md)）。
+  r03＝双修复复跑窗。
 
 ## 6 不做与边界
 
@@ -235,5 +246,5 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
 |---|---|---|
 | 5A | 文档批 | 本卷＋案卷勘正＋AGENTS/README 改判四处互链一致，链接核验 bad=0 |
 | 5B | 六锚各一窗 | 放置不消耗＋生存零回归 |
-| 5C-1/2 | 六锚分代 | 飞行制式全过＋生存零回归。**5C-1 已闭环（2026-12-15 用户口令「通过」）**：beta 双靶 r01 制式通＋r02 FLYFACTOR 机动勘正通（run-record 四窗在册）；5C-2 待起 |
+| 5C-1/2 | 六锚分代 | 飞行制式全过＋生存零回归。**双批闭环**：5C-1（2026-12-15 用户口令「通过」）＝beta 双靶 r01 制式通＋r02 FLYFACTOR 机动勘正通；5C-2（用户活测通过 2026-12-15，口令确认 2026-12-16）＝0630×2／a1.1.2／0130／0223 五窗目验全过（run-record 九窗在册） |
 | 既有面 | 每批实跑 | 4C 验收面（installed via/engine shell opened/零 VerifyError）不退化 |

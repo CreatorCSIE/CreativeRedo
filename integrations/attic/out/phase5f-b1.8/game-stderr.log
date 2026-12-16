@@ -1,0 +1,12 @@
+Exception in thread "main" java.lang.VerifyError: (class: ul, method: a signature: (ILkj;)V) Unable to pop operand off an empty stack
+	at xf.<init>(SourceFile:17)
+	at cp.<clinit>(SourceFile:20)
+	at fd.<clinit>(SourceFile:65)
+	at sv.<clinit>(SourceFile:212)
+	at lr.<clinit>(SourceFile:227)
+	at mk.<init>(SourceFile:14)
+	at net.minecraft.client.Minecraft.<init>(SourceFile:172)
+	at fs.<init>(SourceFile:1807)
+	at net.minecraft.client.Minecraft.a(SourceFile:1807)
+	at net.minecraft.client.Minecraft.a(SourceFile:1790)
+	at net.minecraft.client.Minecraft.main(SourceFile:1869)

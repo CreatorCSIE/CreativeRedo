@@ -308,6 +308,9 @@ public final class AnchorTransformer implements ClassFileTransformer {
 								mv.visitVarInsn(Opcodes.ALOAD, slot);
 								mv.visitTypeInsn(Opcodes.INSTANCEOF, pc);
 								mv.visitJumpInsn(Opcodes.IFEQ, pass);
+								// 样窗活证（b1.8 首窗 VerifyError＝空栈 pop）：IFEQ 后栈已空，
+								// CHECKCAST 前必须二次 ALOAD（1.3.1 母本 ri.a@51-68 同形）。
+								mv.visitVarInsn(Opcodes.ALOAD, slot);
 								mv.visitTypeInsn(Opcodes.CHECKCAST, pc);
 								mv.visitFieldInsn(Opcodes.GETFIELD, pc,
 										Anchor.fieldName(anchor.wearNativeCapField), capDesc);
@@ -331,9 +334,11 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				/** 5F-2 怪中立（design-phase5 §4，真源＝b1.9-pre5 World.getClosestPlayer(DDDD)
 			 *  圈体 `!capabilities.disableDamage` 过滤＝创造玩家对怪索敌不可见；实体版宿主法
 			 *  纯委托、调用方全文件自动继承＝单织点）。织＝缓冲法体，`CHECKCAST EP＋ASTORE 槽`
-			 *  对后插 `ALOAD 槽/GETFIELD capField/GETFIELD 旗标:Z/IFNE cond`——cond＝圈体首条
-			 *  回跳 GOTO（目标标定义先于 CHECKCAST＝循环条件块）＝continue 形，与原生逐支同效。
-			 *  保守面：对不在／回跳 GOTO 未见＝原样透发不标 shapeOk＝整类作废（TARGET 同款）；
+			 *  对后插 `ALOAD 槽/GETFIELD capField/GETFIELD 旗标:Z/IFNE cont`——cont＝圈体回跳
+			 *  GOTO（目标标定义先于 CHECKCAST＝条件前置 for 形）前紧邻增量块首条 IINC 位＝
+			 *  continue 形（落条件块会跳增＝死循环，r02 活测教训；落 IINC 与原生逐支同效）。
+			 *  保守面：对不在／回跳 GOTO 未见／GOTO 前无 IINC＝原样透发不标 shapeOk＝整类作废
+			 *  （TARGET 同款）；
 			 *  缓冲制式＝JDK8 无 lambda 先例（本仓匿名类制），指令以描述符入表、回放单 switch。 */
 			private MethodVisitor neutralSkip(final String mid, final MethodVisitor base) {
 				final String ep = anchor.wearNativePlayer;
@@ -417,16 +422,30 @@ public final class AnchorTransformer implements ClassFileTransformer {
 						}
 					}
 
-					/** 回放缓冲表 [from,to) 并织守卫（insertIdx＝ASTORE 后位）。 */
-					private void flush(int to, Label cond) {
+					/** 回放缓冲表 [from,to) 并织守卫（insertIdx＝ASTORE 后位；incIdx＝增量块
+					 *  落点位，-1＝GOTO 前无 IINC＝非 javac for 形：透发不标 shapeOk＝整类作废）。
+					 *  IFNE 必落增量块（IINC 前）——落条件块跳增＝死循环（b1.8 r02 活测冻结教训）。 */
+					private void flush(int to, int incIdx) {
+						if (incIdx < 0) {
+							for (int i = 0; i < to; i++) {
+								replay(ins.get(i));
+							}
+							ins.clear();
+							st[0] = 3;
+							return;
+						}
+						Label cont = new Label();
 						for (int i = 0; i < insertIdx[0]; i++) {
 							replay(ins.get(i));
 						}
 						base.visitVarInsn(Opcodes.ALOAD, slot[0]);
 						base.visitFieldInsn(Opcodes.GETFIELD, ep, capName, capDesc);
 						base.visitFieldInsn(Opcodes.GETFIELD, flagCls, flagName, "Z");
-						base.visitJumpInsn(Opcodes.IFNE, cond);
+						base.visitJumpInsn(Opcodes.IFNE, cont);
 						for (int i = insertIdx[0]; i < to; i++) {
+							if (i == incIdx) {
+								base.visitLabel(cont);
+							}
 							replay(ins.get(i));
 						}
 						ins.clear();
@@ -484,7 +503,19 @@ public final class AnchorTransformer implements ClassFileTransformer {
 						Integer def = defs.get(label);
 						if (st[0] == 2 && op == Opcodes.GOTO && def != null
 								&& def.intValue() < castIdx[0]) {
-							flush(ins.size(), label); // 当前 GOTO 尚未入表：[0,size) 回放后补发
+							// 回跳 GOTO＝条件前置 for 形（目标＝条件块）。IFNE 落点须取 GOTO 前紧邻
+							// 的增量块首条 IINC（跨 label/lineNumber 记录回溯）；落条件块＝跳增死循环。
+							int inc = -1;
+							for (int i = ins.size() - 1; i >= insertIdx[0]; i--) {
+								Object[] d = ins.get(i);
+								int k = ((Integer) d[0]).intValue();
+								if (k == 10) {
+									inc = i;
+								} else if (k != 8 && k != 15) {
+									break;
+								}
+							}
+							flush(ins.size(), inc); // 当前 GOTO 尚未入表：[0,size) 回放后补发
 							base.visitJumpInsn(Opcodes.GOTO, label);
 							return;
 						}

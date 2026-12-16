@@ -1027,8 +1027,9 @@ public final class AnchorSmokeTest {
 	}
 
 	/** 5F-2 NEUTRAL 圈体形制断言（neutralSkip 缓冲态机的同形简化）：CHECKCAST EP 在位、
-	 *  其后有 ASTORE、存在回跳至 CHECKCAST 之前的 GOTO（＝循环条件块）、List 接口遍历在位、
-	 *  体内无 capField 读（已读＝原生过滤在位＝不该登 neutral 键）。 */
+	 *  其后有 ASTORE、存在回跳至 CHECKCAST 之前的 GOTO（＝条件前置 for 形）且该 GOTO 前紧邻
+	 *  指令＝IINC（IFNE 落点＝增量块前提；落条件块跳增＝死循环，b1.8 r02 活测冻结教训）、
+	 *  List 接口遍历在位、体内无 capField 读（已读＝原生过滤在位＝不该登 neutral 键）。 */
 	private static boolean containsNeutralLoop(JarFile jf, final Anchor a) throws Exception {
 		final Anchor.MethodRef m = a.neutralAnchor;
 		if (jf.getEntry(m.owner + ".class") == null) {
@@ -1045,6 +1046,7 @@ public final class AnchorSmokeTest {
 			final boolean[] capRead = { false };
 			final int[] idx = { 0 };
 			final int[] castIdx = { -1 };
+			final int[] prev = { -1 }; // 上一条指令种别（label 不覆写）：10＝IINC
 			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
 				@Override
 				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
@@ -1065,6 +1067,7 @@ public final class AnchorSmokeTest {
 								cast[0] = true;
 								castIdx[0] = idx[0];
 							}
+							prev[0] = 4;
 							idx[0]++;
 						}
 
@@ -1073,6 +1076,7 @@ public final class AnchorSmokeTest {
 							if (cast[0] && op == Opcodes.ASTORE) {
 								store[0] = true;
 							}
+							prev[0] = 3;
 							idx[0]++;
 						}
 
@@ -1081,8 +1085,9 @@ public final class AnchorSmokeTest {
 							Integer def = defs.get(label);
 							if (op == Opcodes.GOTO && def != null && cast[0]
 									&& def.intValue() < castIdx[0]) {
-								back[0] = true;
+								back[0] = prev[0] == 10; // GOTO 前紧邻须是 IINC 增量块
 							}
+							prev[0] = 7;
 							idx[0]++;
 						}
 
@@ -1091,6 +1096,7 @@ public final class AnchorSmokeTest {
 							if (cap.equals(f)) {
 								capRead[0] = true;
 							}
+							prev[0] = 5;
 							idx[0]++;
 						}
 
@@ -1099,26 +1105,31 @@ public final class AnchorSmokeTest {
 							if (itf && "java/util/List".equals(owner)) {
 								listIf[0] = true;
 							}
+							prev[0] = 6;
 							idx[0]++;
 						}
 
 						@Override
 						public void visitInsn(int op) {
+							prev[0] = 1;
 							idx[0]++;
 						}
 
 						@Override
 						public void visitIntInsn(int op, int v) {
+							prev[0] = 2;
 							idx[0]++;
 						}
 
 						@Override
 						public void visitLdcInsn(Object v) {
+							prev[0] = 9;
 							idx[0]++;
 						}
 
 						@Override
 						public void visitIincInsn(int v, int inc) {
+							prev[0] = 10;
 							idx[0]++;
 						}
 					};
