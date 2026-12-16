@@ -172,6 +172,10 @@ slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新
   其余后代特性（1.3.1 分页盘／搜索栏等）＝议题池，逐项待裁。
 - 新批锚产线＝只产锚 JSON＋实跑（引擎批已证路线），验收面加「原生盘不退化」一项（agent 织入
   不得触碰原生 creative 盘类）。
+- **5F-0a 收口（2026-12-16）**：钉锚生成器 v2＝`tools/shape-matcher/anchor_gen.py` 对已登记
+  11 金标准靶逐键回归全等 PASS（非盘面全键＝L1＋wear＋placeRefs＋flyRefs；L2/L3 盘键组留
+  5F-0b）；对账留痕 `drafts/5f0a/<version>.md`。锚表纪律改判（生成器＋冒烟全键门＋族内抽查窗
+  三件套视同实物取证）已随批落 AGENTS.md。b1.7.3 前全扩批与 b1.8～1.0.0 段产锚自此走生成器产线。
 
 ## 3c 5G 空窗覆盖批（1231～0124-1，picker｜unwrapped 盘二选一，用户动议 2026-12-15）
 

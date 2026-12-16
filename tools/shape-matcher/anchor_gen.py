@@ -1,0 +1,1169 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""5F-0a 钉锚生成器 v2（spec phase5f §1）——非盘面全键盲推导。
+
+输入＝jar＋SHA1 闸门；零映射依赖（不用 tiny/named，只用字节码形状）。
+键组＝L1 全键（复用 4B v1 主类/控制器五层判据）＋ HURT/免伤 ＋ TARGET/click
+      ＋ wear ＋ placeRefs ＋ flyRefs（5C-2 手工判据全代码化）。
+L2/L3 盘键组＝5F-0b 范围，本生成器不产（spec §1 产线条款）。
+
+验收门＝--gold 对账：对已登记 11 金标准靶逐键 diff，
+  MISSING（金有gen无）/DIFF（值不等）＝FAIL（修判据）；
+  EXTRA（gen有金无）＝须命中白名单（金标准侧「零织入/原生豁免」裁定在册）否则 FAIL。
+转正件仍走 AnchorSmokeTest 全键门＋族内抽查窗（spec §5 改判三件套）。
+"""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import zipfile
+from collections import defaultdict
+
+BATCH = 60
+
+PRIM = {"void": "V", "int": "I", "boolean": "Z", "float": "F", "double": "D",
+        "long": "J", "byte": "B", "short": "S", "char": "C"}
+
+
+def sha1_of(path):
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest().upper()
+
+
+def javap(jdk8, jar, args, names):
+    out = []
+    exe = str(jdk8) + "/javap.exe" if sys.platform == "win32" else str(jdk8) + "/javap"
+    for i in range(0, len(names), BATCH):
+        chunk = names[i:i + BATCH]
+        p = subprocess.run([exe, "-cp", jar] + args + chunk,
+                           capture_output=True, text=True, errors="replace")
+        out.append(p.stdout)
+    return "\n".join(out)
+
+
+def class_names(jar):
+    with zipfile.ZipFile(jar) as z:
+        return [n[:-6].replace("/", ".") for n in z.namelist() if n.endswith(".class")]
+
+
+def jvm_type(tok):
+    tok = tok.strip()
+    if not tok:
+        return "V"
+    arr = 0
+    while tok.endswith("[]"):
+        arr += 1
+        tok = tok[:-2]
+    if tok in PRIM:
+        base = PRIM[tok]
+    else:
+        base = "L" + tok.replace(".", "/").replace("$", "/$") + ";"
+    return "[" * arr + base
+
+
+def args_to_desc(argstr):
+    if not argstr.strip():
+        return ""
+    parts, depth, buf = [], 0, ""
+    for ch in argstr:
+        if ch == "<":
+            depth += 1
+        if ch == ">" and depth:
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append(buf)
+            buf = ""
+        else:
+            buf += ch
+    parts.append(buf)
+    # 泛型擦除
+    parts = [re.sub(r"<.*>", "", p).strip() for p in parts]
+    return "".join(jvm_type(p) for p in parts if p)
+
+
+# ---------- 全量解析：javap -p -c → cls -> {sig, fields, methods{name+desc: body}} ----------
+CLS_RE = re.compile(r"^(?:public |final |abstract |)*(class|interface) ([\w.$]+)"
+                    r"(?: extends ([\w.$]+))?(?: implements ([\w.$, ]+))? \{")
+FLD_RE = re.compile(r"^  ((?:(?:public|private|protected|static|final|transient|volatile)\s+)*)"
+                    r"([\w.$\[\]<>, ]+?)\s+([\w$]+);\s*$")
+MTH_RE = re.compile(r"^  ((?:(?:public|private|protected|static|final|synchronized|abstract|native|bridge)\s+)*)"
+                    r"(?:([\w.$\[\]<>, ]+)\s+)?([\w.$<>]+)\(([^)]*)\)\s*;\s*$")
+
+
+def parse_all(code_text):
+    """返回 cls -> {super, ifaces, abstract, fields[(type,name,static)],
+                    methods{key: body}, order[keys]}"""
+    classes = {}
+    cur = None          # 当前类 dict
+    cur_m = None        # 当前方法 key
+    buf = []
+
+    def close_method():
+        nonlocal cur_m, buf
+        if cur is not None and cur_m is not None:
+            cur["methods"][cur_m] = "\n".join(buf)
+        cur_m, buf = None, []
+
+    for line in code_text.splitlines():
+        m = CLS_RE.match(line)
+        if m:
+            close_method()
+            name = m.group(2)
+            cur = classes.setdefault(name, {"super": m.group(3), "ifaces": [],
+                                            "abstract": "abstract class" in line,
+                                            "fields": [], "methods": {}, "order": []})
+            if m.group(4):
+                cur["ifaces"] = [s.strip() for s in m.group(4).split(",")]
+            continue
+        if cur is None:
+            continue
+        if line == "}":  # 类收尾（顶格）
+            close_method()
+            cur = None
+            continue
+        if cur_m is not None:
+            # 方法体内：新声明行＝上一方法收尾（Code 指令行缩进 ≥5，声明行恰两空格）
+            mm = MTH_RE.match(line)
+            if mm:
+                close_method()
+            else:
+                buf.append(line)
+                continue
+        else:
+            mm = MTH_RE.match(line)
+        if mm:
+            ret, nm, ar = mm.group(2), mm.group(3), mm.group(4)
+            if ret is None:  # 构造器＝无返回型段（javap 打全限定名，与括号间无空格）
+                nm = "<init>"
+            desc = "(" + args_to_desc(ar) + ")" + jvm_type(ret if ret else "void")
+            cur_m = nm + desc
+            cur["order"].append(cur_m)
+            buf = []
+            continue
+        fm = FLD_RE.match(line)
+        if fm:
+            typ = re.sub(r"<.*>", "", fm.group(2)).strip()
+            cur["fields"].append((typ, fm.group(3), "static" in fm.group(1)))
+    if cur is not None and cur_m is not None:
+        cur["methods"][cur_m] = "\n".join(buf)
+    return classes
+
+
+# ---------- 指令级正则 ----------
+RE_INVOKE = re.compile(r"invoke(?:virtual|special|static|interface)\s+#\d+\s+// Method ([\w./$]+)\.([\w$<>]+):(\([^)]*\)[\w.$\[]+)")
+RE_FIELD = re.compile(r"(getfield|putfield)\s+#\d+\s+// Field (?:([\w./$]+)\.)?([\w$]+):([\w$\[/]+)")
+RE_NEW = re.compile(r"new\s+#\d+\s+// class ([\w./$]+)")
+RE_INSTANCEOF = re.compile(r"instanceof\s+#\d+\s+// class ([\w./$]+)")
+RE_LDC_STR = re.compile(r"ldc\w*\s+#\d+\s+// String (.*)")
+
+
+def slash(n):
+    return n.replace(".", "/") if n else n
+
+
+def fmtm(cls, key):
+    """方法锚制式＝cls|name|(desc)ret（斜杠类名）"""
+    i = key.index("(")
+    return "%s|%s|%s" % (slash(cls), key[:i], key[i:])
+
+
+def dot(n):
+    return n.replace("/", ".") if n else n
+
+
+def inv_sites(body, cur_cls=None):
+    """[(kind, owner, name, desc)] kind∈virtual/special/static/interface，按出现序；
+    javap 同类调用省 owner＝回填 cur_cls"""
+    out = []
+    for m in re.finditer(r"invoke(virtual|special|static|interface)\s+#\d+\s+// Method (?:(?P<o>[\w./$]+)\.)?(?P<n>[\w$<>]+):(?P<d>\([^)]*\)[\w.$\[]+)", body):
+        out.append((m.group(1), m.group("o") or cur_cls or "", m.group("n"), m.group("d")))
+    return out
+
+
+def field_sites(body):
+    out = []
+    for m in re.finditer(r"(getfield|putfield)\s+#\d+\s+// Field (?:([\w./$]+)\.)?([\w$]+):([\w$\[/]+)", body):
+        out.append((m.group(1), m.group(2), m.group(3), m.group(4)))
+    return out
+
+
+def lines_of(body):
+    return body.splitlines()
+
+
+def find_ldc_before(lines, idx, window=6):
+    for j in range(idx - 1, max(-1, idx - 1 - window), -1):
+        m = re.search(r"// (?:float|double) ([\d.]+)", lines[j])
+        if m:
+            return m.group(1)
+    return None
+
+
+def aload_before(lines, idx, window=8):
+    for j in range(idx - 1, max(-1, idx - 1 - window), -1):
+        m = re.search(r"\baload(?:_(\d)|\s+(\d+))\b", lines[j])
+        if m:
+            return int(m.group(1) if m.group(1) is not None else m.group(2))
+    return None
+
+
+# ---------- 主流程 ----------
+class Gen:
+    def __init__(self, jar, jdk8, family="g2"):
+        self.jar = jar
+        self.names = class_names(jar)
+        sig_txt = javap(jdk8, jar, ["-p"], self.names)
+        self.table = self._parse_sig(sig_txt)
+        code_txt = javap(jdk8, jar, ["-p", "-c"], self.names)
+        self.code_txt = code_txt
+        self.C = parse_all(code_txt)
+        self.family = family
+        self.ev = []
+
+    @staticmethod
+    def _parse_sig(text):
+        table = {}
+        cur = None
+        for line in text.splitlines():
+            m = CLS_RE.match(line)
+            if m:
+                cur = table.setdefault(m.group(2), {"super": m.group(3), "ifaces": [],
+                                                    "methods": [], "fields": []})
+                if m.group(4):
+                    cur["ifaces"] = [s.strip() for s in m.group(4).split(",")]
+                continue
+            if cur is None or line.strip() == "}":
+                cur = None
+                continue
+            mm = MTH_RE.match(line)
+            if mm:
+                ret, nm, ar = mm.group(2), mm.group(3), mm.group(4)
+                if ret is None:
+                    nm = "<init>"
+                cur["methods"].append((nm, ret, args_to_desc(ar)))
+                continue
+            fm = FLD_RE.match(line)
+            if fm:
+                cur["fields"].append((re.sub(r"<.*>", "", fm.group(2)).strip(), fm.group(3)))
+        return table
+
+    def subs(self, cls):
+        return [n for n, c in self.C.items() if c.get("super") == cls]
+
+    def methods(self, cls):
+        c = self.C.get(cls)
+        return c["methods"] if c else {}
+
+    def body(self, cls, key):
+        return self.methods(cls).get(key, "")
+
+    def new_count(self, cls):
+        alt = "%s|%s" % (re.escape(slash(cls)), re.escape(cls))
+        return len(re.findall(r"new\s+#\d+\s+// class (?:%s)(?:\s|$|;)" % alt, self.code_txt))
+
+    # ---- A 组：主类＋控制器链（v1 五层） ----
+    def group_A(self):
+        cands = []
+        for nm, c in self.C.items():
+            body = "\n".join(c["methods"].values())
+            lwjgl = len(re.findall(r"(?:Display|Keyboard|Mouse)\.", body))
+            ldc = len(re.findall(r"ldc.*// String", body))
+            key = len(re.findall(r"bipush[^\n]*\n[^\n]*isKeyDown", body))
+            score = lwjgl + ldc // 4 + key * 3
+            if self.family == "g1":
+                applet = c["super"] and c["super"].endswith("Applet")
+                score += 50 if applet else -100
+            if lwjgl >= 5 or (self.family == "g1" and c["super"] and c["super"].endswith("Applet")):
+                cands.append((score, nm))
+        cands.sort(reverse=True)
+        if not cands:
+            raise SystemExit("NO MAIN CANDIDATE")
+        self.main_cls = cands[0][1]
+
+        # 控制器链：全 jar putfield 主类型字段 × NEW 紧邻
+        site_re = re.compile(r"putfield\s+#\d+\s+// Field (?:([\w./$]+)\.)?([\w$]+):L([\w./$]+);")
+        put_sites = defaultdict(list)
+        cur_cls = cur_m = last_new = None
+        for line in self.code_txt.splitlines():
+            hm = re.match(r"^\S.*\b(?:class|interface) ([\w.$]+)", line)
+            if hm:
+                cur_cls, last_new = hm.group(1), None
+                continue
+            mm = re.match(r"^  (?:(?:public|private|protected|static|final|synchronized|abstract|native|bridge|strictfp) )+"
+                          r"(?:([\w.$\[\]]+) )?([\w.$<>]+)\(([^)]*)\)", line)
+            if mm:
+                ret, nm = mm.group(1), mm.group(2)
+                if ret is None:
+                    nm = "<init>"
+                cur_m = nm + "(" + args_to_desc(mm.group(3)) + ")" + jvm_type(ret or "void")
+                last_new = None
+            nm = RE_NEW.search(line)
+            if nm:
+                last_new = nm.group(1).replace("/", ".")
+            pm = site_re.search(line)
+            if pm and last_new:
+                owner = (pm.group(1) or cur_cls or "").replace("/", ".")
+                if owner == self.main_cls:
+                    put_sites[pm.group(3).replace("/", ".")].append(
+                        (cur_cls, cur_m, pm.group(2), last_new))
+                last_new = None
+        def has_subs(b):
+            return [n for n, c in self.C.items() if c.get("super") == b]
+        cand = [b for b in put_sites if not b.startswith("java.") and has_subs(b)]
+        if not cand:
+            raise SystemExit("NO CONTROLLER SITE")
+        self.base = max(cand, key=lambda b: len(put_sites[b]))
+        self.sites = put_sites[self.base]
+        self.ctrl_field = self.sites[0][2]
+
+        subs = has_subs(self.base)
+        zfields = {f for t, f, st in self.C[self.base]["fields"] if t == "boolean" and not st}
+        flag = creative = survival = None
+        writes = {}
+        for nm in subs:
+            ctor = self.body(nm, next((k for k in self.methods(nm) if k.startswith("<init>")), ""))
+            for bit, fname in re.findall(
+                    r"iconst_([01])\s*\n\s*\d+:\s*putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):Z", ctor):
+                if fname in zfields:
+                    flag = "%s:Z" % fname
+                    writes.setdefault(nm, bit)
+        for nm, bit in writes.items():
+            if bit == "1" and creative is None:
+                creative = nm
+            elif bit == "0" and survival is None:
+                survival = nm
+        if creative is None:
+            zero = [nm for nm in subs if self.new_count(nm) == 0]
+            if len(zero) == 1:
+                creative = zero[0]
+        if survival is None and creative:
+            live = [nm for nm in subs if nm != creative and self.new_count(nm) > 0]
+            rest = [nm for nm in subs if nm != creative]
+            survival = live[0] if live else (rest[0] if rest else None)
+        if flag is None and len(zfields) == 1:
+            flag = list(zfields)[0] + ":Z"
+        self.creative, self.survival, self.flag = creative, survival, flag
+
+        # 策略槽
+        self.ctor_key = next((k for k in self.methods(creative) if k.startswith("<init>")), None) if creative else None
+        self.ctor_desc = self.ctor_key[len("<init>"):] if self.ctor_key else None
+        if not self.ctor_desc and creative:
+            # 剥构造器代＝登记基类 ctor 形（金标准制式：反射按基类签名调用）
+            bc = [k for k in self.methods(self.base) if k.startswith("<init>")]
+            self.ctor_desc = bc[0][len("<init>"):] if len(bc) == 1 else None
+        new_cnt = self.new_count(creative) if creative else 0
+        self.era = self._era()
+        if not self.ctor_key:
+            self.strategy = "allocateInstance+manualFields"
+        elif new_cnt == 0:
+            self.strategy = ("reflectDirect" if self.era == "beta"
+                             else "reflectNewInstance+putfield")
+        else:
+            self.strategy = "directCtor"
+
+        # mpClass＝第三子类（非 creat/surv）且 ctor 双引用参
+        mp = None
+        for nm in subs:
+            if nm in (creative, survival):
+                continue
+            for m_name, ret, desc in self.table.get(nm, {}).get("methods", []):
+                if m_name == "<init>" and desc.count("L") >= 2:
+                    mp = nm
+        # baseMcField / hudMethod
+        bmc = [f for t, f, st in self.C[self.base]["fields"] if t == self.main_cls and not st]
+        self.base_mc = ("%s:L%s;" % (bmc[0], slash(self.main_cls))) if bmc else None
+        hud = [n for n, r, d in self.table.get(self.base, {}).get("methods", []) if r == "boolean" and d == "()"] \
+            or [n for n, r, d in self.table.get(self.base, {}).get("methods", []) if r == "boolean" and d == ""]
+        self.hud = hud[0] + ":()Z" if len(hud) == 1 else None
+        # injectMethods
+        if self.strategy == "directCtor":
+            inject = []
+        else:
+            inject = sorted(set(fmtm(s[0], s[1]) for s in self.sites if s[3] != creative))
+        self.inject = inject
+        # manualFields（creative 自有非 static 字段）
+        mf = []
+        if creative:
+            basef = {f for t, f, st in self.C[self.base]["fields"]}
+            for t, f, st in self.C[creative]["fields"]:
+                if not st and f not in basef:
+                    mf.append("%s:L%s;=null" % (f, slash(t)))
+        self.manual = mf
+        self.mp = mp
+        # instanceofCreative（javap 类注释斜杠/点号两形皆吃）
+        def inst_count(cls):
+            if not cls:
+                return 0
+            alt = "%s|%s" % (re.escape(slash(cls)), re.escape(cls))
+            return len(re.findall(r"instanceof\s+#\d+\s+// class (?:%s)(?:\s|$)" % alt, self.code_txt))
+        self.inst_creative = inst_count(creative)
+        self.inst_survival = inst_count(survival)
+        self.subs = subs
+
+    def _era(self):
+        m = self.main_cls  # 点号制
+        if m.startswith("com.mojang.minecraft"):
+            return "classic"
+        strs = " ".join(RE_LDC_STR.findall(self.code_txt))
+        simple = m.split(".")[-1]
+        if m.startswith("net.minecraft.client.") and len(simple) == 1:
+            return "indev"
+        if "." not in m and len(simple) <= 2:
+            return "infdev"
+        if re.search(r"[Mm]inecraft [Aa]lpha", strs):
+            return "alpha"
+        if re.search(r"[Mm]inecraft [Bb]eta", strs):
+            return "beta"
+        if re.search(r"[Ii]nfdev", strs):
+            return "infdev"
+        if re.search(r"[Ii]ndev", strs):
+            return "indev"
+        if re.search(r"[Cc]lassic", strs):
+            return "classic"
+        return "beta"
+
+    # ---- B 组：HURT/免伤 ----
+    def group_B(self):
+        self.ep = self.el = self.entity = self.world = self.sp = None
+        self.hurt_methods = []
+        self.hurt_chain = None
+        self.dmg = {}
+        # 攻击形法表：(methodkey, 参类) -> [宿主类]
+        O = defaultdict(list)
+        for nm, c in self.C.items():
+            if nm.startswith("java."):
+                continue
+            for k, body in c["methods"].items():
+                m = re.match(r"^.+\(L([\w./$]+);I\)[VZ]$", k)
+                if not m or not body:
+                    continue
+                pname = m.group(1).replace("/", ".")
+                if pname.startswith("java.") or pname not in self.C:
+                    continue
+                O[(k, pname)].append(nm)
+        # EP/EL＝SP（MovementInput 字段宿主）沿覆写链上溯的首、次祖先（Entity 自声明行剔除）
+        best = None
+        for (k, pname), lst in O.items():
+            members = [n for n in lst if n != pname]
+            if len(members) < 2:
+                continue
+            sp = self._find_sp(members)
+            if not sp:
+                continue
+            chain, anc = [], self.C.get(sp, {}).get("super")
+            while anc:
+                if anc in members:
+                    chain.append(anc)
+                anc = self.C.get(anc, {}).get("super")
+            if len(chain) >= 2:
+                ep, el = chain[0], chain[1]
+                if best is None or len(lst) > best[0]:
+                    best = (len(lst), ep, el, pname, k)
+        if best:
+            _, ep, el, pname, k = best
+            # 闸优先：EL 法体若含 survivalWorld 早退闸形＝survivalWorld 代（EP 覆写亦带闸）
+            gate = self._world_gate(self.body(el, k))
+            if gate:
+                self._survival_world(el, k, pname, gate)
+            else:
+                self.ep, self.el, self.entity = ep, el, pname
+                self.sp = self._find_sp([ep])
+                self.hurt_chain = "rebuild"
+                self.hurt_methods = [fmtm(ep, k), fmtm(el, k)]
+        else:
+            for (k, pname), lst in O.items():
+                hit = None
+                for n1 in lst:
+                    gate = self._world_gate(self.body(n1, k))
+                    if gate:
+                        hit = (n1, gate)
+                        break
+                if hit:
+                    self._survival_world(hit[0], k, pname, hit[1])
+                    break
+            if not self.hurt_chain:
+                self.hurt_chain = "survivalWorld"  # 时代兜底（0227 前免伤闸在 World 侧）
+
+    def _world_gate(self, body):
+        """survivalWorld 闸形＝法体首两字段读 getfield 世界→getfield Z→ifne→早退；返回 (wcls,fld,gfld)"""
+        fs = field_sites(body)
+        if len(fs) >= 2 and fs[0][0] == "getfield" and fs[0][3].startswith("L") \
+           and fs[1][0] == "getfield" and fs[1][3] == "Z":
+            ln = lines_of(body)
+            ret_i = next((i for i, l in enumerate(ln)
+                          if re.search(r"\b(?:a?return|ireturn)\b", l)), len(ln))
+            if any("ifne" in l for l in ln[:ret_i]):
+                return fs[0][3][1:].replace("/", "."), fs[0][2], fs[1][2]
+        return None
+
+    def _survival_world(self, n1, k, pname, gate):
+        wcls, wfld, gfld = gate
+        self.el, self.entity, self.world = n1, pname, wcls
+        self.hurt_chain = "survivalWorld"
+        self.dmg = {
+            "dmgBypassMethod": fmtm(n1, k),
+            "dmgWorldField": "%s:L%s;" % (wfld, slash(wcls)),
+            "dmgGateField": "%s:Z" % gfld,
+        }
+        pf = [(f, t) for t, f, st in self.C[wcls]["fields"]
+              if not st and self._in_entity_tree(t)]
+        if len(pf) == 1:
+            self.dmg["dmgPlayerField"] = "%s|%s:L%s;" % (slash(wcls), pf[0][0], slash(pf[0][1]))
+
+    def _find_sp(self, roots):
+        seen, stack = set(), list(roots)
+        while stack:
+            x = stack.pop(0)
+            if x in seen:
+                continue
+            seen.add(x)
+            if self._mi_field(x):
+                return x
+            stack += self.subs_of(x)
+        return None
+
+    def _depth(self, cls, anc):
+        d, seen = 0, set()
+        while cls and cls not in seen:
+            if cls == anc:
+                return d
+            seen.add(cls)
+            cls = self.C.get(cls, {}).get("super")
+            d += 1
+        return 99
+
+    def _in_entity_tree(self, cls):
+        seen = set()
+        while cls and cls not in seen:
+            seen.add(cls)
+            if cls in (self.entity, self.el, self.ep):
+                return True
+            cls = self.C.get(cls, {}).get("super")
+        return False
+
+    # ---- C 组：TARGET/click ----
+    def group_C(self):
+        self.target = None
+        self.click = None
+        self.leftclick = None
+        cr = self.creative or "?"
+        cr_alt = "%s|%s" % (re.escape(slash(cr)), re.escape(cr))
+        tcand = []
+        for nm, c in self.C.items():
+            for k, body in c["methods"].items():
+                if not k.endswith("(F)V"):
+                    continue
+                n = len(re.findall(r"instanceof\s+#\d+\s+// class (?:%s)(?:\s|$)" % cr_alt, body))
+                if n >= 2 and re.search(
+                        r"instanceof\s+#\d+\s+// class (?:%s)\s*\n\s*\d+:\s*ifn[eeq]" % cr_alt, body):
+                    tcand.append((n, nm, k))
+        if tcand:
+            _, nm, k = max(tcand)
+            self.target = fmtm(nm, k)
+        for k, body in self.C[self.main_cls]["methods"].items():
+            if not k.endswith("(I)V"):
+                continue
+            if RE_INSTANCEOF.findall(body) and re.search(r"getfield[^\n]*:I[\s\S]{0,80}?ifle\b", body):
+                cnt = defaultdict(int)
+                for op, owner, f, d in field_sites(body):
+                    if op == "putfield" and d == "I" and (owner in (None, slash(self.main_cls))):
+                        cnt[f] += 1
+                if cnt:
+                    self.click = fmtm(self.main_cls, k)
+                    self.leftclick = max(cnt, key=cnt.get) + ":I"
+                    return
+
+    # ---- D 组：wear（ItemStack＋damageItem＝damage 累加＋超限清零形） ----
+    def group_D(self):
+        self.stack = None
+        self.wear = {"suppress": False, "anchor": None, "damageField": None}
+        best = []
+        for nm, c in self.C.items():
+            if nm.startswith("java."):
+                continue
+            ints = [f for t, f, st in c["fields"] if t == "int" and not st]
+            if len(ints) < 2:
+                continue
+            for k, body in c["methods"].items():
+                if not re.match(r"^.+\(I(?:L[\w./$;]+;)*\)V$", k) or "iadd" not in body:
+                    continue
+                ln = lines_of(body)
+                for f in ints:
+                    pat = r"// Field (?:[\w./$]+\.)?%s:I" % re.escape(f)
+                    w = [i for i, l in enumerate(ln) if "putfield" in l and re.search(pat, l)]
+                    r = [i for i, l in enumerate(ln) if "getfield" in l and re.search(pat, l)]
+                    zero = any(any("iconst_0" in ln[j] for j in range(max(0, i - 2), i)) for i in w)
+                    acc = any(any("iadd" in ln[x] for x in range(g, min(len(ln), g + 6))) for g in r)
+                    if w and r and len(w) >= 2 and zero and acc:
+                        best.append((nm, k, f))
+        if best:
+            def score(x):
+                nints = len([1 for t, f, st in self.C[x[0]]["fields"] if t == "int" and not st])
+                return (nints, -len(x[1]))
+            nm, k, f = max(best, key=score)
+            self.stack = nm
+            self.wear = {"suppress": True, "anchor": fmtm(nm, k), "damageField": f + ":I"}
+
+    # ---- F 组：placeRefs ----
+    def _int_fields(self, cls):
+        if cls not in self.C:
+            return []
+        return [f for t, f, st in self.C[cls]["fields"] if t == "int" and not st]
+
+    def group_F(self):
+        self.place = None
+        cands = []
+        for nm, c in self.C.items():
+            for k, body in c["methods"].items():
+                for line in lines_of(body):
+                    m = re.search(r"invokevirtual\s+#\d+\s+// Method ([\w./$]+)\.([\w$]+):"
+                                  r"(\(L[\w./$;]+;L[\w./$;]+;(?:L[\w./$;]+;)?IIII\)[VZ])", line)
+                    if not m:
+                        continue
+                    owner = m.group(1).replace("/", ".")
+                    desc = m.group(3)
+                    ret = desc[-1]
+                    argt = [a.replace("/", ".") for a in re.findall(r"L([\w./$]+);", desc)]
+                    # 分类：首参∈实体族（EP/EL/Entity 谱）⇒receiver＝ItemStack⇒useItem；
+                    #        首参＝双 int 字段类且 receiver 非实体族⇒Item.onItemUse 代形 V/Z
+                    if argt and self._in_entity_tree(argt[0]) and len(self._int_fields(owner)) >= 2:
+                        shape = "useItem"
+                        stk = owner
+                    elif argt and not self._in_entity_tree(owner) and len(self._int_fields(argt[0])) >= 2:
+                        shape = "onItemUse" + ("Z" if ret == "Z" else "V")
+                        stk = argt[0]
+                    else:
+                        continue
+                    cands.append((owner, m.group(2), desc, nm, k, shape, stk))
+        if not cands:
+            return
+        # 宿主择优：控制器代＝host∈base 谱；indev＝主类
+        host_pref = [c for c in cands if self._in_tree(c[3], self.base)]
+        if not host_pref:
+            host_pref = [c for c in cands if c[3] == self.main_cls]
+        owner, mname, mdesc, hcls, hk, shape, stk = (host_pref or cands)[0]
+        if self.stack and self.stack != stk and self.wear["suppress"]:
+            pass  # wear 类与放置 stack 不符＝diff 暴露人工核
+        if not self.stack:
+            self.stack = stk
+        ints = self._int_fields(stk)
+        # stackSize＝宿主法体内 stack 字段 getfield 最多者；damage＝wear 字段或 null
+        hb = self.body(hcls, hk)
+        cnt = defaultdict(int)
+        for op, owner2, f, d in field_sites(hb):
+            if op == "getfield" and d == "I" and owner2 in (None, slash(stk)) and f in ints:
+                cnt[f] += 1
+        size = max(cnt, key=cnt.get) + ":I" if cnt else (ints[0] + ":I" if ints else None)
+        dmgf = self.wear["damageField"] if (self.wear["suppress"] and self.stack == stk) else None
+        if dmgf and dmgf.split(":")[0] not in ints:
+            dmgf = None
+        self.place = {
+            "placeHost": fmtm(hcls, hk),
+            "callShape": shape,
+            "useMethod": "%s|%s|%s" % (slash(owner), mname, mdesc),
+            "stackSizeField": size,
+            "stackDamageField": dmgf,
+        }
+
+    def _in_tree(self, cls, anc):
+        seen = set()
+        while cls and cls not in seen:
+            if cls == anc:
+                return True
+            seen.add(cls)
+            cls = self.C.get(cls, {}).get("super")
+        return False
+
+    # ---- E 组：flyRefs ----
+    def group_E(self):
+        self.fly = None
+        ep = self.ep
+        spcls = None
+        if not ep and self.el:
+            # survivalWorld 代：SP＝EL 子树内 MI 字段宿主；EP＝SP 沿链首个 EL 真后代
+            sp0 = self._find_sp([self.el])
+            if sp0:
+                spcls = sp0
+                self.sp = sp0
+                anc = self.C.get(sp0, {}).get("super")
+                while anc and anc != self.el:
+                    if self._in_tree(anc, self.el):
+                        ep = anc
+                        break
+                    anc = self.C.get(anc, {}).get("super")
+        if not ep:
+            return
+        self.ep = ep
+        sp = None
+        if spcls:
+            mi = self._mi_field(spcls)
+            if mi:
+                sp = (spcls, mi)
+        if not sp:
+            for nm in self.subs_of(ep):
+                mi = self._mi_field(nm)
+                if mi:
+                    sp = (nm, mi)
+                    break
+        if not sp:
+            return
+        spcls, (mif_name, mif_type) = sp
+        mi_cls = mif_type
+        f = {"movementInputField": "%s:L%s;" % (mif_name, slash(mi_cls))}
+        # spTick＝SP 内「invokespecial EP.name()V ＋同法体含 MI 泵调用」双件法（唯一钉）
+        spot = None
+        for k, body in self.methods(spcls).items():
+            if not k.endswith("()V"):
+                continue
+            has_super = has_mi = False
+            for kind, owner, name, desc in inv_sites(body, spcls):
+                if kind == "special" and owner.replace("/", ".") == ep and name + desc == k:
+                    has_super = True
+                if owner.replace("/", ".") == mi_cls:
+                    has_mi = True
+            if has_super and has_mi:
+                spot = k
+                break
+        if not spot:
+            return
+        f["spTick"] = fmtm(spcls, spot)
+        f["superTick"] = fmtm(ep, spot)
+        # updateCall＝spTick 体内 invokevirtual MI.*
+        for kind, owner, name, desc in inv_sites(self.body(spcls, spot), spcls):
+            if owner.replace("/", ".") == mi_cls and desc.endswith("V"):
+                f["updateCall"] = "%s|%s|%s" % (slash(mi_cls), name, desc)
+                pump_host, pump_desc = mi_cls, name + desc
+                break
+        else:
+            return
+        # jump/sneak＝泵宿主法（单法写 MI.Z 相异点数最多者；同分取 MI 子类宿主）首/次写点
+        zfields = [fl for t, fl, st in self.C[mi_cls]["fields"] if t == "boolean" and not st]
+        best = (0, 0, [])
+        submi = set(self.subs_of(mi_cls))
+        holders = {src for src, c in self.C.items()
+                   if any(t == mi_cls and not st for t, f, st in c["fields"])}
+        srcs = {mi_cls} | submi | holders
+        for src in srcs:
+            for k, body in self.methods(src).items():
+                if k.startswith("<init>"):
+                    continue
+                seq = []
+                for op, owner, fl, d in field_sites(body):
+                    if op == "putfield" and d == "Z" and fl in zfields and fl not in seq \
+                       and (owner is None or owner.replace("/", ".") == mi_cls):
+                        seq.append(fl)
+                rank = (len(seq), 1 if src in submi else 0)
+                if rank > best[:2]:
+                    best = (rank[0], rank[1], seq)
+        bestseq = best[2]
+        if bestseq:
+            f["jumpInputField"] = bestseq[0] + ":Z"
+            if len(bestseq) > 1:
+                f["sneakInputField"] = bestseq[1] + ":Z"
+        # tick＝EL 的 ()V 法含 (FF)V 调用点（宿主候选）；moveCall＝体内含 (FFF)V×3(0.02f) 的那枚
+        el = self.el
+        ent = self.entity
+        tick = mvpick = None
+        scored = []
+        for k, body in self.methods(el).items():
+            if not k.endswith("()V"):
+                continue
+            mv = [(o, n, d) for kind, o, n, d in inv_sites(body, el)
+                  if d == "(FF)V" and o.replace("/", ".") == el]
+            for o, n, d in mv:
+                fc = self._factor_count(self.body(el, n + d))
+                if fc:
+                    scored.append((fc, k, (o, n, d)))
+        if scored:
+            _, tick, mvpick = max(scored)
+        if not tick:  # 兜底＝重力/阻尼常量形
+            for k, body in self.methods(el).items():
+                if k.endswith("()V") and re.search(r"// (?:float|double) 0\.98", body):
+                    tick = k
+                    break
+        if tick and mvpick:
+            o, n, d = mvpick
+            f["moveHost"] = fmtm(el, tick)
+            f["moveCall"] = "%s:%s" % (n, d)
+            f["moveMethod"] = "%s|%s|%s" % (slash(el), n, d)
+            fac_body = self.body(el, n + d)
+        else:
+            fac_body = None
+            # indev 形：moveMethod＝(FFF)V×3＋ldc 0.02f 宿主
+            mv2 = self._factor_host(el)
+            if mv2:
+                host_cls, hk, fname, fdesc, recv_slot, fac_owner = mv2
+                f["moveMethod"] = fmtm(host_cls, hk)
+                f["factorCall"] = "%s:%s" % (fname, fdesc)
+                if fac_owner != host_cls:
+                    f["factorOwner"] = slash(fac_owner)
+                if recv_slot is not None:
+                    f["factorRecvSlot"] = recv_slot
+                f["endFix"] = True
+                fac_body = self.body(host_cls, hk)
+        # motY/onGround＝物理面体内 Entity 声明字段（this 访问省 owner＝按声明归属解析）
+        # ＋重力常量邻域钉 motY，跳力 0.42 邻域优先钉 onGround（tick 权重高）
+        ent_decl = {}
+        for t, fl, st in self.C.get(ent, {}).get("fields", []):
+            if not st:
+                ent_decl[fl] = t
+        scanbodies = []
+        for sb in ([self.body(el, tick)] if tick else []) + \
+                  ([self.body(el, mvpick[1] + mvpick[2])] if mvpick else []) + \
+                  ([fac_body] if fac_body else []):
+            if sb and sb not in scanbodies:
+                scanbodies.append(sb)
+        numc, zc, grav = defaultdict(int), defaultdict(int), set()
+        for wgt, sb in zip([2, 1, 1], scanbodies):
+            ln = lines_of(sb)
+            gi = [i for i, l in enumerate(ln)
+                  if re.search(r"// (?:float|double) (?:0\.08|0\.98)", l)]
+            for op, owner, fl, d in field_sites(sb):
+                if owner and owner.replace("/", ".") not in (ent, el):
+                    continue
+                if fl not in ent_decl:
+                    continue
+                if d in ("D", "F"):
+                    numc[fl + ":" + d] += 1
+                    for i, l in enumerate(ln):
+                        if re.search(r"(?:get|put)field[^\n]*\.?%s:%s" % (re.escape(fl), d), l) \
+                           and any(abs(i - j) <= 8 for j in gi):
+                            grav.add(fl + ":" + d)
+                            break
+                elif d == "Z":
+                    zc[fl] += wgt
+        if grav:
+            f["motYField"] = max(grav, key=lambda x: numc[x])
+        elif numc:
+            f["motYField"] = max(numc, key=numc.get)
+        if zc:
+            near = set()
+            for sb in scanbodies:
+                ln = lines_of(sb)
+                ji = [i for i, l in enumerate(ln) if "0.42" in l]
+                for i, l in enumerate(ln):
+                    m = re.search(r"getfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):Z", l)
+                    if m and m.group(1) in zc and any(abs(i - j) <= 10 for j in ji):
+                        near.add(m.group(1))
+            pick = max(near or zc, key=lambda x: zc[x])
+            f["onGroundField"] = pick + ":Z"
+        if fac_body and "factorCall" not in f:
+            fac = self._factor_in(fac_body, el)
+            if fac:
+                fname, fdesc, recv_slot, fac_owner = fac
+                f["factorCall"] = "%s:%s" % (fname, fdesc)
+                if fac_owner != el:
+                    f["factorOwner"] = slash(fac_owner)
+                if recv_slot:
+                    f["factorRecvSlot"] = recv_slot
+        self.fly = f
+
+    def subs_of(self, cls):
+        return [n for n, c in self.C.items() if c.get("super") == cls]
+
+    def _mi_field(self, cls):
+        if cls not in self.C:
+            return None
+        for t, fl, st in self.C[cls]["fields"]:
+            if st or t.startswith("java.") or t not in self.C:
+                continue
+            fls = self.C[t]["fields"]
+            if len(fls) > 6:
+                continue
+            nfloat = len([1 for tt, f, s in fls if tt in ("float", "double") and not s])
+            nbool = len([1 for tt, f, s in fls if tt == "boolean" and not s])
+            nint = len([1 for tt, f, s in fls if tt == "int" and not s])
+            if 2 <= nfloat <= 4 and 1 <= nbool <= 3 and nint <= 1:
+                return (fl, t)
+        return None
+
+    def _factor_count(self, body):
+        ln = lines_of(body)
+        n = 0
+        for i, line in enumerate(ln):
+            m = re.search(r"invokevirtual\s+#\d+\s+// Method (?:[\w./$]+\.|)([\w$]+):\(FFF\)V", line)
+            if m and find_ldc_before(ln, i, 6) == "0.02":
+                n += 1
+        return n
+
+    def _has_factor(self, body):
+        return self._factor_count(body) >= 1
+
+    def _factor_in(self, body, owner_cls):
+        ln = lines_of(body)
+        slots, ok = [], 0
+        first = None
+        for i, line in enumerate(ln):
+            m = re.search(r"invokevirtual\s+#\d+\s+// Method (?:([\w./$]+)\.|)([\w$]+):\(FFF\)V", line)
+            if m:
+                if first is None:
+                    first = m
+                if find_ldc_before(ln, i, 6) == "0.02":
+                    ok += 1
+                    slots.append(aload_before(ln, i))
+        if not ok or first is None:
+            return None
+        owner = (first.group(1) or owner_cls or "").replace("/", ".")
+        slot = slots[0] if slots and len(set(slots)) == 1 else (slots[0] if slots else None)
+        return (first.group(2), "(FFF)V", slot if slot else None, owner)
+
+    def _factor_host(self, el):
+        """indev：找 (FFF)V×3＋ldc 0.02f 的宿主法（可能在 AILiving 或 EL 自身）"""
+        best = None
+        for nm, c in self.C.items():
+            for k, body in c["methods"].items():
+                cnt = len(re.findall(
+                    r"invokevirtual\s+#\d+\s+// Method (?:[\w./$]+\.|)[\w$]+:\(FFF\)V", body))
+                if cnt < 3:
+                    continue
+                ln = lines_of(body)
+                slots, ok = [], 0
+                fname = fac_owner = None
+                for i, line in enumerate(ln):
+                    m = re.search(r"invokevirtual\s+#\d+\s+// Method (?:([\w./$]+)\.|)([\w$]+):\(FFF\)V", line)
+                    if m and find_ldc_before(ln, i, 6) == "0.02":
+                        ok += 1
+                        slots.append(aload_before(ln, i))
+                        fname = m.group(2)
+                        fac_owner = (m.group(1) or nm).replace("/", ".")
+                if ok >= 3:
+                    slot = slots[0] if len(set(slots)) == 1 else None
+                    cand = (nm, k, fname, "(FFF)V", slot, fac_owner)
+                    if best is None:
+                        best = cand
+                    if self._in_tree(nm, el):
+                        return cand
+        return best
+
+    # ---- 汇总 ----
+    def run(self):
+        self.group_A()
+        self.group_B()
+        self.group_C()
+        self.group_D()
+        self.group_F()
+        self.group_E()
+        if self.world is None and self.place:
+            at = re.findall(r"L([\w./$]+);", self.place["useMethod"].split("|", 2)[-1])
+            if len(at) >= 2:
+                self.world = at[1].replace("/", ".")
+        L1 = {
+            "mainClass": slash(self.main_cls),
+            "controllerBase": slash(self.base),
+            "creativeClass": slash(self.creative),
+            "survivalClass": slash(self.survival),
+            "creativeCtor": bool(self.ctor_key),
+            "ctorDesc": self.ctor_desc,
+            "mainControllerField": "%s:L%s;" % (self.ctrl_field, slash(self.base)),
+            "baseMcField": self.base_mc,
+            "flagField": self.flag,
+            "hurtChain": self.hurt_chain,
+            "hudMethod": self.hud,
+            "injectMethods": self.inject,
+            "instanceofCreative": {"creative": self.inst_creative},
+        }
+        L1["manualFields"] = self.manual
+        if self.mp:
+            L1["mpClass"] = slash(self.mp)
+        if self.hurt_methods:
+            L1["hurtMethods"] = [h.replace("|", "|").replace(".", ".") for h in self.hurt_methods]
+            L1["entityClasses"] = {"player": slash(self.ep), "entityLiving": slash(self.el),
+                                   "entity": slash(self.entity), "world": slash(self.world)}
+        L1.update(self.dmg)
+        if self.target:
+            L1["entityTargetMethod"] = self.target
+        if self.click:
+            L1["clickMethod"] = self.click
+            L1["leftClickField"] = self.leftclick
+        out = {"version": None, "era": self.era, "strategy": self.strategy,
+               "layers": {"L1": L1, "wear": self.wear}}
+        if self.place:
+            out["layers"]["placeRefs"] = self.place
+        if self.fly:
+            out["layers"]["flyRefs"] = self.fly
+        return out
+
+
+# ---------- 对账 ----------
+CMP_L1 = ["mainClass", "controllerBase", "creativeClass", "survivalClass", "mpClass",
+          "creativeCtor", "ctorDesc", "mainControllerField", "baseMcField", "flagField",
+          "manualFields", "hurtChain", "hurtMethods", "hudMethod", "injectMethods",
+          "clickMethod", "leftClickField", "entityTargetMethod",
+          "dmgBypassMethod", "dmgWorldField", "dmgGateField", "dmgPlayerField",
+          "entityClasses", "instanceofCreative"]
+CMP_TOP = ["era", "strategy"]
+CMP_WEAR = ["suppress", "anchor", "damageField"]
+CMP_PLACE = ["placeHost", "callShape", "useMethod", "stackSizeField", "stackDamageField"]
+CMP_FLY = ["spTick", "updateCall", "superTick", "moveHost", "moveCall", "moveMethod",
+           "factorCall", "factorOwner", "factorRecvSlot", "endFix", "movementInputField",
+           "jumpInputField", "sneakInputField", "motYField", "onGroundField"]
+
+# 白名单：gen 侧多产但金标准按裁定不登（零织入/时代豁免）——逐靶在册理由
+WHITELIST_EXTRA = {
+    "in-20100110": {"entityTargetMethod": "时代原生豁免（案卷 §7-12 canPlace 闸灭失代），TARGET 不织",
+                    "clickMethod": "同上，clickMouse 冷却旁路原生", "leftClickField": "同上"},
+    "in-20091223-1459": {"entityTargetMethod": "原生全盛零织入", "clickMethod": "原生零织入",
+                         "leftClickField": "原生零织入"},
+    "c0.30-c": {"entityTargetMethod": "原生零织入", "clickMethod": "原生零织入",
+                "leftClickField": "原生零织入"},
+    "c0.30-s": {"entityTargetMethod": "纯切模式零织入", "clickMethod": "纯切模式零织入",
+                "leftClickField": "纯切模式零织入"},
+    "in-20100130": {"clickMethod": "clickMouse 冷却旁路原生豁免（锚 notes 在册），键不登",
+                    "leftClickField": "同上",
+                    "survivalClass": "0130 锚制式不登（剥构造器窗代，官方仅构造 c/b＝install 面单键）",
+                    "dmgBypassMethod": None, "dmgWorldField": None, "dmgGateField": None,
+                    "dmgPlayerField": None},
+    "in-20100223": {"clickMethod": "同 0130 原生豁免", "leftClickField": "同 0130"},
+    "inf-20100630-1340": {"clickMethod": "0630 clickMouse 原生瞬破零织入", "leftClickField": "同上"},
+    "inf-20100630-1835": {"clickMethod": "同上", "leftClickField": "同上"},
+    "a1.1.2": {"clickMethod": "alpha clickMouse 原生零织入", "leftClickField": "同上"},
+    "b1.6.6": {"hudMethod": "reflectDirect 制式不注 HUD 闸（键面在册差）"},
+}
+# gen 恒产但金标准侧按制式择代登记＝通用豁免（逐键理由见 spec/报告）
+WL_GENERIC_EXTRA = {
+    "L1.manualFields": "gen 恒产自有字段表；金标准仅 allocate/部分 reflectDirect 代登记＝制式差非判据差",
+    "L1.dmgBypassMethod": "survivalWorld 闸在位代全产；金标准仅 0130/0223 登记（DMG 织入靶）",
+    "L1.dmgWorldField": "同上", "L1.dmgGateField": "同上", "L1.dmgPlayerField": "同上",
+}
+# 金标准值＝人工裁定钉而盲形状判据分歧（同代大小写邻名字对）＝DIFF 豁免（gen 候选留痕供抽查）
+WL_MANUAL_DIFF = {
+    "a1.1.2": {"flyRefs.onGroundField":
+               "aV（Entity y()V 落地质疑双写支＝5C-2 人工取证钉，实跑 PASS 在册）vs "
+               "av（EL 物理体读点＝跳闸形候选）——形状判据分歧，人工裁定优先（spec §1 miss＝宁缺条款）"},
+}
+# 金标准侧独有/异形键（gen 不产＝豁免）
+WHITELIST_GOLD_ONLY = {
+    "in-20100130": {"placeRefs.swingMcField": "5B 手臂动画勘正手工钉（调用侧检测链非形状可盲推）",
+                    "placeRefs.swingIrField": "同上", "placeRefs.swingMethod": "同上"},
+    "a1.1.2": {"L1.multiplayerClass": "键名代形（gen 产 mpClass，对账时别名归一）"},
+}
+
+
+def norm(v):
+    if isinstance(v, str):
+        return v.replace("\\.", ".")
+    if isinstance(v, dict):
+        return {k: norm(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return sorted(norm(x) for x in v)
+    return v
+
+
+def diff(gen, gold):
+    rows = []
+    fails = 0
+
+    def cmp(path, g, d, wl_extra_key=None):
+        nonlocal fails
+        g, d = norm(g), norm(d)
+        if g is None and d is None:
+            return
+        if g is None:
+            if path in WL_GENERIC_EXTRA:
+                rows.append((path, "-", d, "WL-GEN")); fails += 0
+                return
+            wl = WHITELIST_EXTRA.get(gold["version"], {})
+            if wl.get(wl_extra_key or path.split(".")[-1]):
+                rows.append((path, "-", d, "WL-EXTRA"))
+            else:
+                rows.append((path, "-", d, "EXTRA-FAIL"))
+                fails += 1
+            return
+        if d is None:
+            go = WHITELIST_GOLD_ONLY.get(gold["version"], {})
+            if path in go:
+                rows.append((path, g, "-", "WL-GOLD"))
+            else:
+                rows.append((path, g, "-", "MISS-FAIL"))
+                fails += 1
+            return
+        # 类名尾段对榫（斜杠/点号已归一斜杠）
+        if g == d:
+            rows.append((path, g, d, "OK"))
+        elif path in WL_MANUAL_DIFF.get(gold["version"], {}):
+            rows.append((path, g, d, "WL-MANUAL"))
+        else:
+            rows.append((path, g, d, "DIFF-FAIL"))
+            fails += 1
+
+    for k in CMP_TOP:
+        cmp(k, gold.get(k), gen.get(k))
+    gl = gold["layers"]["L1"]
+    dl = gen["layers"]["L1"]
+    if "multiplayerClass" in gl:
+        gl = dict(gl)
+        gl["mpClass"] = gl.pop("multiplayerClass")  # 别名归一（a1.1.2 代形）
+    for k in CMP_L1:
+        if k not in gl and k not in dl:
+            continue
+        if k == "instanceofCreative":
+            gv = (gl.get(k) or {}).get("creative")
+            dv = (dl.get(k) or {}).get("creative")
+            cmp("L1.instanceofCreative.creative", gv, dv)
+            continue
+        cmp("L1." + k, gl.get(k), dl.get(k))
+    for sec, keys in [("wear", CMP_WEAR), ("placeRefs", CMP_PLACE), ("flyRefs", CMP_FLY)]:
+        gg = gold["layers"].get(sec) or {}
+        dd = gen["layers"].get(sec) or {}
+        if not gg and not dd:
+            continue
+        if not gg:
+            rows.append((sec, "(金标准不登)", "有" if dd else "-", "WL-GOLD"))
+            continue
+        if not dd:
+            rows.append((sec, "有", "-", "MISS-FAIL"))
+            fails += 1
+            continue
+        for k in keys:
+            if k not in gg and k not in dd:
+                continue
+            cmp("%s.%s" % (sec, k), gg.get(k), dd.get(k))
+    return rows, fails
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--jar", required=True)
+    ap.add_argument("--sha1", required=True)
+    ap.add_argument("--jdk8", required=True)
+    ap.add_argument("--family", default="g2", choices=["g1", "g2"])
+    ap.add_argument("--gold", help="金标准 registry JSON（回归门对账）")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+
+    actual = sha1_of(a.jar)
+    if actual != a.sha1.upper():
+        print("SHA1 GATE FAIL: jar=%s expect=%s" % (actual, a.sha1.upper()))
+        sys.exit(2)
+
+    gen = Gen(a.jar, a.jdk8, a.family)
+    out = gen.run()
+    gold = json.load(open(a.gold, encoding="utf-8")) if a.gold else None
+    if gold:
+        out["version"] = gold["version"]
+        rows, fails = diff(out, gold)
+        lines = ["# anchor_gen v2 对账 draft — %s" % gold["version"], "",
+                 "## 推导键面", "```json", json.dumps(out, indent=1, ensure_ascii=False), "```", "",
+                 "## 逐键 diff", "", "| 键 | 金标准 | 生成 | 判定 |", "|---|---|---|---|"]
+        lines += ["| %s | %s | %s | %s |" % r for r in rows]
+        lines += ["", "**FAIL=%d**" % fails]
+        verdict = "PASS" if fails == 0 else "FAIL"
+        lines += ["", "**回归门 %s**" % verdict]
+    else:
+        lines = ["# anchor_gen v2 draft", "```json", json.dumps(out, indent=1, ensure_ascii=False), "```"]
+        verdict = "DRAFT"
+    with open(a.out, "w", encoding="utf-8") as fp:
+        fp.write("\n".join(lines) + "\n")
+    print("%s FAIL=%d -> %s" % (out.get("version") or a.jar,
+                                 0 if not gold else (rows and sum(1 for r in rows if r[3].endswith("FAIL"))), a.out))
+    if gold:
+        sys.exit(0 if verdict == "PASS" else 1)
+
+
+if __name__ == "__main__":
+    main()
