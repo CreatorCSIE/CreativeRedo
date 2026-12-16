@@ -1,0 +1,22 @@
+{
+  "version": "b1.8-pre2-131225",
+  "indexState": "原始",
+  "jarFile": "b1.8-pre2-131225.jar",
+  "jarSha1": "44191F2895BF1E064269C9279778F2E3E9C3C9C7",
+  "era": "beta",
+  "strategy": "L1-native",
+  "layers": {
+    "wear": {
+      "suppress": true,
+      "anchor": "ul|a|(ILkj;)V",
+      "damageField": "d:I",
+      "nativeGate": {
+        "playerClass": "sz",
+        "capField": "aW:Lnb;",
+        "capFlagField": "a:Z"
+      },
+      "notes": "5F-1 补正批（2026-12-16 用户勘正：b1.8-pre1/pre2＝version-index L374-377 在册原始行，初版 11 靶漏列）：damageItem＝ul|a|(ILkj;)V，耐久字段＝d:I；nativeGate＝EP sz .aW→PlayerCapabilities .a（Z 旗标＝disableDamage；pre1-2/pre2 可读源树 field_35759_a 在位实证＝b1.8 家族形）。制式同主批（1.3.1 实物闸形母本，真源 12w17a）。091357≡091358 别名对 SHA1 实测全等。"
+    }
+  },
+  "provenance": "锚表纪律双路制②（AGENTS.md 2026-12-16）：anchor_gen.py --native-seg 产 draft（drafts/5f1/）→AnchorSmokeTest 全键 PASS→族内实跑抽查窗；SHA1 本窗实算；version-index L374-377 对榫（原始行）。本段 strategy=L1-native＝只织 wear GATE。"
+}

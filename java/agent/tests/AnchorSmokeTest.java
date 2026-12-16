@@ -31,6 +31,8 @@ public final class AnchorSmokeTest {
 		String[] ids = { "c0.30-c", "c0.30-s", "in-20091223-1459", "in-20100110", "in-20100130",
 				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3", "b1.6.6",
 				// 5F-1 native 段（b1.8～1.0.0，strategy=L1-native）：只织 wear GATE＝expect 各 1。
+				// 补正批＝b1.8-pre1/pre2（version-index L374-377 在册原始行，初版漏列）。
+				"b1.8-pre1-091357", "b1.8-pre2-131225",
 				"b1.8", "b1.8.1", "b1.9-pre1", "b1.9-pre2", "b1.9-pre3-1402", "b1.9-pre4-1434",
 				"b1.9-pre5", "b1.9-pre6", "1.0.0-rc1", "1.0.0-rc2-1656", "1.0.0" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
@@ -40,7 +42,7 @@ public final class AnchorSmokeTest {
 		// 5C-2 批：0630×2/a1.1.2 各＋3（beta 制式全同构）＝11/11/12；Indev 双靶 endFix 制式
 		// 无 FLYMOVE＝各＋2（0130 7、0223 8）。
 		int[] expect = { 0, 1, 0, 2, 7, 8, 11, 11, 12, 12, 12,
-				1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+				1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
