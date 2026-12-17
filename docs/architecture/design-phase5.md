@@ -210,18 +210,28 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
 
 旧 5E「待裁」已裁（用户口令「那就继续5F-2」2026-12-16，spec [phase5f §3](file:///e:/4k/github-projects/CreativeRedo/specs/phase5f.md) 同批批准）。
 
-- **真源定版**＝b1.9-pre5 [World.java L2577-2593](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/World.java#L2577-L2593)
-  `getClosestPlayer(DDDD)→EntityPlayer` 圈体 `!capabilities.disableDamage` 过滤＝创造玩家不入索敌候选集；
-  实体版 func_40480_b（L2573-2575）纯委托坐标版，EntityMob.findPlayerToAttack 调实体版＝**单咽喉**
-  （b1.8 实物调用方 11 文件全走该法＝单织点论证）。b1.8 同形无闸（L2438-2452＋EntityMob 负证）＝回扩定性。
-- **织入制式**＝新种 NEUTRAL：World 索敌咽喉法（锚键 `layers.neutral.anchor`）圈体 ASTORE 玩家后插
-  旗标跳闸（continue 形＝回跳循环条件标，AnchorTransformer neutralSkip 缓冲态机）；旗标复用
-  wear.nativeGate 三键（disableDamage 同族，缺＝不织）；形状不符整类作废（制式沿用 PLACE）。
+- **真源定版（2026-12-17 勘正改判，旧「单咽喉」论作废——见下缺陷批③）**＝b1.9-pre5 World
+  **双方法并存**：无过滤 [getClosestPlayer(DDDD)LEP; L2557](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/World.java#L2557)
+  ∥ 新增过滤法 [func_40473_b L2577-2593](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/World.java#L2577-L2593)
+  （圈体 `!capabilities.disableDamage`＝创造玩家不入索敌候选集）；过滤法唯一调用面＝
+  [func_40480_b L2573-2575](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/World.java#L2573-L2575)
+  纯委托 ← [EntityMob.findPlayerToAttack L29](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/EntityMob.java#L28-L31)；
+  [ChunkProvider L183](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/ChunkProvider.java#L183)
+  ／音效／刷怪等旧调用方全走无过滤版。b1.8 同形无闸（L2438-2452＋EntityMob 负证）＝回扩定性。
+- **织入制式（5F-2r＝双点，与真源「新增法＋调用点换轨」同构）**：新种 NEUTRAL＋NWRAP——
+  NEUTRAL＝World 索敌咽喉法（锚键 `layers.neutral.anchor`）圈体 ASTORE 玩家后插
+  「`CreativeRedoHooks.neutralActive() && cap.flag` ⇒ continue」守卫（continue 落点＝回跳 GOTO
+  前紧邻 IINC 增量块，AnchorTransformer neutralSkip 缓冲态机）；NWRAP＝`mobAnchor`（EntityMob
+  索敌宿主法）体内 `mobCall`（getClosestPlayerToEntity 委托）调用点 `neutralEnter/Exit` 包裹
+  （neutralWrap，命中≠1＝透发）。旗标复用 wear.nativeGate 三键（disableDamage 同族）；
+  四键不齐＝整层不织（保守作废）。
 - **回扩对象＝8 靶**（含 b1.8-pre 补列勘正）：b1.8-pre1-091357／b1.8-pre2-131225／b1.8／b1.8.1／
   b1.9-pre1／pre2／pre3-1402／pre4-1434；b1.9-pre5／pre6／1.0.0-rc1／rc2-1656／1.0.0＝原生过滤在位＝不织。
-- **产锚产线**＝生成器 group_N 判据（desc `(DDDD)L<EP>;`＋checkcast EP＋invokeinterface List＋
-  (DDD)D 调用＋唯一 List getfield；体内已读 capField＝原生过滤在位＝不登；候选≠1＝miss 不登记）。
-- **冒烟**＝AnchorSmokeTest 扩 NEUTRAL 块（法在＋圈体回跳形＋玩家表字段），24 锚全 PASS
+- **产锚产线**＝生成器 group_N v3 判据（咽喉＝desc `(DDDD)L<EP>;`＋checkcast EP＋invokeinterface List＋
+  (DDD)D 调用＋唯一 List getfield，体内已读 capField＝原生过滤在位＝不登；deleg＝咽喉类内
+  `(LX;D)L<EP>;` 恰 1 INVOKEVIRTUAL 纯委托；mob 宿主＝`()LX;`＋恰 2 INVOKEVIRTUAL（deleg＋
+  canEntityBeSeen(LX;)Z）＋16.0d；任一组候选≠1＝整层 miss 不登记）。
+- **冒烟**＝AnchorSmokeTest 扩 NEUTRAL 块＋containsMobHost（四键同面），24 锚全 PASS
   （weave 8×2 点／none 5×1 点）。**余＝逐靶实跑窗**（验收＝创造态怪不主动索敌＋生存态索敌零回归）。
 - **样窗缺陷批（b1.8，2026-12-16）**——冒烟＝形状断言不覆盖栈效与循环落点，首跑窗方为真门：
   1. **r01＝GATE VerifyError**（`ul.a(ILkj;)V` 空栈 pop）：native 支 `IFEQ pass` 后栈已空却
@@ -232,7 +242,20 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
      IINC 增量块（新 Label），GOTO 前无 IINC＝透发作废（保守面扩）；冒烟同步强化
      「回跳 GOTO 前紧邻＝IINC」断言（8 靶全中＝形制统一）；离线复验＝DumpPlace＋javap
      `ifne→iinc` 落位在案（[run-record r02](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.8-r02/run-record.md)）。
-  r03＝双修复复跑窗。
+  r03＝双修复复跑窗（织入面净＝WROTE rv/ul＋零 VerifyError＋跑满；用户手验另报新缺陷③）。
+  3. **r03 手验＝位移冻结**（用户实测「突然卡一下位置又能继续动」）：根因＝**单咽喉回植有害**——
+     pre5 真源系双方法（无过滤 getClosestPlayer ∥ 新增过滤 func_40473_b，唯一调用点＝
+     EntityMob.findPlayerToAttack），而本织把过滤落进 b1.8 咽喉全体调用方＝
+     [ChunkProvider.unload100OldestChunks L183](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/ChunkProvider.java#L183)
+     的 `getClosestPlayer(chunk中心,288.0)` 把创造玩家判「无玩家」→ 距 spawn>128 的 chunk
+     （含玩家脚下）被周期 drop→再生成＝卡位复通。b1.8/pre5 实物同形已核（回植面＝真源只换
+     索敌调用点，chunk 面原生零触）。修复＝5F-2r 双织点（NEUTRAL 守卫加 `neutralActive()` 门＋
+     NWRAP 于 EntityMob 宿主法 enter/exit 包裹 deleg）；group_N v3 产 mobAnchor/mobCall 双键
+     8/8 单候选全中、旧键零漂移；冒烟四键同面 24 锚全 PASS；离线复验＝DumpPlace b1.8
+     `rv`（@41 invokestatic neutralActive→@44 ifeq pass→IFNE→@112 iinc 落位）＋`tb`
+     （@8 enter→@11 deleg→@14 exit）＋pre4 抽查同形（drafts/5f2r/）。r04＝复验窗。
+- **教训追加（冒烟门盲区②）**：形状断言不覆盖**调用方语义面**——「咽喉全走＝单织点」须先对
+  真源逐调用方核方法身份（同名不同法＝双方法陷阱），首跑窗方为真门。
 
 ## 6 不做与边界
 

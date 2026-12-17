@@ -982,11 +982,18 @@ class Gen:
                                         "capFlagField": "%s:Z" % name2}
                     return
 
-    # ---- N 组：5F-2 怪中立（World 索敌咽喉，design-phase5 §4 真源＝b1.9-pre5 World L2577-2593） ----
+    # ---- N 组：5F-2r 怪中立（双织点，真源勘正＝b1.9-pre5 World 双方法＋EntityMob 单调用点） ----
     def group_N(self):
-        """getClosestPlayer(DDDD)LEP; 圈体母本＝CHECKCAST EP＋INVOKEINTERFACE java/util/List＋
-        (DDD)D 距离调用＋唯一 List 字段读点。体内已读 capField＝原生过滤已在位（pre5+）＝
-        不登（回扩对象仅 b1.8 前段）。候选≠1＝miss 不登（红线：置信不足宁缺）。"""
+        """咽喉：getClosestPlayer(DDDD)LEP; 圈体母本＝CHECKCAST EP＋INVOKEINTERFACE java/util/List＋
+        (DDD)D 距离调用＋唯一 List 字段读点；体内已读 capField＝原生过滤已在位（pre5+）＝
+        不登（回扩对象仅 b1.8 前段）。
+        勘正（本窗 r03 位移冻结取证）：pre5 过滤法 func_40473_b 为独立新方法，唯一调用点＝
+        EntityMob.findPlayerToAttack（pre5 World L2573 deleg＋EntityMob L29）；ChunkProvider
+        等旧调用方走无过滤版＝咽喉无条件过滤回植有害。故另产两键：
+        mobCall＝World 内 (LX;D)LEP; 纯委托法（体内恰一次 INVOKEVIRTUAL 咽喉，X＝Entity）；
+        mobAnchor＝EntityMob 索敌宿主法（desc ()LX;＋体内恰 2 个 INVOKEVIRTUAL＝deleg＋
+        canEntityBeSeen(LX;)Z＋LDC2 16.0；Slime/Spider/Silverfish/Wolf/Enderman 各形天然区分）。
+        任一组候选≠1＝整层 miss 不登（红线：置信不足宁缺）。"""
         self.neutral = None
         if not self.native_gate:
             return
@@ -1023,8 +1030,55 @@ class Gen:
             self.ev.append("neutral: native filter in place (no backport)")
             return
         i = key.index("(")
-        self.neutral = {"anchor": "%s|%s|%s" % (slash(cls), key[:i], key[i:]),
-                        "playerListField": "%s:Ljava/util/List;" % fld}
+        cname, cdesc = key[:i], key[i:]
+        # deleg（pre5 func_40480_b 同位＝getClosestPlayerToEntity）：咽喉类内 (LX;D)LEP;
+        # 且体内恰 1 个 INVOKEVIRTUAL＝咽喉调用（javap 同类省略 owner，两形并收）。
+        choke_call = re.compile(
+            r"invokevirtual\s+#\d+\s+// Method (?:%s\.)?%s:%s"
+            % (re.escape(cls), re.escape(cname), re.escape(cdesc)))
+        delegs = []
+        for k2, b2 in self.C[cls]["methods"].items():
+            j2 = k2.index("(")
+            d2 = k2[j2:]
+            md = re.match(r"\(L([\w./$]+);D\)L%s;" % re.escape(ep), d2)
+            if not md:
+                continue
+            if len(re.findall(r"invokevirtual", b2)) != 1 or not choke_call.search(b2):
+                continue
+            delegs.append((k2[:j2], d2, md.group(1)))
+        if len(delegs) != 1:
+            self.ev.append("neutral: deleg %d candidates (miss)" % len(delegs))
+            return
+        dname, ddesc, ent = delegs[0]
+        # mob 宿主（EntityMob.findPlayerToAttack＝pre5 过滤法唯一调用点）：desc ()LX;＋
+        # 恰 2 INVOKEVIRTUAL（deleg＋canEntityBeSeen(LX;)Z）＋16.0d。bh/gz/mv/ss 等覆写形
+        # 各缺一要件（brightness 形无 seen／invokespecial seen／8.0d／3 invoke 无 seen）＝天然排除。
+        call_ref = re.compile(r"invokevirtual\s+#\d+\s+// Method (?:%s\.)?%s:%s"
+                              % (re.escape(cls), re.escape(dname), re.escape(ddesc)))
+        seen_ref = re.compile(
+            r"invokevirtual\s+#\d+\s+// Method (?:[\w./$]+\.)?[\w$]+:\(L%s;\)Z" % re.escape(ent))
+        mcands = []
+        for c2, cc in self.C.items():
+            if c2.startswith("java."):
+                continue
+            for k2, b2 in cc["methods"].items():
+                j2 = k2.index("(")
+                if k2[j2:] != "()L%s;" % ent:
+                    continue
+                if len(re.findall(r"invokevirtual", b2)) != 2:
+                    continue
+                if not call_ref.search(b2) or not seen_ref.search(b2):
+                    continue
+                if not re.search(r"ldc2_w\s+#\d+\s+// double 16\.0d", b2):
+                    continue
+                mcands.append((c2, k2[:j2]))
+        if len(mcands) != 1:
+            self.ev.append("neutral: mob host %d candidates (miss)" % len(mcands))
+            return
+        self.neutral = {"anchor": "%s|%s|%s" % (slash(cls), cname, cdesc),
+                        "playerListField": "%s:Ljava/util/List;" % fld,
+                        "mobAnchor": "%s|%s|()L%s;" % (slash(mcands[0][0]), mcands[0][1], ent),
+                        "mobCall": "%s|%s|%s" % (slash(cls), dname, ddesc)}
 
     # ---- 汇总 ----
     def run(self):

@@ -255,4 +255,24 @@ public final class CreativeRedoHooks {
 	public static boolean creativeActive() {
 		return active;
 	}
+
+	/** 5F-2r 中立调用方旗标（本窗真源勘正：b1.9-pre5 过滤法 func_40473_b 仅挂
+	 *  EntityMob.findPlayerToAttack 一个调用点，ChunkProvider/音效/刷怪等咽喉旧调用方
+	 *  走无过滤 getClosestPlayer＝单咽喉无条件过滤＝回植有害〔创造玩家 chunk 被周期 drop
+	 *  ＝位移冻结〕。本旗标把咽喉过滤限定在索敌栈帧内：NWRAP 织点 enter/exit 包裹
+	 *  deleg 调用，NEUTRAL 织点圈体守卫先读此旗。enter/exit 间仅一条 INVOKEVIRTUAL
+	 *  （无异常面），单人/内建服同线程 tick＝无并发窗口。 */
+	private static boolean neutralOn;
+
+	public static void neutralEnter() {
+		neutralOn = true;
+	}
+
+	public static void neutralExit() {
+		neutralOn = false;
+	}
+
+	public static boolean neutralActive() {
+		return neutralOn;
+	}
 }

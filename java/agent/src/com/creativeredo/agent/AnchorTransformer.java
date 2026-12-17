@@ -79,12 +79,20 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			Anchor.MethodRef wa = anchor.wearAnchor;
 			key(wa.owner, wa.name, wa.desc, "GATE");
 		}
-		// 5F-2（design-phase5 §4，真源＝b1.9-pre5 World.getClosestPlayer(DDDD) 圈体
-		// `!capabilities.disableDamage` 过滤）：NEUTRAL＝圈体 ASTORE 玩家后插旗标跳闸
-		// （continue 形，回跳循环条件标）。旗标三键复用 wear.nativeGate（缺＝不织）。
-		if (anchor.neutralAnchor != null && anchor.wearNativePlayer != null) {
+		// 5F-2r（本窗真源勘正，design-phase5 §4 改写）：b1.9-pre5 过滤语义＝World 双方法
+		// （无过滤 getClosestPlayer ∥ 新增 func_40473_b 带 `!disableDamage` 过滤），过滤版
+		// 仅 EntityMob.findPlayerToAttack 一个调用点（pre5 ChunkProvider L183 走无过滤版＝
+		// 单咽喉无条件过滤回植有害：创造玩家 chunk 被周期 drop＝位移冻结，手验活证）。
+		// 织入改双点：NEUTRAL＝咽喉圈体 ASTORE 后插「neutralActive() && cap.flag ⇒ continue」
+		// 守卫（落点＝回跳 GOTO 前紧邻 IINC 增量块，r02 教训条款不变）；NWRAP＝EntityMob 索敌
+		// 宿主法内 deleg（mobCall）调用点 enter/exit 包裹（旗标只在位）。
+		// 四键（neutralAnchor/mobAnchor/mobCall＋nativeGate 三键）不齐＝整层不织（保守作废）。
+		if (anchor.neutralAnchor != null && anchor.wearNativePlayer != null
+				&& anchor.neutralMobAnchor != null && anchor.neutralMobCall != null) {
 			Anchor.MethodRef nn = anchor.neutralAnchor;
 			key(nn.owner, nn.name, nn.desc, "NEUTRAL");
+			Anchor.MethodRef nm = anchor.neutralMobAnchor;
+			key(nm.owner, nm.name, nm.desc, "NWRAP");
 		}
 		// Phase 3 3B（spec §3 条款 3）：runTick 键分支 new GuiInventory→display 指令对
 		// 条件替换为 ContainerScreens.open（形状不符整类作废）。
@@ -231,6 +239,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 							mvv = wearGuard(km, mvv);
 						} else if ("NEUTRAL".equals(t)) {
 							mvv = neutralSkip(km, mvv);
+						} else if ("NWRAP".equals(t)) {
+							mvv = neutralWrap(km, mvv);
 						} else if ("ENTRY".equals(t)) {
 							mvv = entrySwap(km, mvv);
 						} else if ("TARGET".equals(t)) {
@@ -435,13 +445,20 @@ public final class AnchorTransformer implements ClassFileTransformer {
 							return;
 						}
 						Label cont = new Label();
+						Label pass = new Label();
 						for (int i = 0; i < insertIdx[0]; i++) {
 							replay(ins.get(i));
 						}
+						// 5F-2r 旗标门：非索敌栈帧（neutralActive＝false）＝不过滤直发圈体
+						// （真源＝ChunkProvider 等旧调用方走无过滤版；r03 位移冻结缺陷根修）。
+						base.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "neutralActive",
+								"()Z", false);
+						base.visitJumpInsn(Opcodes.IFEQ, pass);
 						base.visitVarInsn(Opcodes.ALOAD, slot[0]);
 						base.visitFieldInsn(Opcodes.GETFIELD, ep, capName, capDesc);
 						base.visitFieldInsn(Opcodes.GETFIELD, flagCls, flagName, "Z");
 						base.visitJumpInsn(Opcodes.IFNE, cont);
+						base.visitLabel(pass);
 						for (int i = insertIdx[0]; i < to; i++) {
 							if (i == incIdx) {
 								base.visitLabel(cont);
@@ -584,6 +601,41 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					@Override
 					public void visitEnd() {
 						base.visitEnd();
+					}
+				};
+			}
+
+			/** 5F-2r NWRAP：EntityMob.findPlayerToAttack 体内 mobCall（getClosestPlayerToEntity
+			 *  委托）调用点前后包裹 neutralEnter/neutralExit＝旗标只在索敌栈帧在位（真源＝
+			 *  pre5 该点是过滤法唯一调用方）。命中恰一次＝shapeOk；0 次或多于 1 次＝透发
+			 *  （圈体守卫永不触发＝中立静默失效，绝无误伤面——与 NEUTRAL 透发同款保守）。 */
+			private MethodVisitor neutralWrap(final String mid, MethodVisitor base) {
+				return new MethodVisitor(Opcodes.ASM9, base) {
+					int hits;
+
+					@Override
+					public void visitMethodInsn(int op, String owner, String name, String desc,
+							boolean itf) {
+						Anchor.MethodRef c = anchor.neutralMobCall;
+						if (op == Opcodes.INVOKEVIRTUAL && c != null && c.owner.equals(owner)
+								&& c.name.equals(name) && c.desc.equals(desc)) {
+							mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "neutralEnter",
+									"()V", false);
+							mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, owner, name, desc, itf);
+							mv.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "neutralExit",
+									"()V", false);
+							hits++;
+							return;
+						}
+						super.visitMethodInsn(op, owner, name, desc, itf);
+					}
+
+					@Override
+					public void visitEnd() {
+						if (hits == 1) {
+							shapeOk.add(mid);
+						}
+						super.visitEnd();
 					}
 				};
 			}

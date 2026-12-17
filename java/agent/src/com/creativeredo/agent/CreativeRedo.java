@@ -38,9 +38,12 @@ public final class CreativeRedo {
 			}
 			return;
 		}
+		// 5F-2r：neutral 织入判据与 transformer 注册同面＝四键齐（咽喉＋mob 双键＋旗标）。
+		boolean neutralOn = a.neutralAnchor != null && a.wearNativePlayer != null
+				&& a.neutralMobAnchor != null && a.neutralMobCall != null;
 		if (a.injectMethods.isEmpty() && !"rebuild".equals(a.hurtChain)
 				&& !"rebuild".equals(a.l2Mode) && !"container".equals(a.l2Mode)
-				&& !a.wearSuppress && a.neutralAnchor == null) {
+				&& !a.wearSuppress && !neutralOn) {
 			if (verbose) {
 				System.out.println("[CreativeRedo] " + a.version
 						+ ": zero-weave baseline (directCtor), no transformer");

@@ -84,11 +84,18 @@ public final class Anchor {
 	public final String wearNativePlayer;
 	public final String wearNativeCapField;
 	public final String wearNativeCapFlag;
-	/** 5F-2 怪中立面（layers.neutral；缺组＝不织 NEUTRAL）。anchor＝World 索敌咽喉法
-	 *  （getClosestPlayer(DDDD)LEP; 圈体母本）；playerListField＝`name:Ljava/util/List;`
-	 *  （圈遍历的玩家表字段，冒烟形状键）。旗标复用 wear.nativeGate 三键（同源同族）。 */
+	/** 5F-2r 怪中立面（layers.neutral；缺组＝不织）。真源勘正（本窗，b1.9-pre5 World 双方法
+	 *  实物）：过滤法 func_40473_b 仅 EntityMob.findPlayerToAttack 一个调用点，ChunkProvider
+	 *  等旧调用方走无过滤版＝单咽喉无条件过滤回植有害（创造 chunk 周期 drop＝位移冻结）。
+	 *  织入改双点：anchor＝World 咽喉法（getClosestPlayer(DDDD)LEP; 圈体母本，NEUTRAL 守卫
+	 *  带调用方旗标门）；mobAnchor＝EntityMob 索敌宿主法（NWRAP＝enter/exit 包裹 mobCall
+	 *  调用点）；mobCall＝World 的 getClosestPlayerToEntity 委托法（换发匹配键）。
+	 *  四键（含 playerListField）不齐＝整层不织（保守作废）。playerListField＝
+	 *  `name:Ljava/util/List;`（圈遍历玩家表，冒烟形状键）。旗标复用 wear.nativeGate 三键。 */
 	public final Anchor.MethodRef neutralAnchor;
 	public final String neutralListField;
+	public final Anchor.MethodRef neutralMobAnchor;
+	public final Anchor.MethodRef neutralMobCall;
 	/** L3 容器面（Phase 3 spec §3 条款 2/3；available=false 或缺层＝不织 ENTRY）。 */
 	public final boolean l3Available;
 	public final String l3Gen;
@@ -269,6 +276,10 @@ public final class Anchor {
 		Object na = neutral == null ? null : neutral.get("anchor");
 		neutralAnchor = na == null ? null : new MethodRef((String) na);
 		neutralListField = neutral == null ? null : str(neutral.get("playerListField"));
+		Object nma = neutral == null ? null : neutral.get("mobAnchor");
+		neutralMobAnchor = nma == null ? null : new MethodRef((String) nma);
+		Object nmc = neutral == null ? null : neutral.get("mobCall");
+		neutralMobCall = nmc == null ? null : new MethodRef((String) nmc);
 		Object l3o = map(root.get("layers")).get("L3");
 		Map<String, Object> l3 = l3o instanceof Map ? map(l3o) : null;
 		l3Available = l3 != null && Boolean.TRUE.equals(l3.get("available"));

@@ -1,27 +1,29 @@
 {
-  "version": "b1.8",
-  "indexState": "原始",
-  "jarFile": "b1.8.jar",
-  "jarSha1": "3139E9C29B2C74F59EA04DE760AC2AF5BC21B410",
-  "era": "beta",
-  "strategy": "L1-native",
-  "layers": {
-    "wear": {
-      "suppress": true,
-      "anchor": "ul|a|(ILkj;)V",
-      "damageField": "d:I",
-      "nativeGate": {
-        "playerClass": "sz",
-        "capField": "aW:Lnb;",
-        "capFlagField": "a:Z"
-      },
-      "notes": "5F-1（生成器 --native-seg 双路制②路，spec phase5f §1/§2）：damageItem＝ul|a|(ILkj;)V，耐久字段＝d:I；nativeGate＝EP sz .aW→PlayerCapabilities .a（Z 旗标＝disableDamage 同族，EP hurt 法体首读免伤闸；b1.8 可读源 L515 对榫＋b1.9-pre5 源抽查 PASS）。GATE 织入制式＝1.3.1 实物闸形（ItemStack.a(ILjv;)V@51-68：instanceof EntityPlayer→capabilities→旗标→跳耗损）；真源引入窗＝12w17a（考古案 §9.2），b1.8～1.0.0 原生照常耗耐久＝回扩定性。"
-    },
-    "neutral": {
-      "anchor": "rv|a|(DDDD)Lsz;",
-      "playerListField": "i:Ljava/util/List;",
-      "notes": "5F-2（2026-12-16，design-phase5 §4）：怪中立回扩＝World 索敌咽喉 rv|a|(DDDD)Lsz; 圈体织入（真源 b1.9-pre5 可读源 World.java L2577-2593 getClosestPlayer(DDDD)LEP; 圈体 `!capabilities.disableDamage` 过滤；实体版 func_40480_b L2573-2575 纯委托；EntityMob.findPlayerToAttack 调实体版＝单咽喉，b1.8 调用方 11 文件全走该法）。旗标复用 wear.nativeGate 三键（disableDamage 同族）；playerListField＝圈遍历玩家表 i:Ljava/util/List;。生成器 group_N 判据＝desc＋checkcast EP＋invokeinterface List＋(DDD)D 调用＋唯一 List getfield；候选≠1＝miss 不登记。"
-    }
+ "version": "b1.8",
+ "indexState": "原始",
+ "jarFile": "b1.8.jar",
+ "jarSha1": "3139E9C29B2C74F59EA04DE760AC2AF5BC21B410",
+ "era": "beta",
+ "strategy": "L1-native",
+ "layers": {
+  "wear": {
+   "suppress": true,
+   "anchor": "ul|a|(ILkj;)V",
+   "damageField": "d:I",
+   "nativeGate": {
+    "playerClass": "sz",
+    "capField": "aW:Lnb;",
+    "capFlagField": "a:Z"
+   },
+   "notes": "5F-1（生成器 --native-seg 双路制②路，spec phase5f §1/§2）：damageItem＝ul|a|(ILkj;)V，耐久字段＝d:I；nativeGate＝EP sz .aW→PlayerCapabilities .a（Z 旗标＝disableDamage 同族，EP hurt 法体首读免伤闸；b1.8 可读源 L515 对榫＋b1.9-pre5 源抽查 PASS）。GATE 织入制式＝1.3.1 实物闸形（ItemStack.a(ILjv;)V@51-68：instanceof EntityPlayer→capabilities→旗标→跳耗损）；真源引入窗＝12w17a（考古案 §9.2），b1.8～1.0.0 原生照常耗耐久＝回扩定性。"
   },
-  "provenance": "锚表纪律双路制②（AGENTS.md 2026-12-16）：anchor_gen.py --native-seg 产 draft（drafts/5f1/）→AnchorSmokeTest 全键 PASS→族内实跑抽查窗；SHA1 本窗实算（drafts/5f1/PROGRESS.md §2）；真源＝12w17a 引入窗（考古案 §9.2 勘正①）＋1.3.1 实物闸形 javap＋b1.8 PlayerCapabilities 四旗标可读源对榫。本段 strategy=L1-native＝只织 wear GATE，盘/飞行/免伤/瞬破/放置原生零触。"
+  "neutral": {
+   "anchor": "rv|a|(DDDD)Lsz;",
+   "playerListField": "i:Ljava/util/List;",
+   "notes": "5F-2r（2026-12-17 勘正批，design-phase5 §5 样窗缺陷③）：真源定形改判＝b1.9-pre5 World 双方法——无过滤 getClosestPlayer(DDDD)LEP; ∥ 新增过滤法 func_40473_b（L2577-2593 `!capabilities.disableDamage`），过滤版唯一调用点＝EntityMob.findPlayerToAttack（deleg func_40480_b L2573-2575）；pre5 ChunkProvider L183 走无过滤版＝单咽喉无条件过滤回植有害（创造玩家 chunk 被周期 drop＝位移冻结，b1.8 手验活证）。织入＝双点：NEUTRAL＝咽喉圈体 ASTORE 后插 「CreativeRedoHooks.neutralActive() && cap.flag ⇒ continue」守卫（continue 落点＝回跳 GOTO 前紧邻 IINC 增量块，r02 教训条款不变）；NWRAP＝mobAnchor 法体 mobCall 调用点 neutralEnter/Exit 包裹（旗标只在位）。旗标复用 wear.nativeGate 三键（disableDamage 同族）。生成器 group_N＝咽喉圈体形＋deleg 纯委托（恰 1 INVOKEVIRTUAL）＋mob 宿主形（恰 2 INVOKEVIRTUAL＝deleg+canEntityBeSeen(LX;)Z＋16.0d），任一组候选≠1＝整层 miss 不登记。",
+   "mobAnchor": "tb|i|()Lkj;",
+   "mobCall": "rv|a|(Lkj;D)Lsz;"
+  }
+ },
+ "provenance": "锚表纪律双路制②（AGENTS.md 2026-12-16）：anchor_gen.py --native-seg 产 draft（drafts/5f1/）→AnchorSmokeTest 全键 PASS→族内实跑抽查窗；SHA1 本窗实算（drafts/5f1/PROGRESS.md §2）；真源＝12w17a 引入窗（考古案 §9.2 勘正①）＋1.3.1 实物闸形 javap＋b1.8 PlayerCapabilities 四旗标可读源对榫。本段 strategy=L1-native＝只织 wear GATE，盘/飞行/免伤/瞬破/放置原生零触。"
 }

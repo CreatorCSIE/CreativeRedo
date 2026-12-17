@@ -187,16 +187,19 @@ public final class AnchorSmokeTest {
 				}
 			}
 			if (a.neutralAnchor != null) {
-				// 5F-2 NEUTRAL 注入点（与 transformer 织入判据同面）：World 咽喉法在＋
-				// 圈体形制（CHECKCAST EP→ASTORE→回跳 GOTO＋List 遍历＋(DDD)D 距离）＋
-				// 玩家表字段在位＋体内无 capField 读（已读＝原生过滤在位＝不该登此键）。
+				// 5F-2r NEUTRAL＋NWRAP 双织点（与 transformer 注册判据同面＝四键齐）：World 咽喉
+				// 法在＋圈体形制（CHECKCAST EP→ASTORE→回跳 GOTO 前紧邻 IINC＋List 遍历）＋
+				// 玩家表字段在位＋体内无 capField 读＋mob 宿主法在（deleg 恰一次＋seen(LX;)Z＋16.0）。
 				if (methodExists(jf, a.neutralAnchor) && containsNeutralLoop(jf, a)
 						&& fieldExists(jf, a.neutralAnchor.owner,
-								Anchor.fieldName(a.neutralListField), "Ljava/util/List;")) {
+								Anchor.fieldName(a.neutralListField), "Ljava/util/List;")
+						&& containsMobHost(jf, a)) {
 					hits++;
 				} else {
 					System.out.println("  miss " + a.version + ": NEUTRAL " + a.neutralAnchor.owner + "."
-							+ a.neutralAnchor.name + a.neutralAnchor.desc);
+							+ a.neutralAnchor.name + a.neutralAnchor.desc
+							+ " /mob=" + (a.neutralMobAnchor == null ? "ABSENT"
+									: a.neutralMobAnchor.owner + "." + a.neutralMobAnchor.name));
 				}
 			}
 			if (a.dmgBypassMethod != null) {
@@ -1024,6 +1027,54 @@ public final class AnchorSmokeTest {
 		}
 		String d = a.wearAnchor.desc;
 		return d.startsWith("(IL") && d.endsWith(";)V");
+	}
+
+	/** 5F-2r NWRAP 宿主形制断言（neutralWrap 命中判据同面）：mobAnchor 法在、体内
+	 *  INVOKEVIRTUAL mobCall（deleg）恰一次（＝换发位唯一）＋INVOKEVIRTUAL (LEntity;)Z
+	 *  （canEntityBeSeen）在位＋LDC 16.0（＝pre5 EntityMob.findPlayerToAttack 实参）。 */
+	private static boolean containsMobHost(JarFile jf, Anchor a) throws Exception {
+		final Anchor.MethodRef m = a.neutralMobAnchor;
+		final Anchor.MethodRef c = a.neutralMobCall;
+		if (m == null || c == null || jf.getEntry(m.owner + ".class") == null
+				|| !methodExists(jf, m)) {
+			return false;
+		}
+		final String seenDesc = "(" + m.desc.substring(2) + ")Z";
+		InputStream in = jf.getInputStream(jf.getEntry(m.owner + ".class"));
+		try {
+			final int[] calls = { 0 };
+			final boolean[] seen = { false };
+			final boolean[] d16 = { false };
+			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+				@Override
+				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
+					if (!m.name.equals(name) || !m.desc.equals(desc)) {
+						return null;
+					}
+					return new MethodVisitor(Opcodes.ASM9) {
+						@Override
+						public void visitMethodInsn(int op, String owner, String f, String d, boolean itf) {
+							if (op == Opcodes.INVOKEVIRTUAL && c.owner.equals(owner)
+									&& c.name.equals(f) && c.desc.equals(d)) {
+								calls[0]++;
+							} else if (op == Opcodes.INVOKEVIRTUAL && seenDesc.equals(d)) {
+								seen[0] = true;
+							}
+						}
+
+						@Override
+						public void visitLdcInsn(Object v) {
+							if (v instanceof Double && ((Double) v).doubleValue() == 16.0D) {
+								d16[0] = true;
+							}
+						}
+					};
+				}
+			}, 0);
+			return calls[0] == 1 && seen[0] && d16[0];
+		} finally {
+			in.close();
+		}
 	}
 
 	/** 5F-2 NEUTRAL 圈体形制断言（neutralSkip 缓冲态机的同形简化）：CHECKCAST EP 在位、
