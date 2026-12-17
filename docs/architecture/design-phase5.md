@@ -253,7 +253,9 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
      NWRAP 于 EntityMob 宿主法 enter/exit 包裹 deleg）；group_N v3 产 mobAnchor/mobCall 双键
      8/8 单候选全中、旧键零漂移；冒烟四键同面 24 锚全 PASS；离线复验＝DumpPlace b1.8
      `rv`（@41 invokestatic neutralActive→@44 ifeq pass→IFNE→@112 iinc 落位）＋`tb`
-     （@8 enter→@11 deleg→@14 exit）＋pre4 抽查同形（drafts/5f2r/）。r04＝复验窗。
+     （@8 enter→@11 deleg→@14 exit）＋pre4 抽查同形（drafts/5f2r/）。r04＝复验窗：三点
+     WROTE（rv/tb/ul）零异常跑满 1800s，**用户目验通过（口令 2026-12-17）＝缺陷批③关账**
+     （[run-record r04](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.8-r04/run-record.md)）。
 - **教训追加（冒烟门盲区②）**：形状断言不覆盖**调用方语义面**——「咽喉全走＝单织点」须先对
   真源逐调用方核方法身份（同名不同法＝双方法陷阱），首跑窗方为真门。
 
