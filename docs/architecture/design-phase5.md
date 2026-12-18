@@ -291,6 +291,18 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
   原生过滤在位面自洽）；零异常 9/9；WROTE 类名与 registry 锚名逐靶对榫全中。
   run-record 各靶入库（`integrations/attic/out/phase5f-<靶>-r01/`）。
   **13 靶（weave 8＋none 5）＝5F-2 批收口**。遗留议题＝5F-2s（中立改钉 1.3.1 语义）在册待口令。
+- **5F-2s 取证结论（2026-12-18，本窗）＝改钉 1.3.1 前提证伪，建议结案**：实物面＝
+  minecraft-release-bug-analysis 仓 `minecraft-client/1.3.1.jar`（无读源码，三表＋javap 取证，
+  工件＝`drafts/5f2s/jar/`）。坐实：`of`＝EntityPlayer（`bZ:Lod;`＝capabilities，`od` NBT 表
+  invulnerable/flying/mayfly/instabuild/mayBuild 五旗标钉名）；`uo`＝World 双方法同 pre5 结构
+  （`a(DDDD)Lof;` 无过滤／`b(DDDD)Lof;` 圈体过滤读 **od.a＝invulnerable**＝b1.8 系
+  disableDamage 的更名旗标，同语义；实体版 `b(Ljm;D)` 纯委托）；`nt`＝EntityMob
+  （`k()Ljm;`＝16.0d＋uo.b＋canEntityBeSeen＝pre5 同形）。**反击仇恨路 `nt.a(Ljd;I)Z` 零闸＝
+  被击必怒 1.3.1 依旧**；全 jar `od.a:Z` 触碰类仅 6＝ux（GameType 写方）／of（免伤闸）／
+  dd（能力同步）／md（控制器）／asu（GUI）／uo（索敌过滤）＝**mob 侧零读点**。
+  结论：1.3.1 中立语义＝pre5 同义（仅旗标更名），「被击亦不怒」无 1.3.1 真源；该行为若坚持＝
+  无真源自创特性（红线禁止，须用户破例裁定方可立项）。**建议＝维持 pre5 形织入面，5F-2s
+  证伪关账**（待用户裁定）。
 
 ## 6 不做与边界
 
