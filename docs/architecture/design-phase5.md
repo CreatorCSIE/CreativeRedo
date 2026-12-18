@@ -265,6 +265,15 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
      （[run-record r04](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.8-r04/run-record.md)）。
 - **教训追加（冒烟门盲区②）**：形状断言不覆盖**调用方语义面**——「咽喉全走＝单织点」须先对
   真源逐调用方核方法身份（同名不同法＝双方法陷阱），首跑窗方为真门。
+- **pre4 关账＋中立改钉议题（5F-2s，用户意向 2026-12-18）**：pre4 双窗全过（r01 形制＝三点
+  WROTE 跨代对榫＋蜘蛛/激怒两项真源对读裁定忠实面；r02 目验通过＝基类怪中立＋生存零回归＋
+  耐久，[run-record r01](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.9-pre4-r01/run-record.md)／
+  [r02](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.9-pre4-r02/run-record.md)）。
+  用户附注＝「仍可攻击激怒怪物」系 pre5 真源忠实面（attackEntityFrom 反击仇恨无旗标），但
+  **产品语义意向收窄**：中立真源版本拟改钉 **1.3.1 语义**（1.3.1 起创造玩家对怪完全隐形＝
+  被击亦不怒，待实物取证钉形）。启动前置＝考古仓 1.3.1 创造中立面取证（attackEntityFrom/
+  仇恨路逐调用方核）＋改钉裁定（pre5 形维持 or 1.3.1 形替换 or 双档）——**未裁定前现织入面
+  （pre5 形）维持在册有效**。
 
 ## 6 不做与边界
 
