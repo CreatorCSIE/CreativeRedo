@@ -1,0 +1,95 @@
+[22:08:43] [LF/INFO] Loading agent (26.12-attic.9)
+[22:08:43] [LF/SEVERE] TLS connectivity
+[22:08:43] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[22:08:43] [LF/SEVERE]      You are running outdated Java.
+[22:08:43] [LF/SEVERE]      This might result in LegacyFix not being able to function properly (e.g. no sound, no skins, no auth fix).
+[22:08:43] [LF/SEVERE]      Please make your instance use up-to-date Java 8 (u401 or newer).
+[22:08:43] [LF/SEVERE]      Alternatively, please read instructions on how to install a TLS library to your instance to resolve this issue:
+[22:08:43] [LF/SEVERE]      https://github.com/betacraftuk/legacyfix/blob/develop/docs/Modern%20TLS%20on%20old%20Java.md
+[22:08:43] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[22:08:43] [LF/INFO] Patches:
+[22:08:43] [LF/INFO]     fml-tweak-sort - Applied
+[22:08:43] [LF/INFO]     game-dir - Applied
+[22:08:43] [LF/INFO]     proxy - Applied
+[22:08:43] [LF/INFO]     lwjgl-genlists - Applied
+[22:08:43] [LF/INFO]     unfullscreen-patch - Applied
+[22:08:43] [LF/INFO]     autosave - Applied
+[22:08:43] [LF/INFO]     bitdepth - Applied
+[22:08:43] [LF/INFO]     disable-controllers - Applied
+[22:08:43] [LF/INFO]     deawt - Applied
+[22:08:43] [LF/INFO]     mouse - Applied
+[22:08:43] [LF/INFO]     indev-sound - Applied
+[22:08:43] [LF/INFO]     intel - Applied
+[22:08:43] [LF/INFO]     screenshot - Applied
+[22:08:43] [LF/INFO]     gui-scale - Applied
+[22:08:43] [LF/INFO]     a1.1.1 - Applied
+[22:08:43] [LF/INFO]     texture-pack-folder - Applied
+[22:08:43] [LF/INFO]     classic-resize - Unapplicable: Detected version past in-20100110
+[22:08:43] [LF/INFO]     demo-patch - Applied
+[22:08:43] [LF/INFO] Addons:
+[22:08:43] [LF/INFO]     Skin64Addon
+[22:08:45] [LF/INFO] [skin64] resolved by structure (era C): base=gf biped=tk renderer=nz render=sl texman=wj converter=ku
+[22:08:45] [LF/INFO] [skin64] slim anchors absent, player models stay 4px.
+L10N|uni=native-ascii
+L10N|premain|mode=zh|entries=956
+L10N|glyph=on
+L10N|agent-attached transformers=1 jvm=1.8.0_202 lf.version=b1.9-pre2
+[CreativeRedo] premain attached; retransform=true; redefine=false
+[CreativeRedo] anchor loaded: c0.30-c directCtor 51BC951530207B538596941A6F353F87DFC24233
+[CreativeRedo] anchor loaded: c0.30-s allocateInstance+manualFields 619EA74C6D0AE5C0125D1E31E299105E100139AB
+[CreativeRedo] anchor loaded: in-20091223-1459 directCtor 94EE2E7AA7D093FA8DFC684BAA8BD8AFE002580F
+[CreativeRedo] anchor loaded: in-20100110 allocateInstance+manualFields A0B58472EBF12F7E562B09B8A51DCB4CACC57005
+[CreativeRedo] anchor loaded: in-20100130 allocateInstance+manualFields C871E820D5356B88B3AD854789162F8B9227C80C
+[CreativeRedo] anchor loaded: in-20100223 allocateInstance+manualFields 801CE486BB7FD1B43A56BC5D226DFB1370C08678
+[CreativeRedo] anchor loaded: inf-20100630-1340 reflectNewInstance+putfield 121FFF417950AD72005CA4D882CA6269E874547B
+[CreativeRedo] anchor loaded: inf-20100630-1835 reflectNewInstance+putfield 88C1931650B0E5BE349017E124A7785A745111E9
+[CreativeRedo] anchor loaded: a1.1.2 reflectNewInstance+putfield F9B4B66F9C18BF4800D80F1C8865A837F92C6105
+[CreativeRedo] anchor loaded: b1.7.3 reflectDirect 43DB9B498CB67058D2E12D394E6507722E71BB45
+[CreativeRedo] anchor loaded: b1.6.6 reflectDirect F95FE05711D09553CA2A9089F981741C13D6B8C4
+[CreativeRedo] anchor loaded: b1.8 L1-native 3139E9C29B2C74F59EA04DE760AC2AF5BC21B410
+[CreativeRedo] anchor loaded: b1.8.1 L1-native 6B562463CCC2C7FF12FF350A2B04A67B3ADCD37B
+[CreativeRedo] anchor loaded: b1.9-pre1 L1-native FDEEF0129AF130AA00702E53C37C5C4029B7D50E
+[CreativeRedo] anchor loaded: b1.9-pre2 L1-native B0D40CF43B625631AF65E2A645C34B533251DA0E
+[CreativeRedo] anchor loaded: b1.9-pre3-1402 L1-native 5B7FE76A602B7511C97740E36DC25040CCB6E76B
+[CreativeRedo] anchor loaded: b1.9-pre4-1434 L1-native 5C4831D9705F2E00E3CD993E89B822636492932A
+[CreativeRedo] anchor loaded: b1.9-pre5 L1-native E109B297D2C4EE7A0BD6AED72F38F7E3185654CF
+[CreativeRedo] anchor loaded: b1.9-pre6 L1-native F0983E65CD1C0768B0D1FEC471CE4F69173B8126
+[CreativeRedo] anchor loaded: 1.0.0-rc1 L1-native 4DF7880D26414B400640F0B8E54344DF2B66C51A
+[CreativeRedo] anchor loaded: 1.0.0-rc2-1656 L1-native 6E54FBE19B7797F3E3A2CB9FEB5DA41A40926DB8
+[CreativeRedo] anchor loaded: 1.0.0 L1-native B679FEA27F2284836202E9365E13A82552092E5D
+[CreativeRedo] anchor loaded: b1.8-pre1-091357 L1-native 6789C69EDE3AEDF83B800C76BEA56855D38A0AFC
+[CreativeRedo] anchor loaded: b1.8-pre2-131225 L1-native 44191F2895BF1E064269C9279778F2E3E9C3C9C7
+[CreativeRedo] MATCH b1.9-pre2 <- C:\Users\GAME\AppData\Roaming\.attic\versions\b1.9-pre2.jar
+[CreativeRedo] transformer registered for b1.9-pre2
+[CreativeRedo] WROTE ti (1 method(s))
+[22:08:46] [LF/INFO] [skin64] modelC tk: left limbs -> (32,48)/(16,48), textureHeight=b -> 64 on 8 boxes (cloak stays 32).
+[22:08:46] [LF/INFO] [skin64] cube "nz" loaded (skeleton, no mutation yet)
+[CreativeRedo] WROTE uq (1 method(s))
+[CreativeRedo] WROTE wc (1 method(s))
+17 achievements
+169 recipes
+[22:08:47] [LF/INFO] [skin64] texman: 5 decode site(s) -> SkinUtils.upgradeIfNeeded.
+[22:08:47] [LF/INFO] [skin64] texman: upload site a -> SkinUtils.fixSkinBands.
+L10N|FR|lf|profile=beta-¡ì|draw=a/b|width=a|split=a|glyph=tex:a,buf:d,base:c,widths:b,charset:tp.a,uploader:wj.a
+L10N|glyph-bind=lf uploader=a
+[22:08:47] [LF/INFO] [skin64] render "sl" loaded (skeleton, no mutation yet)
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+OpenAL initialized.
+
+Adding far.mus
+Adding stal.mus
+Adding cat.mus
+Adding chirp.mus
+Adding 11.mus
+Adding mellohi.mus
+Adding blocks.mus
+Adding strad.mus
+Adding where are we now.mus
+Adding ward.mus
+Adding mall.mus
+Adding 13.mus
+Adding cat.ogg
+Adding 13.ogg

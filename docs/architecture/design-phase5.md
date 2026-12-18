@@ -19,8 +19,8 @@
 | 免伤 | b1.8 | `EntityPlayer.attackEntityFrom` disableDamage 闸（虚空支旁路在册不实现） | 回植 | ✅ 六靶在位 |
 | **飞行** | **b1.8** | [PlayerCapabilities](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/PlayerCapabilities.java) 四旗标＋[EntityPlayerSP L144-173](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/EntityPlayerSP.java#L144-L173) 双击跳；语料普查仅 b1.8 家族在位 | **机制回植** | 5C |
 | **放置不消耗** | **b1.8（实物钉，wiki 无行）** | [PlayerControllerTest.sendPlaceBlock L49-53](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/PlayerControllerTest.java#L42-L56) save/restore 形（[ItemBlock L63](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/ItemBlock.java#L46-L70) 本体无创造门＝扣堆在 Item 层、抵消在控制器层；MP [L174-179](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/PlayerControllerMP.java#L166-L180) 旗标同形） | 回植 | 5B |
-| 无限耐久 | 12w17a（1.3.1 系） | 引入窗实钉＝考古案 [§9.2 勘正①](file:///E:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)（damage-tag 案 §2＝字段起源节）；闸形母本＝1.3.1 实物 `ri.a(ILjv;)V`@51-68 | 增量 | ✅ 已实现——名义改判（b1.8 原生照常耗）；**5F-1 落段（2026-12-16）＝b1.8～1.0.0 十一靶 nativeGate 锚在册（strategy=L1-native，GATE 织入 native/legacy 分派），余逐靶实跑窗** |
-| 怪物中立 | b1.9-pre5 | 实物钉形（2026-12-16，5F-2）＝可读源 [World.java L2577-2593](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/World.java#L2577-L2593) func_40473_b(DDDD)→EntityPlayer 圈体 `!capabilities.disableDamage` 过滤（实体版 func_40480_b L2573-2575 纯委托；EntityMob.findPlayerToAttack 调实体版＝单咽喉）；b1.8 同形无闸＝负证（[World.java L2438-2452](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/World.java#L2438-L2452)） | 增量 | ✅ 5F-2 落段（2026-12-16）＝NEUTRAL 织入实装、回扩 8 靶在册（§5）；余逐靶实跑窗 |
+| 无限耐久 | 12w17a（1.3.1 系） | 引入窗实钉＝考古案 [§9.2 勘正①](file:///E:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)（damage-tag 案 §2＝字段起源节）；闸形母本＝1.3.1 实物 `ri.a(ILjv;)V`@51-68 | 增量 | ✅ 已实现——名义改判（b1.8 原生照常耗）；**5F-1 落段（2026-12-16）＝b1.8～1.0.0 十一靶 nativeGate 锚在册（strategy=L1-native，GATE 织入 native/legacy 分派），逐靶实跑窗 13/13 随 5F-2 批同窗关账（2026-12-18）** |
+| 怪物中立 | b1.9-pre5 | 实物钉形（2026-12-16，5F-2）＝可读源 [World.java L2577-2593](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/World.java#L2577-L2593) func_40473_b(DDDD)→EntityPlayer 圈体 `!capabilities.disableDamage` 过滤（实体版 func_40480_b L2573-2575 纯委托；EntityMob.findPlayerToAttack 调实体版＝单咽喉）；b1.8 同形无闸＝负证（[World.java L2438-2452](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.8/net/minecraft/src/World.java#L2438-L2452)） | 增量 | ✅ 5F-2 落段（2026-12-16）＝NEUTRAL 织入实装、回扩 8 靶在册（§5）；逐靶实跑窗 13/13 全关账（2026-12-18） |
 | 1.3.1 形态盘 GUI | 1.3.1 | 取证源在册（2026-12-15）：[minecraft-release-bug-analysis](file:///E:/4k/github-projects/minecraft-release-bug-analysis) 仓 `minecraft-client/1.3.1.jar`＋`temp/index/1.3.1/` 三表（classes/members/strings）；盘类坐实＝`aqm`（串面 `/gui/creative_inv/`＋`/gui/allitems.png`＋`inventory.binSlot`＋`getEventDWheel`＋Tab 列表遍历）＋**搜索同 jar 坐实（用户勘正 2026-12-15，我前判「无迹」撤回）**：`qf`＝ItemGroup 13 枚枚举含 `search`/`search.png` 条目，`aqm` 法面 `enableRepeatEvents`＋`ArrayList`＋`contains/remove/clear/append`＝搜索过滤机制——**形制＝Category 分页签＋搜索同体出生** | Addon 另立项；**搜索面裁定＝暂不移植，可行性待证据钉**（前置盘点：各代文本输入控件面〔种子/改名编辑框先例逐代〕＋物品名来源面〔getItemName/翻译键〕＋键泵 focus 制式——难度实证后再裁做否） |
 | 瞬破 | 0.30 原生 | 案卷全时线 | 原生在位 | ✅ |
 
@@ -286,6 +286,11 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
   none＝仅 GATE 一点，皆＋零异常）即关账——目验面已由 b1.8-r04／pre4-r02／b1.8.1-r01／
   pre1-r01 四窗覆盖达标。余 **9 枚**＝weave 4（b1.8-pre2-131225／b1.9-pre1／pre2／pre3-1402）
   ＋none 5。
+- **5F-2 批全关账（2026-12-18，简化制批量窗）**：余 9 靶顺序实跑（各 240s）全过门＝
+  MATCH 9/9；weave 4 枚各三点 WROTE、none 5 枚各仅 GATE 一点 WROTE（咽喉/宿主类零触＝
+  原生过滤在位面自洽）；零异常 9/9；WROTE 类名与 registry 锚名逐靶对榫全中。
+  run-record 各靶入库（`integrations/attic/out/phase5f-<靶>-r01/`）。
+  **13 靶（weave 8＋none 5）＝5F-2 批收口**。遗留议题＝5F-2s（中立改钉 1.3.1 语义）在册待口令。
 
 ## 6 不做与边界
 
