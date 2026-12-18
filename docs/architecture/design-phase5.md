@@ -274,6 +274,12 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
   被击亦不怒，待实物取证钉形）。启动前置＝考古仓 1.3.1 创造中立面取证（attackEntityFrom/
   仇恨路逐调用方核）＋改钉裁定（pre5 形维持 or 1.3.1 形替换 or 双档）——**未裁定前现织入面
   （pre5 形）维持在册有效**。
+- **逐靶实跑窗关账（2026-12-18 起，用户裁定节奏＝逐枚开＋逐枚目验）**：
+  **b1.8.1＝r01 关账**——三点 WROTE（rv/tb/ul＝b1.8 家族同名混淆，形制对榫）零异常，
+  用户目验通过（基类怪中立＋生存零回归＋耐久，
+  [run-record](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.8.1-r01/run-record.md)）。
+  余 **10 枚**＝weave 5（b1.8-pre1-091357／b1.8-pre2-131225／b1.9-pre1／pre2／pre3-1402）
+  ＋none 5（b1.9-pre5／pre6／1.0.0-rc1／rc2-1656／1.0.0）。
 
 ## 6 不做与边界
 
