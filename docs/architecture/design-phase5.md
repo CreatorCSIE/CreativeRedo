@@ -231,8 +231,15 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
   (DDD)D 调用＋唯一 List getfield，体内已读 capField＝原生过滤在位＝不登；deleg＝咽喉类内
   `(LX;D)L<EP>;` 恰 1 INVOKEVIRTUAL 纯委托；mob 宿主＝`()LX;`＋恰 2 INVOKEVIRTUAL（deleg＋
   canEntityBeSeen(LX;)Z）＋16.0d；任一组候选≠1＝整层 miss 不登记）。
+- **中立忠实面（pre4 实跑窗目验 2026-12-18 录）**：中立语义边界＝**基类 EntityMob.findPlayerToAttack
+  主动索敌**（僵尸/骷髅/苦力怕等）。两类真源本就非中立、勿当缺陷——①子类覆写索敌（pre4 实物＝
+  bp 蜘蛛／ig 末影人／oz 蠹虫／vw 狼直调无过滤 deleg；pre5 真源同形＝原生也索敌创造玩家，洞穴蜘蛛
+  承蜘蛛）；②反击仇恨路 [EntityMob.attackEntityFrom L33-48](file:///E:/4k/github-projects/minecraft-verification-analysis/src-minecraft/src-minecraft-beta-1.9-pre5/net/minecraft/src/EntityMob.java#L33-L48)
+  `entityToAttack = 攻击者` 无旗标过滤＝创造打怪必被仇恨（免伤使伤害归零，苦力怕追爆同真源）。
+  本织入面两者皆零触＝同构忠实。
 - **冒烟**＝AnchorSmokeTest 扩 NEUTRAL 块＋containsMobHost（四键同面），24 锚全 PASS
-  （weave 8×2 点／none 5×1 点）。**余＝逐靶实跑窗**（验收＝创造态怪不主动索敌＋生存态索敌零回归）。
+  （weave 8×2 点／none 5×1 点）。**余＝逐靶实跑窗**（验收＝基类怪创造态不主动索敌＋
+  生存态索敌零回归；子类覆写与反击仇恨＝忠实面不在验收面）。
 - **样窗缺陷批（b1.8，2026-12-16）**——冒烟＝形状断言不覆盖栈效与循环落点，首跑窗方为真门：
   1. **r01＝GATE VerifyError**（`ul.a(ILkj;)V` 空栈 pop）：native 支 `IFEQ pass` 后栈已空却
      直接 CHECKCAST——1.3.1 母本 `ri.a(ILjv;)V@51-68` checkcast 前有第二 ALOAD，本仓漏写；
