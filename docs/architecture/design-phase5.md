@@ -280,6 +280,12 @@ temp/index/1.3.1 三表可取证）——后代增量，启动须先钉 1.3.1 �
   [run-record](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.8.1-r01/run-record.md)）。
   余 **10 枚**＝weave 5（b1.8-pre1-091357／b1.8-pre2-131225／b1.9-pre1／pre2／pre3-1402）
   ＋none 5（b1.9-pre5／pre6／1.0.0-rc1／rc2-1656／1.0.0）。
+  **b1.8-pre1-091357＝r01 关账**（三点 WROTE ru/tb/ul 零异常，用户目验通过，
+  [run-record](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f-b1.8-pre1-091357-r01/run-record.md)）。
+  **改判（用户 2026-12-18）＝余靶简化制**：逐窗目验取消，机器面核（weave＝三点 WROTE／
+  none＝仅 GATE 一点，皆＋零异常）即关账——目验面已由 b1.8-r04／pre4-r02／b1.8.1-r01／
+  pre1-r01 四窗覆盖达标。余 **9 枚**＝weave 4（b1.8-pre2-131225／b1.9-pre1／pre2／pre3-1402）
+  ＋none 5。
 
 ## 6 不做与边界
 
