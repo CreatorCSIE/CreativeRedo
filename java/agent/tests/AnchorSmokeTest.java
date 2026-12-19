@@ -32,8 +32,9 @@ public final class AnchorSmokeTest {
 		String[] ids = { "c0.30-c", "c0.30-s", "in-20091223-1459", "in-20100110", "in-20100130",
 				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3", "b1.6.6",
 				// 5F-0b 盘键组转正批（5G 窗四靶，mod 件＝用户裁定 2026-12-19）＋5F-0c 补腿
-				// ＋5F-0c3 降档（盘类未实装三靶盘面键 pendingRefs 留档＝RETARGET 不织）：
-				// expect＝INSTALL＋PLACE＋FLY(2)＋RETARGET（仅 0111 盘面在织）。
+				// ＋5F-0d 盘类实装（PickerScreen0122/1231 入 jar＋doOpen l2NewScreen 反射制式
+				// ＝三靶盘面 RETARGET 重登）。expect＝INSTALL＋RETARGET＋PLACE＋FLY(2)
+				// （1231 放置腿负事实不登＝4）。
 				"in-20091231-2255", "in-20100111-2210", "in-20100122", "in-20100124-2119",
 				// 5F-1 native 段（b1.8～1.0.0，strategy=L1-native）：只织 wear GATE＝expect 各 1。
 				// 补正批＝b1.8-pre1/pre2（version-index L374-377 在册原始行，初版漏列）。
@@ -48,7 +49,7 @@ public final class AnchorSmokeTest {
 		// 无 FLYMOVE＝各＋2（0130 7、0223 8）。
 		// 5F-2：前 8 枚（b1.8-pre1～pre4-1434）＋NEUTRAL＝各 2；pre5＋ 原生过滤在位＝不登保持 1。
 		int[] expect = { 0, 1, 0, 2, 7, 8, 11, 11, 12, 12, 12,
-				3, 5, 4, 4,
+				4, 5, 5, 5,
 				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");

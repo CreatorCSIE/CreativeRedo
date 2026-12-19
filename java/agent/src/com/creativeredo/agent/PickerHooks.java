@@ -69,7 +69,10 @@ public final class PickerHooks {
 			return;
 		}
 		anchor = a;
-		Object screen = new PickerScreen0110();
+		// 5F-0d：盘类按锚表 l2NewScreen 反射装载（壳族制式＝0110 谱复用 PickerScreen0110／
+		// b/i 壳＝PickerScreen0122／c/m 壳＝PickerScreen1231，src-5g 隔离编译树）。
+		// 硬编 0110 系 0122 窗实证炸点（VerifyError＝背包顶死），禁回退。
+		Object screen = Class.forName(a.l2NewScreen).getConstructor().newInstance();
 		display(mc, screen);
 		System.out.println("[CreativeRedo] " + versionKey + ": rebuilt picker opened ("
 				+ a.l2NewScreen + ")");

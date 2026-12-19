@@ -62,6 +62,21 @@ if ($c223.Count -lt 1) { throw 'CreativeContainer0223 classes missing' }
 & (Join-Path $JDK8 'java.exe') -cp "$asm;$toolOut" Relocate0223 $c223
 if ($LASTEXITCODE -ne 0) { throw 'Relocate0223 failed' }
 
+# --- 5G window picker shells (5F-0d): b/i (0122/0124-1) + c/m (1231) lineages. FQCN
+# collision b/i=0110 font, b/l=0130 font in the core stub tree -> isolated stubs-5g
+# (stubs-0223 precedent). Loaded at runtime via Class.forName(l2NewScreen) in doOpen.
+$stubs5g = Join-Path $root 'stubs-5g'
+$stub5gClasses = Join-Path $out 'stubs-5g'
+New-Item -ItemType Directory -Force $stub5gClasses | Out-Null
+$stub5gFiles = @(Get-ChildItem -Recurse -Filter *.java $stubs5g | ForEach-Object { $_.FullName })
+$stub5gFiles += @(Get-ChildItem -Recurse -Filter *.java (Join-Path $stubs 'org') | ForEach-Object { $_.FullName })
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -d $stub5gClasses $stub5gFiles
+if ($LASTEXITCODE -ne 0) { throw '5g stub javac failed' }
+$src5g = Join-Path $root 'src-5g'
+$files5g = @(Get-ChildItem -Recurse -Filter *.java $src5g | ForEach-Object { $_.FullName })
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp "$stub5gClasses;$classes" -d $classes $files5g
+if ($LASTEXITCODE -ne 0) { throw '5g picker javac failed' }
+
 # --- relocate Cr* classes: default package -> com/creativeredo/agent (signer collision, 3B window) ---
 # b1.7.3 jar 系 Mojang 签名件：同 loader 同默认包混装未签名 Cr* ＝ SecurityException
 # （本窗 LinkCheck 实证）。字节码层允许命名包跨包继承默认包 public 类，ASM 改挂即可。
