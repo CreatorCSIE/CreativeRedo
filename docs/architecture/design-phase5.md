@@ -290,6 +290,24 @@ slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新
   后续＝**5F-0f**（[design-5f0f-engine-indev.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-5f0f-engine-indev.md)
   引擎吸收 0124-1＝ghostSlot＋slotSubclassable）→ **5H**（[design-picker-engine.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-picker-engine.md)
   picker 表驱动吸收四叶）；0122/0124-1 手盘叶转对照组。
+- **5F-0f 收口（2026-12-19，引擎吸收 0124-1＝盘路数据化戒律首兑现）**：手盘叶语义全量入引擎，
+  r02 目验「**通过**」关账（一轮勘正＝5F-0e 坑族戒律前置红利，主体零返工）——① **ghostSlot 后端**
+  （`carriedBackend` 键）＝影子 (id,count)＋ghost Slot 喂基类 `l` 原生绘制路＋**全拦截点击**
+  （native 后端热键栏/窗外返 false 透传制式不可用＝基类态机是槽引用互换语义非 b1.8）；
+  ② **slotSubclassable:false 旁门**＝不产 Slot 壳（b/j final），原生槽直链＋每格 SupplyCell
+  （genInv `crIdx` 字段＋(I)V ctor 变体，-1＝cursorInv）槽号恒 0 双通道；③ **RETARGET 路换道**＝
+  `doOpen` engine:true 先行 ShellFactory（玩家库存 rebuildRefs 三跳自取，无 ENTRY 实参语境），
+  失败回落硬叶＝手盘转对照；④ 附带根修＝`invGetDec` 旧直调 `mStackCopy`（无包装代缺面＝NPE→
+  保守返共享母本）改 `copyStack` 复用；`allowUserInput`/`limit` 键改可选（初代容器无此面）；
+  ⑤ **坐标制式混用坑（r01 用户实测「在 gui 内也可丢弃生成掉落物」活证）**＝引擎 clickSink
+  入口已统一「绝对→面板相对」换算（indev 制式＝原生 isAtCursorPos 体内自减同式），ghostClick
+  窗外判形又按绝对 `left/top` 界撞相对坐标＝双重减偏移 ⇒ 盘内恒误判窗外落地；正解＝同仲裁链
+  **坐标空间单点换算、下游全用同一空间**（手盘叶无此患＝其判形用原始绝对坐标＋绝对界，两制
+  各自自洽——混抄才炸）。缺省零扰动面＝b1.6.6/0130/0223 锚无新键＝native 后端逐字节等价
+  （滑块门控只在 ghostSlot 单页开）；冒烟新增 rebuild ghostSlot 全键面断言分支，29 锚全 PASS。
+  run-record 落 [out/phase5f0f-in-20100124-2119-r01](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f0f-in-20100124-2119-r01/run-record.md)
+  （bug 窗）＋ [out/phase5f0f-in-20100124-2119-r02](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f0f-in-20100124-2119-r02/run-record.md)
+  （关账窗）。后续＝**5H**（picker 表驱动吸收 0110/0111/0122/1231 四叶）。
 
 ## 4 5D 议题池（在册不承诺）
 

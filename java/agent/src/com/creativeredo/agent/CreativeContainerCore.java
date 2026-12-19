@@ -42,8 +42,11 @@ public final class CreativeContainerCore {
 		Field fContSlots, fPlayerInv, fOpenCont, fCraftCont, fMcRender, fMcDispW, fMcDispH;
 		Field fStackCount, fStackId, fCarried, fSupplyList;
 		Field fSlotX, fSlotY, fSlotNum;
+		Field fCrIdx; // ghostSlot 旁门（5F-0f）：SupplyCell 壳 crIdx 字段（-1＝光标库存）
 		Method mAddSlot, mCarriedGet, mCarriedSet, mStackMax, mStackCopy;
 		Method mTexRect, mGradient, mDrawString, mGetTexture;
+		Method mInvGet, mInvSet; // ghostSlot 热键栏＝真实库存 IInventory 面直读写（5F-0f）
+		boolean ghostCursor; // containerRefs.carriedBackend=="ghostSlot"（缺省 false＝native 现行为）
 		String mcDispWName, mcDispHName, mcRenderName;
 		String tmFieldName, tmLoadName, tmLoadDesc;
 		String itemListOwner, itemListName;
@@ -76,7 +79,8 @@ public final class CreativeContainerCore {
 			java.util.Map<String, Object> gf = sub(cr, "guiFields");
 			fGuiWidth = field(guiCls, Anchor.fieldName((String) gf.get("width")));
 			fGuiHeight = field(guiCls, Anchor.fieldName((String) gf.get("height")));
-			fGuiAllow = field(guiCls, Anchor.fieldName((String) gf.get("allowUserInput")));
+			fGuiAllow = gf.get("allowUserInput") == null ? null
+					: field(guiCls, Anchor.fieldName((String) gf.get("allowUserInput"))); // 初代容器无此面（5F-0f）
 			fGuiScreenW = field(guiCls, Anchor.fieldName((String) gf.get("screenW")));
 			fGuiScreenH = field(guiCls, Anchor.fieldName((String) gf.get("screenH")));
 			fGuiMc = field(guiCls, Anchor.fieldName((String) gf.get("mc")));
@@ -138,6 +142,15 @@ public final class CreativeContainerCore {
 				int p = ref.indexOf('|');
 				itemListOwner = ref.substring(0, p);
 				itemListName = Anchor.fieldName(ref.substring(p + 1));
+			}
+			// 5F-0f（design-5f0f §2/§3）：初代容器代（0124-1）光标＝Slot 引用字段非栈面＋Slot 类
+			// final ⇒ ghostSlot 后端（影子 (id,count)＋ghost Slot 喂基类原生光标绘制路＋全拦截点击）
+			// ＋每格 SupplyCell 包装库存（crIdx 字段承载块索引）。缺省（无键）＝native＝零回归。
+			ghostCursor = "ghostSlot".equals(cr.get("carriedBackend"));
+			if (ghostCursor) {
+				java.util.Map<String, Object> im = sub(cr, "invMethods");
+				mInvGet = method(invCls, (String) im.get("get"));
+				mInvSet = method(invCls, (String) im.get("set"));
 			}
 		}
 
@@ -244,6 +257,11 @@ public final class CreativeContainerCore {
 		float scroll;
 		boolean dragging, prevDown, b18Skin = true;
 		int maxOffset;
+		// ghostSlot 后端影子面（5F-0f，手盘叶 CursorInv (id,count) 同制）：
+		// cursorInv＝crIdx=-1 壳实例（painter 读取载体）；ghost＝原生 Slot 实例写基类 carried 字段；
+		// hotbar＝真实玩家库存（RETARGET 语境 arg1，mInvGet/mInvSet 直读写）。
+		int carriedId, carriedCount;
+		Object cursorInv, ghost, hotbar;
 
 		State(Resolved r) {
 			this.r = r;
@@ -414,7 +432,10 @@ public final class CreativeContainerCore {
 					GL11.glBindTexture(TEX, tex);
 					r.mTexRect.invoke(gui, left, top, 0, 0, r.fGuiWidth.getInt(gui), r.fGuiHeight.getInt(gui));
 					// 滑块随背景层绘（Cr* 尾段 GL 态压暗教训，b1.8 GCC L159 同位）。
-					r.mTexRect.invoke(gui, left + 154, top + 17 + (int) (145.0F * s.scroll), 0, 208, 16, 16);
+					// ghostSlot 初代容器代单页不绘（叶制式＝轨道烘焙底图，5F-0f；native 门恒开＝零回归）。
+					if (!(r.ghostCursor && s.maxOffset == 0)) {
+						r.mTexRect.invoke(gui, left + 154, top + 17 + (int) (145.0F * s.scroll), 0, 208, 16, 16);
+					}
 					return;
 				} catch (Throwable t) {
 					s.b18Skin = false;
@@ -583,6 +604,9 @@ public final class CreativeContainerCore {
 			// miss⇒透传基类态机＝swap 语义泄漏（拾到别的块＋异块直替不删）。
 			x -= (r.fGuiScreenW.getInt(gui) - r.fGuiWidth.getInt(gui)) / 2;
 			y -= (r.fGuiScreenH.getInt(gui) - r.fGuiHeight.getInt(gui)) / 2;
+			if (r.ghostCursor) {
+				return ghostClick(s, gui, x, y, button); // 初代容器代全拦截（5F-0f §2——基类态机＝
+			}                                            // 槽引用互换语义非 b1.8，不可透传）
 			int hit = -1;
 			for (int k = 0; k < slots.size() && k < GRID; k++) {
 				Object slot = slots.get(k);
@@ -637,6 +661,172 @@ public final class CreativeContainerCore {
 		}
 	}
 
+	// ---- ghostSlot 后端（5F-0f design §2/§3，语义复刻手盘叶 r16 定版＝等价基准） ----
+
+	/** 全拦截点击仲裁（x/y 已换面板相对坐标）：供给格＝影子 infiniteClick／热键栏＝真实库存
+	 *  三分／窗内空点＝不动作／窗外＝光标落地（dropStack，r15 勘正制式）。恒返 true＝基类
+	 *  槽引用互换态机永不自触（CSLOT 守卫首插，ghost 恒占基类 carried 字段）。 */
+	@SuppressWarnings("unchecked")
+	private static boolean ghostClick(State s, Object gui, int x, int y, int button) throws Exception {
+		Resolved r = s.r;
+		java.util.List<Object> slots = (java.util.List<Object>) r.fContSlots.get(gui);
+		for (int k = 0; k < slots.size(); k++) {
+			Object slot = slots.get(k);
+			int sx = r.fSlotX.getInt(slot);
+			int sy = r.fSlotY.getInt(slot);
+			if (x >= sx && x < sx + 16 && y >= sy && y < sy + 16) {
+				if (k < GRID) {
+					ghostSupplyClick(s, k, button); // 块索引＝列表下标（槽号恒 0 双通道，r13 勘正）
+				} else {
+					ghostHotbarClick(s, r.fSlotNum.getInt(slot), button);
+				}
+				syncGhost(s);
+				return true;
+			}
+		}
+		// 窗外钉边界（r02 勘正，用户实测「gui 内也可丢弃」炸点）：x/y 入本法前已被 clickSink
+		// 换成面板相对坐标（indev 制式），越界判形＝直接撞 0..w/0..h——旧式再减 left/top＝
+		// 面板内相对坐标恒小于绝对偏移 ⇒ gui 内误判窗外落地（手盘叶无此患＝其用原始绝对坐标）。
+		int w = r.fGuiWidth.getInt(gui);
+		int h = r.fGuiHeight.getInt(gui);
+		if (s.carriedId > 0 && (x < 0 || x >= w || y < 0 || y >= h)) {
+			if (button == 0) {
+				PickerHooks.dropStack(s.mc, ghostStack(s, s.carriedCount));
+				s.carriedId = 0;
+				s.carriedCount = 0;
+			} else {
+				PickerHooks.dropStack(s.mc, ghostStack(s, 1));
+				s.carriedCount = s.carriedCount - 1;
+				if (s.carriedCount <= 0) {
+					s.carriedId = 0;
+				}
+			}
+			syncGhost(s);
+		}
+		return true;
+	}
+
+	/** 供给格＝0130 infiniteClick 同式（叶 supplyClick 复刻）：空光标拾 1（shift 满堆）／
+	 *  同 id 左 +1·右 −1／异 id 或空格＝丢弃光标（b1.8 创造盘语义）。 */
+	private static void ghostSupplyClick(State s, int slot, int button) throws Exception {
+		Resolved r = s.r;
+		Object shown = s.shown(slot);
+		boolean shift = Keyboard.isKeyDown(42) || Keyboard.isKeyDown(45);
+		int max = shown == null ? 64 : stackMax(r, shown);
+		if (s.carriedId > 0) {
+			if (shown != null && s.carriedId == r.fStackId.getInt(shown)) {
+				if (button == 0) {
+					s.carriedCount = shift || s.carriedCount >= max ? max : s.carriedCount + 1;
+				} else if (s.carriedCount <= 1) {
+					s.carriedId = 0;
+					s.carriedCount = 0;
+				} else {
+					s.carriedCount = s.carriedCount - 1;
+				}
+			} else {
+				s.carriedId = 0; // 异 id 或空格＝丢弃光标（GCC L47-48）
+				s.carriedCount = 0;
+			}
+		} else if (shown != null && button == 0) {
+			s.carriedId = r.fStackId.getInt(shown);
+			s.carriedCount = shift ? max : 1;
+		}
+	}
+
+	/** 热键栏＝真实库存 a/b 面直读写（叶 hotbarClick 复刻，r10/r12 勘正链语义全收）：光标非空
+	 *  左键三分（空格落栈释放／同 id 合并余量留光标／异 id 或满堆换栈）／右单个（异 id 占格
+	 *  不动作防毁栈）；光标空拾起（左整栈／右拆 1）。 */
+	private static void ghostHotbarClick(State s, int slot, int button) throws Exception {
+		Resolved r = s.r;
+		if (s.hotbar == null) {
+			return;
+		}
+		int max = 64; // 本代无 max 法面＝供给全方块上限齐 64（stackMax 缺省路同值）
+		if (s.carriedId > 0) {
+			if (button == 0) {
+				Object cur = r.mInvGet.invoke(s.hotbar, Integer.valueOf(slot));
+				if (cur == null) {
+					r.mInvSet.invoke(s.hotbar,
+							new Object[] { Integer.valueOf(slot), ghostStack(s, s.carriedCount) });
+					s.carriedId = 0;
+					s.carriedCount = 0; // 空格＝放置即释放（b1.8/0130 态机同款）
+					return;
+				}
+				int id = r.fStackId.getInt(cur);
+				int n = r.fStackCount.getInt(cur);
+				if (id == s.carriedId && n < max) {
+					int move = s.carriedCount < max - n ? s.carriedCount : max - n; // 同 id＝合并
+					r.fStackCount.setInt(cur, n + move); // （余量留光标，非交换＝r12 勘正）
+					s.carriedCount = s.carriedCount - move;
+					if (s.carriedCount <= 0) {
+						s.carriedId = 0;
+					}
+				} else {
+					r.mInvSet.invoke(s.hotbar,
+							new Object[] { Integer.valueOf(slot), ghostStack(s, s.carriedCount) });
+					s.carriedId = id; // 异 id（或同 id 满堆）＝换栈（putStacks 互换语义）
+					s.carriedCount = n;
+				}
+			} else {
+				Object cur = r.mInvGet.invoke(s.hotbar, Integer.valueOf(slot));
+				if (cur != null && r.fStackId.getInt(cur) != s.carriedId) {
+					return; // 异 id 占格＝不动作防毁栈
+				}
+				if (cur != null && r.fStackCount.getInt(cur) < max) {
+					r.fStackCount.setInt(cur, r.fStackCount.getInt(cur) + 1);
+				} else if (cur == null) {
+					r.mInvSet.invoke(s.hotbar,
+							new Object[] { Integer.valueOf(slot), ghostStack(s, 1) });
+				} else {
+					return;
+				}
+				s.carriedCount = s.carriedCount - 1;
+				if (s.carriedCount <= 0) {
+					s.carriedId = 0;
+				}
+			}
+			return;
+		}
+		Object cur = r.mInvGet.invoke(s.hotbar, Integer.valueOf(slot));
+		if (cur == null) {
+			return;
+		}
+		if (button == 0 || r.fStackCount.getInt(cur) <= 1) {
+			s.carriedId = r.fStackId.getInt(cur);
+			s.carriedCount = r.fStackCount.getInt(cur);
+			r.mInvSet.invoke(s.hotbar, new Object[] { Integer.valueOf(slot), null });
+		} else {
+			s.carriedId = r.fStackId.getInt(cur);
+			s.carriedCount = 1;
+			r.fStackCount.setInt(cur, r.fStackCount.getInt(cur) - 1);
+		}
+	}
+
+	/** 影子态→新栈（禁共享母本＝0130 r02 增数根修同戒；stackCtorId (I)V＝(id,1) 再写 count）。 */
+	static Object ghostStack(State s, int count) throws Exception {
+		Object st = s.r.stackCtorId.newInstance(Integer.valueOf(s.carriedId));
+		s.r.fStackCount.setInt(st, count);
+		return st;
+	}
+
+	/** ghost Slot 喂基类原生光标绘制路（叶 syncGhost 复刻，r09 实证制式）：carried 字段
+	 *  （锚 l）恒 ghost 占位／光标空＝null；ghost.d＝cursorInv 不匹配任何真实槽 ⇒ 供给格恒全显。 */
+	static void syncGhost(State s) {
+		try {
+			if (s.carriedId > 0) {
+				if (s.ghost == null) {
+					s.ghost = s.r.slotCtor.newInstance(new Object[] {
+							s.gui, s.cursorInv, Integer.valueOf(0), Integer.valueOf(0), Integer.valueOf(0) });
+				}
+				s.r.fCarried.set(s.gui, s.ghost);
+			} else {
+				s.r.fCarried.set(s.gui, null);
+			}
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] engine syncGhost FAILED: " + t);
+		}
+	}
+
 	/** 关屏（GCC 尾段＋Cr* 教训）：光标归零、openContainer 复位，不走基类 h() 丢弃路。 */
 	static void onClose(Object gui) {
 		State s = state(gui);
@@ -644,6 +834,8 @@ public final class CreativeContainerCore {
 			return;
 		}
 		try {
+			s.carriedId = 0; // ghostSlot 影子清零（native 代恒 0＝零扰动，5F-0f）
+			s.carriedCount = 0;
 			s.setCarried(null);
 			if (s.r.fOpenCont != null && s.r.fCraftCont != null) {
 				s.r.fOpenCont.set(s.player, s.r.fCraftCont.get(s.player));
@@ -656,6 +848,10 @@ public final class CreativeContainerCore {
 	// ---- Inventory 壳回调 ----
 
 	static int invSize(Object inv) {
+		State s = state(inv);
+		if (s != null && s.r.fCrIdx != null) {
+			return 1; // SupplyCell/CursorInv＝单格包装（叶同制，5F-0f）
+		}
 		return GRID; // 供给面恒 72 槽（两代 SupplyInv.a() 同值）
 	}
 
@@ -663,6 +859,20 @@ public final class CreativeContainerCore {
 		State s = state(inv);
 		if (s == null) {
 			return null;
+		}
+		if (s.r.fCrIdx != null) {
+			// ghostSlot 旁门（5F-0f）：槽号恒 0 制式下块索引走 crIdx 字段（-1＝光标库存——
+			// a(0) 按影子态造新栈，painter 原生光标路读取载体；写面 invSet 吞＝真身在 (id,count)）。
+			try {
+				int idx = s.r.fCrIdx.getInt(inv);
+				if (idx < 0) {
+					return s.carriedId > 0 ? ghostStack(s, s.carriedCount) : null;
+				}
+				Object cell = idx < s.items.size() ? s.items.get(idx) : null;
+				return cell == null ? null : copyStack(s.r, cell);
+			} catch (Throwable t) {
+				return null;
+			}
 		}
 		Object shown = s.shown(slot);
 		if (shown == null) {
@@ -684,13 +894,33 @@ public final class CreativeContainerCore {
 		if (s == null) {
 			return null;
 		}
-		Object shown = s.shown(slot);
+		Object shown;
+		if (s.r.fCrIdx != null) {
+			// ghostSlot 旁门（5F-0f）：crIdx 承载块索引；光标库存（-1）＝影子栈（count 参吞，
+			// 叶 CursorInv.a(II) 同制）。
+			int idx;
+			try {
+				idx = s.r.fCrIdx.getInt(inv);
+			} catch (Throwable t) {
+				return null;
+			}
+			if (idx < 0) {
+				try {
+					return s.carriedId > 0 ? ghostStack(s, s.carriedCount) : null;
+				} catch (Throwable t) {
+					return null;
+				}
+			}
+			shown = idx < s.items.size() ? s.items.get(idx) : null;
+		} else {
+			shown = s.shown(slot);
+		}
 		if (shown == null) {
 			return null;
 		}
 		try {
-			Object copy = s.r.mStackCopy.invoke(shown);
-			s.r.fStackCount.setInt(copy, count); // 无限取给（0223 SupplyInv.a(II) 同式）
+			Object copy = copyStack(s.r, shown); // mStackCopy 缺面代（无包装代）走 stackCtorId——
+			s.r.fStackCount.setInt(copy, count); // 旧直调 mStackCopy＝NPE 漏共享母本（5F-0f 根修）
 			return copy;
 		} catch (Throwable t) {
 			return shown;

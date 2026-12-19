@@ -606,6 +606,80 @@ public final class AnchorSmokeTest {
 						ok = false;
 					}
 				}
+				// 5F-0f：rebuild ghostSlot 引擎靶（0124-1）全键面断言——薄壳直链面＝guiContainer 无参
+				// ctor／原生 Slot ctor（final 旁门＝直链非继承）／bg-fg 钩／a-i-j 字段／基座 c-d-b-g／
+				// slotFields／IInventory 五法表／ItemStack 双 ctor＋a-c 字段／绘制三通道。
+				if (a.l2ContainerRefs != null && Boolean.TRUE.equals(a.l2ContainerRefs.get("engine"))) {
+					Map<String, Object> cr = a.l2ContainerRefs;
+					String gc = (String) cr.get("guiContainer");
+					String sc = (String) cr.get("slotClass");
+					String ii = (String) cr.get("invIface");
+					String stk = (String) cr.get("stackClass");
+					String blk = (String) cr.get("blockClass");
+					String[] cls = { gc, sc, ii, stk, blk };
+					for (String cn : cls) {
+						if (cn != null && jf.getEntry(cn + ".class") == null) {
+							fail(a.version, "L2 ghost engine class absent: " + cn);
+							ok = false;
+						}
+					}
+					if (!methodExists(jf, new Anchor.MethodRef(gc + "|<init>|()V"))
+							|| !methodExists(jf, new Anchor.MethodRef(
+									sc + "|<init>|" + (String) cr.get("slotCtorDesc")))) {
+						fail(a.version, "L2 ghost engine ctors absent: " + gc + "()V/" + sc + "."
+								+ cr.get("slotCtorDesc"));
+						ok = false;
+					}
+					if (!methodExists(jf, mref(gc, (String) cr.get("bgHook")))
+							|| !methodExists(jf, mref(gc, (String) cr.get("fgHook")))) {
+						fail(a.version, "L2 ghost engine hooks absent: " + gc + "." + cr.get("bgHook")
+								+ "/" + cr.get("fgHook"));
+						ok = false;
+					}
+					if (!fieldExists(jf, gc, "a", "I") || !fieldExists(jf, gc, "i", "I")
+							|| !fieldExists(jf, gc, "j", "Ljava/util/List;")) {
+						fail(a.version, "L2 ghost engine gui a/i/j absent: " + gc);
+						ok = false;
+					}
+					Map<String, Object> gf = (Map<String, Object>) cr.get("guiFields");
+					String[] mcs = splitNameDesc((String) gf.get("mc"));
+					String[] swf = splitNameDesc((String) gf.get("screenW"));
+					String[] shf = splitNameDesc((String) gf.get("screenH"));
+					String[] fft = splitNameDesc((String) gf.get("font"));
+					String pb = a.l2PickerBase; // screenW/H/mc/font 声明面＝基座 b/i（field() 沿链可及）
+					if (!fieldExists(jf, pb, mcs[0], mcs[1]) || !fieldExists(jf, pb, swf[0], swf[1])
+							|| !fieldExists(jf, pb, shf[0], shf[1]) || !fieldExists(jf, pb, fft[0], fft[1])) {
+						fail(a.version, "L2 ghost engine base fields absent: " + pb);
+						ok = false;
+					}
+					Map<String, Object> sf = (Map<String, Object>) cr.get("slotFields");
+					for (Object fd : sf.values()) {
+						String[] fs = splitNameDesc((String) fd);
+						if (!fieldExists(jf, sc, fs[0], fs[1])) {
+							fail(a.version, "L2 ghost engine slot field absent: " + sc + "." + fs[0]);
+							ok = false;
+						}
+					}
+					Map<String, Object> im = (Map<String, Object>) cr.get("invMethods");
+					for (Object md : im.values()) {
+						if (!methodExists(jf, mref(ii, (String) md))) {
+							fail(a.version, "L2 ghost engine invMethod absent: " + ii + "." + md);
+							ok = false;
+						}
+					}
+					if (!methodExists(jf, new Anchor.MethodRef(stk + "|<init>|(I)V"))
+							|| !methodExists(jf, new Anchor.MethodRef(stk + "|<init>|(L" + blk + ";I)V"))
+							|| !fieldExists(jf, stk, "a", "I") || !fieldExists(jf, stk, "c", "I")) {
+						fail(a.version, "L2 ghost engine stack face absent: " + stk);
+						ok = false;
+					}
+					if (!methodExists(jf, refOf((String) cr.get("guiTexRect")))
+							|| !methodExists(jf, refOf((String) cr.get("guiGradient")))
+							|| !methodExists(jf, refOf((String) cr.get("guiDrawString")))) {
+						fail(a.version, "L2 ghost engine draw channels absent");
+						ok = false;
+					}
+				}
 			}
 		} finally {
 			jf.close();

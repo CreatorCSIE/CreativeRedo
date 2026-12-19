@@ -69,6 +69,21 @@ public final class PickerHooks {
 			return;
 		}
 		anchor = a;
+		// 5F-0f（design-5f0f §5）：containerRefs.engine==true＝RETARGET 路换道——ShellFactory
+		// 运行时薄壳（盘语义全住引擎＋锚表，玩家库存＝rebuildRefs 三跳自取，无 ENTRY 实参语境）；
+		// 失败返 null 才落 l2NewScreen 硬叶（手盘 PickerScreen0124＝对照组，同 0130 编译盘待遇）。
+		if (a.l2ContainerRefs != null && Boolean.TRUE.equals(a.l2ContainerRefs.get("engine"))) {
+			Object pInv = playerInventory(mc);
+			if (pInv != null) {
+				Object shell = ShellFactory.open(mc, pInv, a);
+				if (shell != null) {
+					display(mc, shell);
+					System.out.println("[CreativeRedo] " + versionKey + ": engine container opened (RETARGET)");
+					return;
+				}
+			}
+			System.out.println("[CreativeRedo] " + versionKey + ": engine FAILED, leaf fallback");
+		}
 		// 5F-0d：盘类按锚表 l2NewScreen 反射装载（壳族制式＝0110 谱复用 PickerScreen0110／
 		// b/i 壳＝PickerScreen0122／c/m 壳＝PickerScreen1231，src-5g 隔离编译树）。
 		// 硬编 0110 系 0122 窗实证炸点（VerifyError＝背包顶死），禁回退。

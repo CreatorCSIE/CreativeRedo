@@ -39,10 +39,34 @@ public final class ShellFactory {
 			Class<?>[] sh = shells(a, loader, cr);
 			CreativeContainerCore.Resolved r = resolved(a, loader);
 			CreativeContainerCore.State s = CreativeContainerCore.newState(r);
-			Object inv = sh[3].newInstance();
 			Object container = null;
+			Object inv = null;
 			Object gui;
-			if (containerShim(sh)) {
+			if (r.ghostCursor) {
+				// 5F-0f 初代容器代装配（design §2/§3，叶 PickerScreen0124 r16 同制）：Slot final＝
+				// 原生 b/j 直链＋每格 SupplyCell 包装库存（槽号恒 0＝绕 painter 盔甲占位支）；
+				// 热键栏 9 槽＝真实玩家库存（RETARGET 语境 arg1）直挂槽号 0-8；cursorInv（crIdx=-1）
+				// 经 finishOpen 登记＝ghost Slot 惰性建于首次 syncGhost（Core 侧）。
+				r.fCrIdx = sh[3].getField("crIdx");
+				gui = sh[0].getConstructor(r.invCls).newInstance(arg1);
+				Constructor<?> cell = sh[3].getConstructor(int.class);
+				for (int row = 0; row < 9; row++) {
+					for (int col = 0; col < 8; col++) {
+						Object c1 = cell.newInstance(Integer.valueOf(col + row * 8));
+						CreativeContainerCore.bind(c1, s);
+						CreativeContainerCore.addSlot(r, gui, r.slotCtor.newInstance(new Object[] { gui, c1,
+								Integer.valueOf(0), Integer.valueOf(8 + col * 18), Integer.valueOf(18 + row * 18) }));
+					}
+				}
+				for (int i = 0; i < 9; i++) {
+					CreativeContainerCore.addSlot(r, gui, r.slotCtor.newInstance(new Object[] { gui, arg1,
+							Integer.valueOf(i), Integer.valueOf(8 + i * 18), Integer.valueOf(184) }));
+				}
+				inv = cell.newInstance(Integer.valueOf(-1));
+				s.cursorInv = inv;
+				s.hotbar = arg1;
+			} else if (containerShim(sh)) {
+				inv = sh[3].newInstance();
 				container = sh[1].newInstance();
 				for (int row = 0; row < 9; row++) {
 					for (int col = 0; col < 8; col++) {
@@ -59,6 +83,7 @@ public final class ShellFactory {
 			} else {
 				// 无包装代（0130/0223，本窗 javap）：槽表宿主＝GuiContainer 本身（j:List raw add）、
 				// slotCtor 首参＝guiContainer、arg1＝玩家库存（ENTRY F2 链换发）＝热键栏宿主。
+				inv = sh[3].newInstance();
 				gui = sh[0].getConstructor(r.invCls).newInstance(arg1);
 				for (int row = 0; row < 9; row++) {
 					for (int col = 0; col < 8; col++) {
@@ -107,14 +132,18 @@ public final class ShellFactory {
 		String contSup = (String) cr.get("containerClass");
 		String slotSup = (String) cr.get("slotClass");
 		String invSup = (String) cr.get("invIface");
+		// 5F-0f 旁门（design §3）：slotSubclassable:false（初代容器 b/j＝final 类）＝不产 Slot 壳
+		// （open 直链原生 ctor），Inv 壳加 crIdx 字段＋(I)V ctor 变体（每格 SupplyCell 包装库存）；
+		// 缺省（无键）＝现行为逐字节等价。
+		boolean slotSub = !Boolean.FALSE.equals(cr.get("slotSubclassable"));
 		byte[] guiB = genGui(base + "$Gui", guiSup, contSup, (String) cr.get("invIface"), cr);
 		byte[] contB = contSup == null ? null : genContainer(base + "$Container", contSup, cr);
-		byte[] slotB = genSlot(base + "$Slot", slotSup, cr);
-		byte[] invB = genInv(base + "$Inv", invSup, cr);
+		byte[] slotB = slotSub ? genSlot(base + "$Slot", slotSup, cr) : null;
+		byte[] invB = genInv(base + "$Inv", invSup, cr, !slotSub);
 		c = new Class<?>[] {
 				define(loader, base + "$Gui", guiB),
 				contB == null ? null : define(loader, base + "$Container", contB),
-				define(loader, base + "$Slot", slotB),
+				slotB == null ? null : define(loader, base + "$Slot", slotB),
 				define(loader, base + "$Inv", invB) };
 		CACHE.put(a.version, c);
 		return c;
@@ -328,13 +357,29 @@ public final class ShellFactory {
 		return cw.toByteArray();
 	}
 
-	/** Inventory 壳：invMethods 表逐法转发（size/get/getDec/set）＋常量面（name/limit/useable/changed）。 */
-	private static byte[] genInv(String name, String sup, Map<String, Object> cr) {
+	/** Inventory 壳：invMethods 表逐法转发（size/get/getDec/set）＋常量面（name/limit/useable/changed）。
+	 *  withIdx（5F-0f ghostSlot 旁门）＝加 public crIdx 字段＋(I)V ctor（每格 SupplyCell 包装库存：
+	 *  idx=块下标，-1=光标库存；Core.invGet/invGetDec 按字段路由）。 */
+	private static byte[] genInv(String name, String sup, Map<String, Object> cr, boolean withIdx) {
 		Map<String, Object> im = (Map<String, Object>) cr.get("invMethods");
 		String stack = (String) cr.get("stackClass");
 		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
 		cw.visit(50, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, name, null, "java/lang/Object",
 				new String[] { sup });
+		if (withIdx) {
+			// ASM 纪律：字段先于方法。
+			cw.visitField(Opcodes.ACC_PUBLIC, "crIdx", "I", null, null).visitEnd();
+			MethodVisitor ci = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
+			ci.visitCode();
+			ci.visitVarInsn(Opcodes.ALOAD, 0);
+			ci.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+			ci.visitVarInsn(Opcodes.ALOAD, 0);
+			ci.visitVarInsn(Opcodes.ILOAD, 1);
+			ci.visitFieldInsn(Opcodes.PUTFIELD, name, "crIdx", "I");
+			ci.visitInsn(Opcodes.RETURN);
+			ci.visitMaxs(0, 0);
+			ci.visitEnd();
+		}
 		MethodVisitor ctor = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
 		ctor.visitCode();
 		ctor.visitVarInsn(Opcodes.ALOAD, 0);
@@ -362,14 +407,16 @@ public final class ShellFactory {
 		mv.visitInsn(Opcodes.ARETURN);
 		mv.visitMaxs(0, 0);
 		mv.visitEnd();
-		// limit → 64
-		m = split((String) im.get("limit"));
-		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
-		mv.visitCode();
-		mv.visitIntInsn(Opcodes.BIPUSH, 64);
-		mv.visitInsn(Opcodes.IRETURN);
-		mv.visitMaxs(0, 0);
-		mv.visitEnd();
+		// limit → 64（初代容器 a/b 五法无此面＝表驱动裁剪，5F-0f；changed/useable 同例在册）
+		if (im.get("limit") != null) {
+			m = split((String) im.get("limit"));
+			mv = cw.visitMethod(Opcodes.ACC_PUBLIC, m[0], m[1], null, null);
+			mv.visitCode();
+			mv.visitIntInsn(Opcodes.BIPUSH, 64);
+			mv.visitInsn(Opcodes.IRETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+		}
 		// changed/useable＝beta 代法面（indev IInventory 六法无此二＝表驱动裁剪，本窗 javap a/b 实证）
 		if (im.get("changed") != null) {
 			m = split((String) im.get("changed"));

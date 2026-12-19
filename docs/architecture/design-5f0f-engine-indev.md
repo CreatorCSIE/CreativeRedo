@@ -1,6 +1,8 @@
 # design-5f0f — 引擎吸收 0124-1（初代容器 profile：ghostSlot 光标＋Slot 非 final 旁门）
 
-> 状态：**草案（用户裁定 2026-12-19 立项：「先吸收 0124-1 的两个选项，连 picker profile 一起立项」）**。
+> 状态：**已实施关账（用户裁定 2026-12-19 立项；r01 窗发现盘内误丢坑（§2 坐标制式补录＝案卷 §3c
+> 5F-0f 条⑤），r02 修复目验「通过」＝in-20100124-2119 引擎化转正；run-record 落
+> integrations/attic/out/phase5f0f-in-20100124-2119-r01／-r02）**。
 > 上位案卷＝[design-container-engine.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-container-engine.md)（本卷＝其 §3 键表＋§2.1 壳型的增量，不推翻既有两 profile）；
 > 语义戒律＝AGENTS.md「盘严格语义一致」「代际盘语义」（0124 起＝container 语义）；
 > 实物基线＝5F-0e 批本窗 javap 全案（[drafts/5g/PROGRESS.md](file:///e:/4k/github-projects/CreativeRedo/drafts/5g/PROGRESS.md)＋锚
