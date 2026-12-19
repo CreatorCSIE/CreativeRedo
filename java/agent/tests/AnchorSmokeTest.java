@@ -31,6 +31,9 @@ public final class AnchorSmokeTest {
 				: System.getenv("APPDATA") + File.separator + ".betacraft" + File.separator + "versions";
 		String[] ids = { "c0.30-c", "c0.30-s", "in-20091223-1459", "in-20100110", "in-20100130",
 				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3", "b1.6.6",
+				// 5F-0b 盘键组转正批（5G 窗四靶，mod 件＝用户裁定 2026-12-19）：expect 各 2＝
+				// INSTALL（主类 <init>）＋RETARGET（控制器开屏法）。
+				"in-20091231-2255", "in-20100111-2210", "in-20100122", "in-20100124-2119",
 				// 5F-1 native 段（b1.8～1.0.0，strategy=L1-native）：只织 wear GATE＝expect 各 1。
 				// 补正批＝b1.8-pre1/pre2（version-index L374-377 在册原始行，初版漏列）。
 				"b1.8-pre1-091357", "b1.8-pre2-131225",
@@ -44,6 +47,7 @@ public final class AnchorSmokeTest {
 		// 无 FLYMOVE＝各＋2（0130 7、0223 8）。
 		// 5F-2：前 8 枚（b1.8-pre1～pre4-1434）＋NEUTRAL＝各 2；pre5＋ 原生过滤在位＝不登保持 1。
 		int[] expect = { 0, 1, 0, 2, 7, 8, 11, 11, 12, 12, 12,
+				2, 2, 2, 2,
 				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
@@ -566,10 +570,94 @@ public final class AnchorSmokeTest {
 					}
 				}
 			}
+			// 5F-0b 盘键组全键面（rebuild 形制）。
+			if ("rebuild".equals(a.l2Mode) && a.l2RebuildRefs != null) {
+				boolean[] okr = { ok };
+				verifyPickerRefs(jf, a, okr);
+				ok = okr[0];
+			}
 		} finally {
 			jf.close();
 		}
 		return ok;
+	}
+
+	/** 5F-0b：rebuild 形制盘键组全键断言（库存链/图标链/纹理通道/光照/基座成员面）——
+	 *  由 verifyL2 末尾调用，失败自记 fail。 */
+	private static void verifyPickerRefs(JarFile jf, Anchor a, boolean[] ok) throws Exception {
+		Map<String, Object> rr = a.l2RebuildRefs;
+		String[] wf = splitNameDesc((String) rr.get("worldField"));
+		if (!fieldExists(jf, a.mainClass, wf[0], wf[1])) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 worldField absent: " + a.mainClass + "." + wf[0]);
+		}
+		String wCls = wf[1].substring(1, wf[1].length() - 1);
+		String[] pf = splitNameDesc((String) rr.get("playerField"));
+		if (!fieldExists(jf, wCls, pf[0], pf[1])) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 playerField absent: " + wCls + "." + pf[0]);
+		}
+		String pCls = (String) rr.get("playerClass");
+		String[] invf = splitNameDesc((String) rr.get("inventoryField"));
+		if (pCls == null || !fieldExists(jf, pCls, invf[0], invf[1])) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 inventoryField absent: " + pCls + "." + invf[0]);
+		}
+		String invCls = (String) rr.get("inventoryClass");
+		String[] saf = splitNameDesc((String) rr.get("stackArrayField"));
+		String[] sef = splitNameDesc((String) rr.get("selectedField"));
+		if (invCls == null || !fieldExists(jf, invCls, saf[0], saf[1])
+				|| !fieldExists(jf, invCls, sef[0], sef[1])) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 inventory fields absent: " + invCls);
+		}
+		String stk = (String) rr.get("stackClass");
+		if (stk == null || jf.getEntry(stk + ".class") == null
+				|| !methodExists(jf, new Anchor.MethodRef(
+						stk + "|<init>|" + (String) rr.get("stackCtorDesc")))) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 stack class/ctor absent: " + stk);
+		}
+		String blk = (String) rr.get("blockClass");
+		String[] bid = splitNameDesc((String) rr.get("blockIdField"));
+		String[] baf = splitNameDesc((String) rr.get("blockArrayField"));
+		if (blk == null || jf.getEntry(blk + ".class") == null
+				|| !fieldExists(jf, blk, bid[0], bid[1])
+				|| !fieldExists(jf, blk, baf[0], baf[1])) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 block id/array absent: " + blk);
+		}
+		String rb = (String) rr.get("renderBlocksClass");
+		String ic = (String) rr.get("iconsClass");
+		String[] icf = splitNameDesc((String) rr.get("iconsField"));
+		if (rb == null || ic == null || jf.getEntry(rb + ".class") == null
+				|| !fieldExists(jf, ic, icf[0], icf[1])
+				|| !methodExists(jf, new Anchor.MethodRef(rb + "|<init>|(L" + ic + ";)V"))
+				|| !methodExists(jf, mref(rb, (String) rr.get("iconDrawMethod")))) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 renderBlocks/icons chain absent: " + rb + "/" + ic);
+		}
+		String[] tmf = splitNameDesc((String) rr.get("tmField"));
+		if (!fieldExists(jf, a.mainClass, tmf[0], tmf[1])
+				|| !methodExists(jf, mref(tmf[1].substring(1, tmf[1].length() - 1),
+						(String) rr.get("tmLoadMethod")))) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 tm channel absent: " + a.mainClass + "." + tmf[0]);
+		}
+		String rh = (String) rr.get("renderHelperClass");
+		if (rh == null || !methodExists(jf, mref(rh, (String) rr.get("lightOnMethod")))
+				|| !methodExists(jf, mref(rh, (String) rr.get("lightOffMethod")))) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 renderHelper absent: " + rh);
+		}
+		Anchor.MethodRef[] bm = {
+				mref(a.l2PickerBase, "a:(II)V"),
+				new Anchor.MethodRef(a.l2PickerBase + "|a|(III)V"),
+				new Anchor.MethodRef(a.l2PickerBase + "|a|(CI)V"),
+				new Anchor.MethodRef(a.l2PickerBase + "|a|(L" + a.mainClass + ";II)V"),
+		};
+		for (Anchor.MethodRef m : bm) {
+			if (!methodExists(jf, m)) {
+				AnchorSmokeTest.ok_fail(ok, a, "L2 pickerBase member absent: " + m.owner + "."
+						+ m.name + m.desc);
+			}
+		}
+	}
+
+	static void ok_fail(boolean[] ok, Anchor a, String msg) {
+		ok[0] = false;
+		fail(a.version, msg);
 	}
 
 	/** TARGET 门对：法体内 `instanceof <creative>` 后紧邻 IFNE（@428 形态；@103 系 IFEQ 不算）。 */

@@ -1,0 +1,79 @@
+{
+ "version": "in-20100124-2119",
+ "indexState": "已丢失，mod 件转正（用户裁定 2026-12-19：项目定位包含高仿件）",
+ "jarFile": "in-20100124-2119",
+ "jarSha1": "3E2763615B4EFA0A35A5E03428FB4CD77A83672F",
+ "era": "indev",
+ "strategy": "allocateInstance+manualFields",
+ "layers": {
+  "L1": {
+   "mainClass": "net/minecraft/client/d",
+   "controllerBase": "net/minecraft/client/c/a",
+   "creativeClass": "net/minecraft/client/c/c",
+   "survivalClass": "net/minecraft/client/c/b",
+   "creativeCtor": false,
+   "ctorDesc": "(Lnet/minecraft/client/d;)V",
+   "mainControllerField": "a:Lnet/minecraft/client/c/a;",
+   "baseMcField": "a:Lnet/minecraft/client/d;",
+   "flagField": "b:Z",
+   "manualFields": [
+    "c:Lnet/minecraft/a/a/b;=null"
+   ],
+   "hurtChain": "survivalWorld",
+   "hudMethod": "e:()Z",
+   "injectMethods": [
+    "net/minecraft/client/d|<init>|(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"
+   ],
+   "instanceofCreative": {
+    "creative": 3
+   },
+   "notes": "0124-2119 mod 还原件（索引 L183 已丢失行；初始小屋首现代）。与 0122 全同名制（簇 B 内零字母漂移＝PROGRESS §2 钉形结论）。era 豁免同 0110：TARGET/click/dmg四键不登；placeRefs/flyRefs 后批扩登。"
+  },
+  "L2": {
+   "available": true,
+   "mode": "rebuild",
+   "pickerBase": "net/minecraft/client/b/i",
+   "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/b/i;)V",
+   "retargetMethod": "net/minecraft/client/c/c|a|()V",
+   "shapeHost": "net/minecraft/client/c/c|a|()V",
+   "shapeNew": "net/minecraft/client/b/s",
+   "supplyList": "net/minecraft/client/k.a:Ljava/util/List;",
+   "rebuildRefs": {
+    "worldField": "d:Lnet/minecraft/a/a/f;",
+    "playerField": "w:Lnet/minecraft/a/b/c;",
+    "playerClass": "net/minecraft/a/b/c/a",
+    "inventoryClass": "net/minecraft/a/b/c/b",
+    "inventoryField": "M:Lnet/minecraft/a/b/c/b;",
+    "stackArrayField": "a:[Lnet/minecraft/a/d/e;",
+    "selectedField": "b:I",
+    "stackClass": "net/minecraft/a/d/e",
+    "stackCtorDesc": "(I)V",
+    "blockClass": "net/minecraft/a/a/a/p",
+    "blockIdField": "am:I",
+    "blockArrayField": "d:[Lnet/minecraft/a/a/a/p;",
+    "renderBlocksClass": "net/minecraft/client/a/e",
+    "iconsClass": "net/minecraft/client/a/c",
+    "iconsField": "a:Lnet/minecraft/client/a/c;",
+    "iconDrawMethod": "a:(Lnet/minecraft/a/a/a/p;)V",
+    "tmField": "m:Lnet/minecraft/client/a/i;",
+    "tmLoadMethod": "a:(Ljava/lang/String;)I",
+    "terrainPath": "/terrain.png",
+    "renderHelperClass": "net/minecraft/client/c",
+    "lightOnMethod": "b:()V",
+    "lightOffMethod": "a:()V"
+   },
+   "newScreen": "com.creativeredo.agent.PickerScreen0122",
+   "notes": "重建（b/i 壳族，同 0122 逐键同名）：c/c.a()V new b/s(La/b;)V→d.a(b/i)V；库存链 mc.d(a/a/f)→w:a/b/c→M:a/b/c/b→a:[Lnet/minecraft/a/d/e;＋b:I；块 id p.am；供源 k.a；renderBlocks client/a/e；tm m:Lclient/a/i;。newScreen＝复用 PickerScreen0122（全同名制＝同盘类，实现批一次产双靶）。L3 负：GuiContainer 0124-2 才出生（案卷 §1.7，本靶＝窗外参照件 0124-2310 的前一构建）。"
+  },
+  "L3": {
+   "available": false,
+   "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）"
+  },
+  "wear": {
+   "suppress": false,
+   "anchor": null,
+   "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+  }
+ },
+ "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。"
+}

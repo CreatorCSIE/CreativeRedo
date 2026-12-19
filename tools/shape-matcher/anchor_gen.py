@@ -4,8 +4,9 @@
 
 输入＝jar＋SHA1 闸门；零映射依赖（不用 tiny/named，只用字节码形状）。
 键组＝L1 全键（复用 4B v1 主类/控制器五层判据）＋ HURT/免伤 ＋ TARGET/click
-      ＋ wear ＋ placeRefs ＋ flyRefs（5C-2 手工判据全代码化）。
-L2/L3 盘键组＝5F-0b 范围，本生成器不产（spec §1 产线条款）。
+      ＋ wear ＋ placeRefs ＋ flyRefs（5C-2 手工判据全代码化）
+      ＋ L2 盘键组 rebuild 形（5F-0b group_P：pickerBase/display/retarget/库存链/图标链/
+        供源/光照/纹理通道全键盲推导；newScreen 壳族指认＝转正批手工，L3 容器面不产）。
 
 验收门＝--gold 对账：对已登记 11 金标准靶逐键 diff，
   MISSING（金有gen无）/DIFF（值不等）＝FAIL（修判据）；
@@ -130,13 +131,19 @@ def parse_all(code_text):
         if cur_m is not None:
             # 方法体内：新声明行＝上一方法收尾（Code 指令行缩进 ≥5，声明行恰两空格）
             mm = MTH_RE.match(line)
-            if mm:
+            if mm or re.match(r"^  static \{\};\s*$", line):
                 close_method()
             else:
                 buf.append(line)
                 continue
         else:
             mm = MTH_RE.match(line)
+        sm = re.match(r"^  static \{\};\s*$", line)
+        if sm:  # 类初始化器＝无括号声明形（MTH_RE 不吃），键入 <clinit>()V
+            cur_m = "<clinit>()V"
+            cur["order"].append(cur_m)
+            buf = []
+            continue
         if mm:
             ret, nm, ar = mm.group(2), mm.group(3), mm.group(4)
             if ret is None:  # 构造器＝无返回型段（javap 打全限定名，与括号间无空格）
@@ -181,7 +188,7 @@ def inv_sites(body, cur_cls=None):
     """[(kind, owner, name, desc)] kind∈virtual/special/static/interface，按出现序；
     javap 同类调用省 owner＝回填 cur_cls"""
     out = []
-    for m in re.finditer(r"invoke(virtual|special|static|interface)\s+#\d+\s+// Method (?:(?P<o>[\w./$]+)\.)?(?P<n>[\w$<>]+):(?P<d>\([^)]*\)[\w.$\[]+)", body):
+    for m in re.finditer(r"invoke(virtual|special|static|interface)\s+#\d+\s+// Method (?:(?P<o>[\w./$]+)\.)?\"?(?P<n>[\w$<>]+)\"?:(?P<d>\([^)]*\)[\w.$\[]+)", body):
         out.append((m.group(1), m.group("o") or cur_cls or "", m.group("n"), m.group("d")))
     return out
 
@@ -1080,6 +1087,262 @@ class Gen:
                         "mobAnchor": "%s|%s|()L%s;" % (slash(mcands[0][0]), mcands[0][1], ent),
                         "mobCall": "%s|%s|%s" % (slash(cls), dname, ddesc)}
 
+    # ---- P 组：L2 盘键组（5F-0b 制式产锚，spec phase5f §4） ----
+    def group_P(self):
+        """rebuild 形制盘键组盲推导（判据蓝本＝drafts/5g PROGRESS §2/§2b 字母表，形状零映射）：
+        pickerBase＝屏基座五形键（a(II)V＋a(III)V＋a(CI)V＋a(mainCls,II)V 声明面齐，字段区
+        恰 1×main/2×int/1×List/≥1×Z/1×font；font＝a(S,III)V＋a(S)I 类）∧ 主类唯一 (Lbase;)V
+        消费位＝displayMethod；retarget＝creative 控制器 ()V 体内 NEW（base 直系子类＝GuiInventory）
+        ＋display 调用点唯一钉；stackClass＝2~4 int＋ctor(I)V＋ctor(LB;I)V 恰读 B 一 int 字段，
+        blockClass＝static 自身数组＋子类族≥5；inventoryClass＝K[] 字段宿主＋恰 1 int（selected）；
+        playerClass＝invCls 字段宿主；worldField＝主类字段 T（T 含 byte[] 字段＝Level 形）且 T
+        持 EP 谱字段＝playerField；supplyList＝static List 字段类且 <clinit> 含 List.add＋读
+        blockClass 静态；renderBlocks/icons＝GuiInventory ctor 链 getstatic 自型 static 字段→
+        R.<init>(LX;)V；iconDraw＝R.a(LB;)V；tmField＝盘体 getfield main.X:LT; 且 T 有 (S)I；
+        renderHelper＝盘体 INVOKESTATIC H.两枚 static()V（GL11 enable/disable 方向定 on/off）；
+        terrainPath＝串面在位。任一键 miss＝整层不登（红线：置信不足宁缺）。
+        newScreen＝agent 侧资产非 jar 事实＝本组不产，转正批按壳族手工指认。"""
+        self.picker = None
+        mc = self.main_cls
+        fonts = set()
+        for nm, c in self.C.items():
+            if nm.startswith("java."):
+                continue
+            ms = c["methods"]
+            if "a(Ljava/lang/String;III)V" in ms and "a(Ljava/lang/String;)I" in ms:
+                fonts.add(nm)
+        bases = []
+        for nm, c in self.C.items():
+            if nm.startswith("java.") or nm == mc:
+                continue
+            ms = c["methods"]
+            if not ("a(II)V" in ms and "a(III)V" in ms and "a(CI)V" in ms
+                    and ("a(L%s;II)V" % slash(mc)) in ms):
+                continue
+            ft = [t for t, f, st in c["fields"] if not st]
+            if (len([1 for t in ft if t == mc]) == 1
+                    and len([1 for t in ft if t == "int"]) == 2
+                    and len([1 for t in ft if t == "java.util.List"]) == 1
+                    and len([1 for t in ft if t == "boolean"]) >= 1
+                    and len([1 for t in ft if t in fonts]) == 1):
+                bases.append(nm)
+        if len(bases) != 1:
+            self.ev.append("picker: base=%d cand (miss)" % len(bases))
+            return
+        base = bases[0]
+        disp = [k for k in self.methods(mc) if k.endswith("(L%s;)V" % slash(base))]
+        if len(disp) != 1:
+            self.ev.append("picker: display=%d cand (miss)" % len(disp))
+            return
+        dkey = disp[0]
+        dn = dkey[:dkey.index("(")]
+        dd = dkey[dkey.index("("):]
+        hosts = [self.creative] if self.creative else self.subs_of(self.base)
+        dpat = re.compile(r"invokevirtual\s+#\d+\s+// Method (?:%s\.)?%s:%s"
+                          % (re.escape(slash(mc)), re.escape(dn), re.escape(dd)))
+        ret = []
+        for hcls in hosts:
+            for k, body in self.methods(hcls).items():
+                if not (k.endswith("()V") and body):
+                    continue
+                guis = [g for g in {n.replace("/", ".") for n in RE_NEW.findall(body)}
+                        if g in self.C and self.C[g].get("super") == base]
+                if guis and dpat.search(body):
+                    ret.append((hcls, k, guis[0]))
+        if len(ret) != 1:
+            self.ev.append("picker: retarget=%d cand (miss)" % len(ret))
+            return
+        hcls, hk, gui = ret[0]
+        pair = []
+        for nm, c in self.C.items():
+            if nm.startswith("java.") or "<init>(I)V" not in c["methods"]:
+                continue
+            ints = [f for t, f, st in c["fields"] if t == "int" and not st]
+            if not (2 <= len(ints) <= 4):
+                continue
+            for k, body in c["methods"].items():
+                m = re.match(r"<init>\(L([\w./$]+);I\)V$", k)
+                if not m or not body:
+                    continue
+                B = m.group(1).replace("/", ".")
+                if B not in self.C or len(self.subs_of(B)) < 5:
+                    continue
+                barr = [f for t, f, st in self.C[B]["fields"] if st and t == "%s[]" % B]
+                ids = sorted({x for x in re.findall(
+                    r"// Field %s\.([\w$]+):I" % re.escape(m.group(1)), body)})
+                if len(barr) == 1 and len(ids) == 1:
+                    pair.append((nm, B, ids[0], barr[0]))
+        if len(pair) != 1:
+            self.ev.append("picker: stack/block pair=%d cand (miss)" % len(pair))
+            return
+        K, B, bid, barr = pair[0]
+        invs = []
+        for nm, c in self.C.items():
+            fa = [f for t, f, st in c["fields"] if not st and t == "%s[]" % K]
+            i2 = [f for t, f, st in c["fields"] if t == "int" and not st]
+            if len(fa) == 1 and len(i2) == 1:
+                invs.append((nm, fa[0], i2[0]))
+        if len(invs) != 1:
+            self.ev.append("picker: inventory=%d cand (miss)" % len(invs))
+            return
+        invCls, stackArr, sel = invs[0]
+        players = [(nm, f) for nm, c in self.C.items()
+                   for t, f, st in c["fields"] if not st and t == invCls]
+        if len(players) != 1:
+            self.ev.append("picker: playerClass=%d cand (miss)" % len(players))
+            return
+        pcls, invf = players[0]
+        anc = set()
+        x = self.C.get(pcls, {}).get("super")
+        while x and x in self.C:
+            anc.add(x)
+            x = self.C[x].get("super")
+        wld = []
+        for t, f, st in self.C[mc]["fields"]:
+            if st or t not in self.C or t == invCls:
+                continue
+            tc = self.C[t]
+            if not any(tt == "byte[]" for tt, ff, s2 in tc["fields"]):
+                continue
+            for t2, f2, s2 in tc["fields"]:
+                if s2:
+                    continue
+                if t2 == pcls or t2 in anc:
+                    wld.append((f, t, f2, t2))
+        if len(wld) != 1:
+            self.ev.append("picker: world chain=%d cand (miss)" % len(wld))
+            return
+        wf, W, pf, U = wld[0]
+        # supplyList＝Session 供源制式（主判据＝自身 <clinit> 建 ArrayList＋List.add＋读
+        # blockClass 静态常量；兜底＝static List 字段被 Block 族 ≥3 类 getstatic 回登记形）。
+        sup = []
+        for nm, c in self.C.items():
+            if nm == mc or nm.startswith("java."):
+                continue
+            lf = [f for t, f, st in c["fields"] if st and t == "java.util.List"]
+            cl = c["methods"].get("<clinit>()V", "")
+            if lf and cl and "java/util/List.add" in cl and ("L%s;" % slash(B)) in cl:
+                sup.append((nm, lf[0], 99))
+        if not sup:
+            suprefs = {}
+            cur = None
+            for line in self.code_txt.splitlines():
+                hm = re.match(r"^\S.*\b(?:class|interface) ([\w.$]+)", line)
+                if hm:
+                    cur = hm.group(1)
+                    continue
+                m = re.search(r"getstatic\s+#\d+\s+// Field ([\w./$]+)\.([\w$]+):Ljava/util/List;", line)
+                if m and cur:
+                    suprefs.setdefault((m.group(1).replace("/", "."), m.group(2)), set()).add(cur)
+            for (S, sf), refs in suprefs.items():
+                if S == mc or S not in self.C or len(refs) < 5:
+                    continue
+                if len([1 for r in refs if self._in_tree(r, B)]) >= 3:
+                    sup.append((S, sf, len(refs)))
+            sup.sort(key=lambda x: -x[2])
+        if len(sup) != 1 and not (len(sup) > 1 and sup[0][2] > sup[1][2]):
+            self.ev.append("picker: supply=%d cand (miss)" % len(sup))
+            return
+        if len(sup) > 1:
+            self.ev.append("supply tiebreak: %s" % str(sup[:3]))
+        S, sf = sup[0][0], sup[0][1]
+        icket = next((k for k in self.methods(gui) if k.startswith("<init>")), "")
+        gbody = self.body(gui, icket)
+        rbs = []
+        for kind, owner, name, desc in inv_sites(gbody, gui):
+            m = re.match(r"\(L([\w./$]+);\)V", desc)
+            if kind != "special" or name != "<init>" or not m:
+                continue
+            X = m.group(1).replace("/", ".")
+            if X not in self.C:
+                continue
+            xs = [f for t, f, st in self.C[X]["fields"] if st and t == X]
+            if len(xs) == 1:
+                rbs.append((owner.replace("/", "."), X, xs[0]))
+        if len(rbs) != 1:
+            self.ev.append("picker: renderBlocks=%d cand (miss)" % len(rbs))
+            return
+        R, X, ifld = rbs[0]
+        if ("a(L%s;)V" % slash(B)) not in self.methods(R):
+            self.ev.append("picker: iconDraw absent on %s (miss)" % R)
+            return
+        gb_all = "\n".join(self.methods(gui).values())
+        tms = []
+        for op, owner, f, d in field_sites(gb_all):
+            if op == "getfield" and d.startswith("L") and owner == slash(mc):
+                T = dot(d[1:])
+                if T in self.C and any(k.endswith("(Ljava/lang/String;)I")
+                                       for k in self.methods(T)):
+                    tms.append((f, d, T))
+        tms = sorted(set(tms))
+        if len(tms) != 1:
+            self.ev.append("picker: tmField=%d cand (miss)" % len(tms))
+            return
+        tmf, tmd, T = tms[0]
+        tml = next(k for k in self.methods(T) if k.endswith("(Ljava/lang/String;)I"))
+        tml = tml[:tml.index("(")] + ":(Ljava/lang/String;)I"
+        hs = {}
+        for kind, owner, name, desc in inv_sites(gb_all, gui):
+            if kind == "static" and desc == "()V" and not owner.startswith("java/"):
+                hs.setdefault(owner.replace("/", "."), set()).add(name)
+        helper = None
+        for H, names in hs.items():
+            if len(names) != 2 or H not in self.C:
+                continue
+            on = off = None
+            for k, body in self.C[H]["methods"].items():
+                if k not in {n + "()V" for n in names}:
+                    continue
+                en = len(re.findall(r"GL11\.glEnable", body))
+                di = len(re.findall(r"GL11\.glDisable", body))
+                if en and not di:
+                    on = k[:k.index("(")]
+                elif di and not en:
+                    off = k[:k.index("(")]
+            if on and off:
+                helper = (H, on, off)
+        if helper is None:
+            self.ev.append("picker: renderHelper miss (candidates=%d)" % len(hs))
+            return
+        H, on, off = helper
+        if "/terrain.png" not in " ".join(RE_LDC_STR.findall(self.code_txt)):
+            self.ev.append("picker: terrainPath absent (miss)")
+            return
+        self.picker = {
+            "available": True,
+            "mode": "rebuild",
+            "pickerBase": slash(base),
+            "displayMethod": fmtm(mc, dkey),
+            "retargetMethod": fmtm(hcls, hk),
+            "shapeHost": fmtm(hcls, hk),
+            "shapeNew": slash(gui),
+            "supplyList": "%s.%s:Ljava/util/List;" % (slash(S), sf),
+            "rebuildRefs": {
+                "worldField": "%s:L%s;" % (wf, slash(W)),
+                "playerField": "%s:L%s;" % (pf, slash(U)),
+                "playerClass": slash(pcls),
+                "inventoryClass": slash(invCls),
+                "inventoryField": "%s:L%s;" % (invf, slash(invCls)),
+                "stackArrayField": "%s:[L%s;" % (stackArr, slash(K)),
+                "selectedField": "%s:I" % sel,
+                "stackClass": slash(K),
+                "stackCtorDesc": "(I)V",
+                "blockClass": slash(B),
+                "blockIdField": "%s:I" % bid,
+                "blockArrayField": "%s:[L%s;" % (barr, slash(B)),
+                "renderBlocksClass": slash(R),
+                "iconsClass": slash(X),
+                "iconsField": "%s:L%s;" % (ifld, slash(X)),
+                "iconDrawMethod": "a:(L%s;)V" % slash(B),
+                "tmField": "%s:L%s;" % (tmf, slash(T)),
+                "tmLoadMethod": tml,
+                "terrainPath": "/terrain.png",
+                "renderHelperClass": slash(H),
+                "lightOnMethod": "%s:()V" % on,
+                "lightOffMethod": "%s:()V" % off,
+            },
+        }
+
     # ---- 汇总 ----
     def run(self):
         self.group_A()
@@ -1088,6 +1351,7 @@ class Gen:
         self.group_D()
         self.group_F()
         self.group_E()
+        self.group_P()
         if self.world is None and self.place:
             at = re.findall(r"L([\w./$]+);", self.place["useMethod"].split("|", 2)[-1])
             if len(at) >= 2:
@@ -1126,6 +1390,8 @@ class Gen:
             out["layers"]["placeRefs"] = self.place
         if self.fly:
             out["layers"]["flyRefs"] = self.fly
+        if self.picker:
+            out["layers"]["L2"] = self.picker
         return out
 
     def run_native(self):
@@ -1158,6 +1424,15 @@ CMP_PLACE = ["placeHost", "callShape", "useMethod", "stackSizeField", "stackDama
 CMP_FLY = ["spTick", "updateCall", "superTick", "moveHost", "moveCall", "moveMethod",
            "factorCall", "factorOwner", "factorRecvSlot", "endFix", "movementInputField",
            "jumpInputField", "sneakInputField", "motYField", "onGroundField"]
+# 5F-0b 盘键组（group_P）对账面——金标准 rebuild 靶＝0110
+CMP_L2 = ["available", "mode", "pickerBase", "displayMethod", "supplyList",
+          "retargetMethod", "shapeHost", "shapeNew"]
+CMP_L2_REBUILD = ["worldField", "playerField", "inventoryField", "stackArrayField",
+                  "selectedField", "stackClass", "stackCtorDesc", "blockClass",
+                  "blockIdField", "blockArrayField", "renderBlocksClass", "iconsClass",
+                  "iconsField", "iconDrawMethod", "tmField", "tmLoadMethod", "terrainPath",
+                  "renderHelperClass", "lightOnMethod", "lightOffMethod",
+                  "playerClass", "inventoryClass"]
 
 # 白名单：gen 侧多产但金标准按裁定不登（零织入/时代豁免）——逐靶在册理由
 WHITELIST_EXTRA = {
@@ -1185,6 +1460,8 @@ WL_GENERIC_EXTRA = {
     "L1.manualFields": "gen 恒产自有字段表；金标准仅 allocate/部分 reflectDirect 代登记＝制式差非判据差",
     "L1.dmgBypassMethod": "survivalWorld 闸在位代全产；金标准仅 0130/0223 登记（DMG 织入靶）",
     "L1.dmgWorldField": "同上", "L1.dmgGateField": "同上", "L1.dmgPlayerField": "同上",
+    "L2.rebuildRefs.playerClass": "5F-0b 新制式冒烟锚键（inventoryField 声明主键）；旧金标准未登",
+    "L2.rebuildRefs.inventoryClass": "同上（stackArrayField/selectedField 声明主键）",
 }
 # 金标准值＝人工裁定钉而盲形状判据分歧（同代大小写邻名字对）＝DIFF 豁免（gen 候选留痕供抽查）
 WL_MANUAL_DIFF = {
@@ -1279,6 +1556,23 @@ def diff(gen, gold):
             if k not in gg and k not in dd:
                 continue
             cmp("%s.%s" % (sec, k), gg.get(k), dd.get(k))
+    # 5F-0b 盘键组：gen 产 L2 才对账（金标准 container 靶 gen 不产＝天然跳；金缺 gen 有＝留痕不炸）
+    gg = gold["layers"].get("L2") or {}
+    dd = gen["layers"].get("L2") or {}
+    if dd:
+        if not gg:
+            rows.append(("L2", "(金标准不登)", "有", "WL-GOLD"))
+        else:
+            for k in CMP_L2:
+                if k not in gg and k not in dd:
+                    continue
+                cmp("L2." + k, gg.get(k), dd.get(k))
+            gr = gg.get("rebuildRefs") or {}
+            dr = dd.get("rebuildRefs") or {}
+            for k in CMP_L2_REBUILD:
+                if k not in gr and k not in dr:
+                    continue
+                cmp("L2.rebuildRefs." + k, gr.get(k), dr.get(k))
     return rows, fails
 
 
@@ -1318,6 +1612,13 @@ def main():
               "weave" if out["layers"].get("neutral") else "none", a.out))
         sys.exit(0 if verdict == "NATIVE" else 1)
     out = gen.run()
+    if a.emit:
+        out["version"] = a.version or os.path.basename(a.jar)[:-4]
+        out["jarSha1"] = a.sha1.upper()
+        out["jarFile"] = os.path.basename(a.jar).replace(".jar", "")
+        with open(a.emit, "w", encoding="utf-8") as fp:
+            json.dump(out, fp, indent=1, ensure_ascii=False)
+            fp.write("\n")
     gold = json.load(open(a.gold, encoding="utf-8")) if a.gold else None
     if gold:
         out["version"] = gold["version"]
@@ -1332,6 +1633,8 @@ def main():
     else:
         lines = ["# anchor_gen v2 draft", "```json", json.dumps(out, indent=1, ensure_ascii=False), "```"]
         verdict = "DRAFT"
+    if gen.ev:
+        lines += ["", "## 推导留痕（miss/豁免）", ""] + ["- %s" % e for e in gen.ev]
     with open(a.out, "w", encoding="utf-8") as fp:
         fp.write("\n".join(lines) + "\n")
     print("%s FAIL=%d -> %s" % (out.get("version") or a.jar,

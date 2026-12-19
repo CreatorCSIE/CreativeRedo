@@ -214,6 +214,26 @@ slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新
   主类/接入字母全表在册（currentScreen/displayGuiScreen/thePlayer/renderEngine/getTexture
   ＝`a(S)I`/GameSettings/KeyBinding/inventory 键/Session 供源）；0122 簇屏 ctor 吃玩家＝与簇 A
   唯一接入形差。本表即盘键组（5F-0b）产锚判据蓝本。
+- **5F-0b 收口（2026-12-19，盘键组产锚批）**：生成器扩 `group_P`（rebuild 形制盘键组盲推导：
+  pickerBase 五形键∧主类唯一 `(Lbase;)V`／控制器开屏法 NEW(base 子类)＋display 调用点／
+  stackClass×blockClass 对偶（ctor `(LB;I)V` 恰读 B 一 int＝blockIdField）／库存链三跳
+  （main→byte[] 世界类→EP 谱字段）／Session 供源 `<clinit>` List.add×blockClass／GuiInventory
+  ctor 链 renderBlocks×icons／tm 通道／RenderHelper GL11 方向定光照明暗）——对 0110 金标准
+  盘键组 **30 键逐键全等 PASS**（drafts/5g/anchors/gold-0110.md）。四靶转正件入
+  [registry](file:///e:/4k/github-projects/CreativeRedo/java/agent/registry/fingerprints/)：
+  [in-20091231-2255](file:///e:/4k/github-projects/CreativeRedo/java/agent/registry/fingerprints/in-20091231-2255.json)
+  ∥ [in-20100111-2210](file:///e:/4k/github-projects/CreativeRedo/java/agent/registry/fingerprints/in-20100111-2210.json)
+  ∥ [in-20100122](file:///e:/4k/github-projects/CreativeRedo/java/agent/registry/fingerprints/in-20100122.json)
+  ∥ [in-20100124-2119](file:///e:/4k/github-projects/CreativeRedo/java/agent/registry/fingerprints/in-20100124-2119.json)
+  （均 L2 mode=rebuild 全键；0111 复用 PickerScreen0110 同壳族＝零新盘类即刻可实跑，
+  1231→PickerScreen1231／0122∥0124-1→PickerScreen0122 新盘类＝织入实装批；
+  `PickerHooks.doOpen` 硬编 0110 盘类→l2NewScreen 反射制式＝同批改造点，在册）。
+  1231 L1 负事实＝控制器无 boolean 旗标面（可读源 PlayerController 只有 mc 字段，1223 b:Z
+  灭失代；形态面＝类身份）⇒install 面实现批按 instanceof 制改造。AnchorSmokeTest 扩
+  verifyPickerRefs（rebuildRefs 全键＋pickerBase 成员面断言）⇒**28 锚全 PASS**；0110 锚同批
+  补登 playerClass/inventoryClass 声明主键（制式统一，冒烟锚键）。era 豁免同 0110 制式：
+  TARGET/click/dmg 不登；placeRefs/flyRefs＝gen 推导留档 drafts/5g/anchors/，5B/5C 面后批扩登。
+  族内实跑抽查窗（三件套末件）＝待用户实跑（0111 即刻可跑；余三靶待盘类实装批）。
 
 ## 4 5D 议题池（在册不承诺）
 

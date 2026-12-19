@@ -1,0 +1,79 @@
+{
+ "version": "in-20091231-2255",
+ "indexState": "原始",
+ "jarFile": "in-20091231-2255",
+ "jarSha1": "3161652A6835C61817FDA6FE13245C57528ED418",
+ "era": "indev",
+ "strategy": "allocateInstance+manualFields",
+ "layers": {
+  "L1": {
+   "mainClass": "net/minecraft/client/e",
+   "controllerBase": "net/minecraft/client/e/a",
+   "creativeClass": "net/minecraft/client/e/c",
+   "survivalClass": "net/minecraft/client/e/b",
+   "creativeCtor": false,
+   "ctorDesc": "(Lnet/minecraft/client/e;)V",
+   "mainControllerField": "a:Lnet/minecraft/client/e/a;",
+   "baseMcField": "a:Lnet/minecraft/client/e;",
+   "flagField": null,
+   "manualFields": [
+    "b:Lnet/minecraft/a/a/b;=null"
+   ],
+   "hurtChain": "survivalWorld",
+   "hudMethod": "e:()Z",
+   "injectMethods": [
+    "net/minecraft/client/e|<init>|(Ljava/awt/Canvas;IIZ)V"
+   ],
+   "instanceofCreative": {
+    "creative": 4
+   },
+   "notes": "1231 原始件＋可读源 src-minecraft-0.31-20091231 双榫（考古仓 src-minecraft/）。第五壳型首靶（盘基座 client/c/m）。flagField 负事实＝可读源 PlayerController 只有 mc 字段无 boolean 旗标（1223 e/a.b:Z 灭失，形态面＝类身份 instanceof）⇒L1 install 写旗面在实现批按类身份制改造，本锚 flagField 不登。era 豁免同 0110 制式：entityTargetMethod/clickMethod/leftClickField 原生零织入不登；dmg 四键 survivalWorld 代不登；placeRefs/flyRefs＝5B/5C 面后批扩登（group_P 同窗 gen 推导留档 drafts/5g/anchors/）。"
+  },
+  "L2": {
+   "available": true,
+   "mode": "rebuild",
+   "pickerBase": "net/minecraft/client/c/m",
+   "displayMethod": "net/minecraft/client/e|a|(Lnet/minecraft/client/c/m;)V",
+   "retargetMethod": "net/minecraft/client/e/c|a|()V",
+   "shapeHost": "net/minecraft/client/e/c|a|()V",
+   "shapeNew": "net/minecraft/client/c/o",
+   "supplyList": "net/minecraft/client/d.a:Ljava/util/List;",
+   "rebuildRefs": {
+    "worldField": "d:Lnet/minecraft/a/a/a;",
+    "playerField": "n:Lnet/minecraft/a/b/c;",
+    "playerClass": "net/minecraft/a/b/b/a",
+    "inventoryClass": "net/minecraft/a/b/b/b",
+    "inventoryField": "a:Lnet/minecraft/a/b/b/b;",
+    "stackArrayField": "a:[Lnet/minecraft/a/b/b/c;",
+    "selectedField": "b:I",
+    "stackClass": "net/minecraft/a/b/b/c",
+    "stackCtorDesc": "(I)V",
+    "blockClass": "net/minecraft/a/a/a/h",
+    "blockIdField": "ae:I",
+    "blockArrayField": "a:[Lnet/minecraft/a/a/a/h;",
+    "renderBlocksClass": "net/minecraft/client/a/h",
+    "iconsClass": "net/minecraft/client/a/c",
+    "iconsField": "a:Lnet/minecraft/client/a/c;",
+    "iconDrawMethod": "a:(Lnet/minecraft/a/a/a/h;)V",
+    "tmField": "k:Lnet/minecraft/client/a/f;",
+    "tmLoadMethod": "a:(Ljava/lang/String;)I",
+    "terrainPath": "/terrain.png",
+    "renderHelperClass": "net/minecraft/client/c",
+    "lightOnMethod": "b:()V",
+    "lightOffMethod": "a:()V"
+   },
+   "newScreen": "com.creativeredo.agent.PickerScreen1231",
+   "notes": "重建（盘类 1231 已删＝案卷 §1.6 L86 picker 死，全 jar 无 \"Select block\"/\"reative\"/allitems.png 三负串坐实）。RETARGET 形制本窗 javap 实证：e/c.a()V 体内 new c/o→e.a(c/m)V 健在（形状验证点）。库存链＝mc.d(World a/a/a)→n:a/b/c(Entity 声明，运行时＝SP client/d/c extends a/b/b/a)→a:a/b/b/b(InventoryPlayer)→a:[Lnet/minecraft/a/b/b/c;＋b:I(selected)。ItemStack a/b/b/c 4 int＋ctor(I)V/(Lh;)V/(Lh;I)V 全在位（案卷 §1.6 L86 死的是盘非 ItemStack）。供源＝Session client/d.a static List（allowedBlocks 在位，supplyMode:blockList 零新键）。块 id＝h.ae（ItemStack(Lh;I)V 体内唯一 B int 读点）。newScreen＝PickerScreen1231（c/m 壳族新盘类＝织入实装批产，本批只产锚）；PickerHooks.doOpen 现硬编 PickerScreen0110＝实现批换 l2NewScreen 反射制式（在册改造点）。"
+  },
+  "L3": {
+   "available": false,
+   "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）"
+  },
+  "wear": {
+   "suppress": false,
+   "anchor": null,
+   "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+  }
+ },
+ "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。"
+}

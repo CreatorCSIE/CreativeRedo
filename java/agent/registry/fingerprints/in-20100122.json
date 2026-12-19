@@ -1,0 +1,79 @@
+{
+ "version": "in-20100122",
+ "indexState": "已丢失，mod 件转正（用户裁定 2026-12-19：项目定位包含高仿件）",
+ "jarFile": "in-20100122",
+ "jarSha1": "0ACC918D01D6CFC6E985A43DF707FD1295234F40",
+ "era": "indev",
+ "strategy": "allocateInstance+manualFields",
+ "layers": {
+  "L1": {
+   "mainClass": "net/minecraft/client/d",
+   "controllerBase": "net/minecraft/client/c/a",
+   "creativeClass": "net/minecraft/client/c/c",
+   "survivalClass": "net/minecraft/client/c/b",
+   "creativeCtor": false,
+   "ctorDesc": "(Lnet/minecraft/client/d;)V",
+   "mainControllerField": "a:Lnet/minecraft/client/c/a;",
+   "baseMcField": "a:Lnet/minecraft/client/d;",
+   "flagField": "b:Z",
+   "manualFields": [
+    "c:Lnet/minecraft/a/a/b;=null"
+   ],
+   "hurtChain": "survivalWorld",
+   "hudMethod": "e:()Z",
+   "injectMethods": [
+    "net/minecraft/client/d|<init>|(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"
+   ],
+   "instanceofCreative": {
+    "creative": 3
+   },
+   "notes": "0122-2251 mod 还原件（索引 L182 已丢失行；mclevel 存档制式代）。簇 B 壳型首靶（盘基座 client/b/i）。era 豁免同 0110：TARGET/click/dmg 四键不登；placeRefs/flyRefs后批扩登（gen 推导留档）。"
+  },
+  "L2": {
+   "available": true,
+   "mode": "rebuild",
+   "pickerBase": "net/minecraft/client/b/i",
+   "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/b/i;)V",
+   "retargetMethod": "net/minecraft/client/c/c|a|()V",
+   "shapeHost": "net/minecraft/client/c/c|a|()V",
+   "shapeNew": "net/minecraft/client/b/s",
+   "supplyList": "net/minecraft/client/k.a:Ljava/util/List;",
+   "rebuildRefs": {
+    "worldField": "d:Lnet/minecraft/a/a/f;",
+    "playerField": "w:Lnet/minecraft/a/b/c;",
+    "playerClass": "net/minecraft/a/b/c/a",
+    "inventoryClass": "net/minecraft/a/b/c/b",
+    "inventoryField": "M:Lnet/minecraft/a/b/c/b;",
+    "stackArrayField": "a:[Lnet/minecraft/a/d/e;",
+    "selectedField": "b:I",
+    "stackClass": "net/minecraft/a/d/e",
+    "stackCtorDesc": "(I)V",
+    "blockClass": "net/minecraft/a/a/a/p",
+    "blockIdField": "am:I",
+    "blockArrayField": "d:[Lnet/minecraft/a/a/a/p;",
+    "renderBlocksClass": "net/minecraft/client/a/e",
+    "iconsClass": "net/minecraft/client/a/c",
+    "iconsField": "a:Lnet/minecraft/client/a/c;",
+    "iconDrawMethod": "a:(Lnet/minecraft/a/a/a/p;)V",
+    "tmField": "m:Lnet/minecraft/client/a/i;",
+    "tmLoadMethod": "a:(Ljava/lang/String;)I",
+    "terrainPath": "/terrain.png",
+    "renderHelperClass": "net/minecraft/client/c",
+    "lightOnMethod": "b:()V",
+    "lightOffMethod": "a:()V"
+   },
+   "newScreen": "com.creativeredo.agent.PickerScreen0122",
+   "notes": "重建（第五壳型 b/i 谱）。本窗 javap 实证：c/c.a()V 体内 new b/s(Lnet/minecraft/a/b;)V→d.a(b/i)V——簇 B 盘 ctor 吃玩家＝与簇 A 唯一接入形差（RETARGET 整体替换法体，agent 盘无参 ctor 反射链读写零依赖该形）。库存链 mc.d(World a/a/f)→w:a/b/c→M:a/b/c/b→a:[Lnet/minecraft/a/d/e;＋b:I；ItemStack a/d/e 3 int＋ctor(I)V＋NBT 拷贝ctor(Lcom/a/a/c;)V（mclevel 制式面，不碍落格）；块 id＝p.am；供源 k.a；renderBlocks client/a/e；tm m:Lclient/a/i;。newScreen＝PickerScreen0122（b/i 壳族新盘类＝实现批产；0124-1 全同名制复用）。"
+  },
+  "L3": {
+   "available": false,
+   "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）"
+  },
+  "wear": {
+   "suppress": false,
+   "anchor": null,
+   "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+  }
+ },
+ "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。"
+}
