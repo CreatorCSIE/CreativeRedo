@@ -234,6 +234,18 @@ slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新
   补登 playerClass/inventoryClass 声明主键（制式统一，冒烟锚键）。era 豁免同 0110 制式：
   TARGET/click/dmg 不登；placeRefs/flyRefs＝gen 推导留档 drafts/5g/anchors/，5B/5C 面后批扩登。
   族内实跑抽查窗（三件套末件）＝待用户实跑（0111 即刻可跑；余三靶待盘类实装批）。
+- **5F-0c/0c2 收口（2026-12-19，补腿批＋动画坑产线化）**：四靶转正件并入 draft 两腿键
+  （0111/0122/0124-1＝PLACE＋FLY 各 5 点；1231＝FLY 4 点，放置腿负事实不登＝控制器无
+  clickMouse(int) 分派形）。实跑链 r02→r04（0111）：r02 抓 `onItemUseNoConsumeV` 8 参钩
+  重载缺失（PlaceHooks 补 null-mc 委托）；r03 用户反馈「缺动画＝又踩同样坑」＝5B 0130 窗
+  勘正的调用侧 stackSize 变检测动画坑复现——处置升级产线化：group_F 扩 **swing 链状态机
+  盲推导**（onItemUseV 调用点后 main 字段→其类型字段→`()V` 成链），对 0130 金标准 swing
+  三键逐键全等 PASS；三靶登键（0111＝`p.a.b()V` 本窗 javap 实证对榫；0122∥0124-1＝与 0130
+  同字母）。**r04 用户目验「通过」＝in-20100111-2210 四链全齐关账**（盘＋飞行＋放置不消耗＋
+  动画；run-record 落 [out/phase5f0c-in-20100111-2210-r04](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f0c-in-20100111-2210-r04/run-record.md)）。
+  全窗 MI 无 sneak 旗标负事实在册（0130 起才三旗标制＝FlyHooks null 容忍路）。
+  后续＝盘类实装批（PickerScreen1231/0122＋doOpen l2NewScreen 反射制式）＋0122/0124-1
+  腿面开窗（盘面待实装）＋1231 L1 类身份制 install 改造。
 
 ## 4 5D 议题池（在册不承诺）
 
