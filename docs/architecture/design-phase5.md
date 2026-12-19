@@ -204,6 +204,15 @@ slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新
   （同第零形态 opt-in 门槛条款，红线禁的是未裁默认）。
 - **待裁（取证①遗留）**：0111/0122/0124-1 索引皆判 mod 还原件＝只作线索——三靶产锚转正通道
   （生成器三件套覆盖否／实跑窗降级否）待用户裁定。
+- **取证② 收口（2026-12-19，全档同 `drafts/5g/PROGRESS.md` §2b）**：三代 Screen 基座家族
+  （1231＝`c/m`∥0110/0111＝`b/g`∥0122/0124-1＝`b/i`）**结构全同形、字母表代移**——基座白送
+  drawScreen/mouseClicked/keyTyped/宽高/mc/字体＋助手（drawRect/gradient/texturedModal/
+  centeredString）＋ESC 关屏在基类体；agent 盘子类只覆写三点＝制式同 PickerScreen0110 重建路，
+  **第五壳型可行面坐实**。泵制分代＝1231 基类自带 handleInput∥0110 后泵拆主类直调
+  handleMouse/KeyboardInput（agent 屏挂 currentScreen 即被 native 泵喂绝对屏幕坐标，零新织入）。
+  主类/接入字母全表在册（currentScreen/displayGuiScreen/thePlayer/renderEngine/getTexture
+  ＝`a(S)I`/GameSettings/KeyBinding/inventory 键/Session 供源）；0122 簇屏 ctor 吃玩家＝与簇 A
+  唯一接入形差。本表即盘键组（5F-0b）产锚判据蓝本。
 
 ## 4 5D 议题池（在册不承诺）
 
