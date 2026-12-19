@@ -270,6 +270,19 @@ public final class AnchorSmokeTest {
 						&& methodExists(jf, a.placeHost)
 						&& containsInvoke(jf, a.placeHost, a.placeUse, Opcodes.INVOKEVIRTUAL)) {
 					hits++;
+					// 5F-0c2：swing 三键在位面（形 B 代动画补触发链，缺件＝钩内静默灭动画）。
+					if (a.placeSwingMc != null) {
+						String erCls = Anchor.fieldDesc(a.placeSwingMc).substring(1,
+								Anchor.fieldDesc(a.placeSwingMc).length() - 1);
+						if (!fieldExists(jf, a.placeHost.owner, Anchor.fieldName(a.placeSwingMc),
+								Anchor.fieldDesc(a.placeSwingMc))
+								|| !fieldExists(jf, erCls, Anchor.fieldName(a.placeSwingIr),
+										Anchor.fieldDesc(a.placeSwingIr))
+								|| !methodExists(jf, a.placeSwingMethod)) {
+							System.out.println("  miss " + a.version + ": PLACE swing chain "
+									+ a.placeSwingMc + "/" + a.placeSwingIr + "/" + a.placeSwingMethod);
+						}
+					}
 				} else {
 					System.out.println("  miss " + a.version + ": PLACE " + a.placeHost.owner + "."
 							+ a.placeHost.name + a.placeHost.desc + " -> " + a.placeUse.owner + "."

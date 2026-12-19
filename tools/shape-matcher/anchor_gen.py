@@ -670,6 +670,38 @@ class Gen:
         dmgf = self.wear["damageField"] if (self.wear["suppress"] and self.stack == stk) else None
         if dmgf and dmgf.split(":")[0] not in ints:
             dmgf = None
+        # swing 链（形 B 代动画＝调用侧 stackSize 变检测→mc.X.Y.m()V，0130/0111 同制；
+        # 钩罩后调用侧看无变＝动画灭，须钩内补触发＝5B 本窗勘正坑，禁再踩）。
+        # 状态机：useMethod 调用点后扫——main 字段 getfield（owner 省形）＝g1 起点；
+        # g1 类型上的 getfield＝g2；g2 类型上 ()V＝成链。新 main getfield 重置 g1。
+        swing = None
+        if shape == "onItemUseV":
+            try:
+                ci = next(i for i, l in enumerate(lines_of(hb))
+                          if re.search(r"invokevirtual\s+#\d+\s+// Method %s\.%s:%s"
+                                       % (re.escape(slash(owner)), re.escape(mname),
+                                          re.escape(mdesc)), l))
+            except StopIteration:
+                ci = -1
+            if ci >= 0:
+                g1 = g2 = None
+                for l in lines_of(hb)[ci:]:
+                    m1 = re.search(r"getfield\s+#\d+\s+// Field (?:(?P<o>[\w./$]+)\.)?"
+                                   r"(?P<f>[\w$]+):L(?P<t>[\w./$]+);", l)
+                    if m1:
+                        o = (m1.group("o") or "").replace("/", ".")
+                        t = m1.group("t").replace("/", ".")
+                        if o in ("", self.main_cls):
+                            g1, g2 = (m1.group("f"), t), None
+                        elif g1 and o == g1[1]:
+                            g2 = (m1.group("f"), t)
+                        continue
+                    m3 = re.search(r"invokevirtual\s+#\d+\s+// Method ([\w./$]+)\.([\w$]+):\(\)V", l)
+                    if m3 and g1 and g2 and m3.group(1).replace("/", ".") == g2[1]:
+                        swing = ("%s:L%s;" % (g1[0], slash(g1[1])),
+                                 "%s:L%s;" % (g2[0], slash(g2[1])),
+                                 "%s|%s|()V" % (slash(g2[1]), m3.group(2)))
+                        break
         self.place = {
             "placeHost": fmtm(hcls, hk),
             "callShape": shape,
@@ -677,6 +709,10 @@ class Gen:
             "stackSizeField": size,
             "stackDamageField": dmgf,
         }
+        if swing:
+            self.place["swingMcField"] = swing[0]
+            self.place["swingIrField"] = swing[1]
+            self.place["swingMethod"] = swing[2]
 
     def _in_tree(self, cls, anc):
         seen = set()
@@ -1420,7 +1456,8 @@ CMP_L1 = ["mainClass", "controllerBase", "creativeClass", "survivalClass", "mpCl
           "entityClasses", "instanceofCreative"]
 CMP_TOP = ["era", "strategy"]
 CMP_WEAR = ["suppress", "anchor", "damageField"]
-CMP_PLACE = ["placeHost", "callShape", "useMethod", "stackSizeField", "stackDamageField"]
+CMP_PLACE = ["placeHost", "callShape", "useMethod", "stackSizeField", "stackDamageField",
+             "swingMcField", "swingIrField", "swingMethod"]
 CMP_FLY = ["spTick", "updateCall", "superTick", "moveHost", "moveCall", "moveMethod",
            "factorCall", "factorOwner", "factorRecvSlot", "endFix", "movementInputField",
            "jumpInputField", "sneakInputField", "motYField", "onGroundField"]

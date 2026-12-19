@@ -27,7 +27,7 @@
    "instanceofCreative": {
     "creative": 4
    },
-   "notes": "0111 mod 还原件（betacraft 在册件＝索引 L175 已丢失行；三态结论入本 notes 留痕）。L1 面与 0110 锚逐键同形（主类 d＋控制器 c/a∥c/b∥c/c＋MinecraftApplet ctor）。era 豁免同 0110：TARGET/click/dmg 四键不登；placeRefs/flyRefs＝5F-0c 补腿批已登。 放置不消耗腿＝5F-0c 补登：placeHost=主类 d.a(I)V（clickMouse 形）∧体内 Item.onItemUse 调用点健在；useMethod a/d/c.a(La/d/d;La/b/e;IIII)V；stackSize a:I；damage 负＝a/d/d 无 damage 字段（同 0130 制）。 飞行腿＝5F-0c 补登（group_E 同批判据，与 0130 锚逐键同谱）：spTick=client/g/a.c()V→super a/a/b/a.c()V＋MI g/b.a()V；moveMethod a/a/b.a(La/b/e;La/a/d;)V；factor a/a/d.d(FFF)V slot3；motY j:F onGround q:Z；jump c:Z；sneak 负事实同 1231 条（该代 MI 无 sneak 旗标）。"
+   "notes": "0111 mod 还原件（betacraft 在册件＝索引 L175 已丢失行；三态结论入本 notes 留痕）。L1 面与 0110 锚逐键同形（主类 d＋控制器 c/a∥c/b∥c/c＋MinecraftApplet ctor）。era 豁免同 0110：TARGET/click/dmg 四键不登；placeRefs/flyRefs＝5F-0c 补腿批已登。 放置不消耗腿＝5F-0c 补登：placeHost=主类 d.a(I)V（clickMouse 形）∧体内 Item.onItemUse 调用点健在；useMethod a/d/c.a(La/d/d;La/b/e;IIII)V；stackSize a:I；damage 负＝a/d/d 无 damage 字段（同 0130 制）。 飞行腿＝5F-0c 补登（group_E 同批判据，与 0130 锚逐键同谱）：spTick=client/g/a.c()V→super a/a/b/a.c()V＋MI g/b.a()V；moveMethod a/a/b.a(La/b/e;La/a/d;)V；factor a/a/d.d(FFF)V slot3；motY j:F onGround q:Z；jump c:Z；sneak 负事实同 1231 条（该代 MI 无 sneak 旗标）。 swing 三键＝5F-0c2 盲推导（0130 同制判据，调用侧 stackSize 变检测链 p.a.b()V＝本窗 javap 369-376 实证对榫）。"
   },
   "L2": {
    "available": true,
@@ -93,7 +93,10 @@
    "callShape": "onItemUseV",
    "useMethod": "net/minecraft/a/d/c|a|(Lnet/minecraft/a/d/d;Lnet/minecraft/a/b/e;IIII)V",
    "stackSizeField": "a:I",
-   "stackDamageField": null
+   "stackDamageField": null,
+   "swingMcField": "p:Lnet/minecraft/client/a/e;",
+   "swingIrField": "a:Lnet/minecraft/client/a/h;",
+   "swingMethod": "net/minecraft/client/a/h|b|()V"
   }
  },
  "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。 5F-0c 补腿批＝drafts/5g/anchors/ 同产线键值原样并入（零手改）。"

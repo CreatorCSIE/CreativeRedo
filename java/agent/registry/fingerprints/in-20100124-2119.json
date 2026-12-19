@@ -27,7 +27,7 @@
    "instanceofCreative": {
     "creative": 3
    },
-   "notes": "0124-2119 mod 还原件（索引 L183 已丢失行；初始小屋首现代）。与 0122 全同名制（簇 B 内零字母漂移＝PROGRESS §2 钉形结论）。era 豁免同 0110：TARGET/click/dmg四键不登；placeRefs/flyRefs＝5F-0c 补腿批已登。 放置不消耗腿＝5F-0c 补登（与 0122 全同名制）：placeHost=主类 d.a(I)V；useMethod a/d/d.a(La/d/e;La/a/f;IIII)V；stackSize a:I；damage 负。 飞行腿＝5F-0c 补登（与 0122 全同名制）：spTick=client/g/a.e()V→super a/b/c/a.e()V；moveMethod a/b/b.a(La/a/f;La/b/d;)V；motY k:F onGround r:Z；sneak 负事实同 0122 条。"
+   "notes": "0124-2119 mod 还原件（索引 L183 已丢失行；初始小屋首现代）。与 0122 全同名制（簇 B 内零字母漂移＝PROGRESS §2 钉形结论）。era 豁免同 0110：TARGET/click/dmg四键不登；placeRefs/flyRefs＝5F-0c 补腿批已登。 放置不消耗腿＝5F-0c 补登（与 0122 全同名制）：placeHost=主类 d.a(I)V；useMethod a/d/d.a(La/d/e;La/a/f;IIII)V；stackSize a:I；damage 负。 飞行腿＝5F-0c 补登（与 0122 全同名制）：spTick=client/g/a.e()V→super a/b/c/a.e()V；moveMethod a/b/b.a(La/a/f;La/b/d;)V；motY k:F onGround r:Z；sneak 负事实同 0122 条。 swing 三键＝5F-0c2 盲推导（与 0122 全同名制）。"
   },
   "L2": {
    "available": true,
@@ -93,7 +93,10 @@
    "callShape": "onItemUseV",
    "useMethod": "net/minecraft/a/d/d|a|(Lnet/minecraft/a/d/e;Lnet/minecraft/a/a/f;IIII)V",
    "stackSizeField": "a:I",
-   "stackDamageField": null
+   "stackDamageField": null,
+   "swingMcField": "q:Lnet/minecraft/client/a/d;",
+   "swingIrField": "a:Lnet/minecraft/client/a/g;",
+   "swingMethod": "net/minecraft/client/a/g|b|()V"
   }
  },
  "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。 5F-0c 补腿批＝drafts/5g/anchors/ 同产线键值原样并入（零手改）。"

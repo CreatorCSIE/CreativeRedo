@@ -27,7 +27,7 @@
    "instanceofCreative": {
     "creative": 3
    },
-   "notes": "0122-2251 mod 还原件（索引 L182 已丢失行；mclevel 存档制式代）。簇 B 壳型首靶（盘基座 client/b/i）。era 豁免同 0110：TARGET/click/dmg 四键不登；placeRefs/flyRefs后批扩登（gen 推导留档）。 放置不消耗腿＝5F-0c 补登：placeHost=主类 d.a(I)V；useMethod a/d/d.a(La/d/e;La/a/f;IIII)V；stackSize a:I；damage 负。 飞行腿＝5F-0c 补登：spTick=client/g/a.e()V→super a/b/c/a.e()V＋MI g/b.a()V；moveMethod a/b/b.a(La/a/f;La/b/d;)V；factor a/b/d.d(FFF)V slot3；motY k:F onGround r:Z；jump c:Z；**sneakInputField 负事实**＝本窗四靶 MI 皆 2float+jump 无 sneak（0130 起才三旗标制）＝FlyHooks null 容忍路。"
+   "notes": "0122-2251 mod 还原件（索引 L182 已丢失行；mclevel 存档制式代）。簇 B 壳型首靶（盘基座 client/b/i）。era 豁免同 0110：TARGET/click/dmg 四键不登；placeRefs/flyRefs后批扩登（gen 推导留档）。 放置不消耗腿＝5F-0c 补登：placeHost=主类 d.a(I)V；useMethod a/d/d.a(La/d/e;La/a/f;IIII)V；stackSize a:I；damage 负。 飞行腿＝5F-0c 补登：spTick=client/g/a.e()V→super a/b/c/a.e()V＋MI g/b.a()V；moveMethod a/b/b.a(La/a/f;La/b/d;)V；factor a/b/d.d(FFF)V slot3；motY k:F onGround r:Z；jump c:Z；**sneakInputField 负事实**＝本窗四靶 MI 皆 2float+jump 无 sneak（0130 起才三旗标制）＝FlyHooks null 容忍路。 swing 三键＝5F-0c2 盲推导（q.a.b()V＝与 0130 同字母）。"
   },
   "L2": {
    "available": true,
@@ -93,7 +93,10 @@
    "callShape": "onItemUseV",
    "useMethod": "net/minecraft/a/d/d|a|(Lnet/minecraft/a/d/e;Lnet/minecraft/a/a/f;IIII)V",
    "stackSizeField": "a:I",
-   "stackDamageField": null
+   "stackDamageField": null,
+   "swingMcField": "q:Lnet/minecraft/client/a/d;",
+   "swingIrField": "a:Lnet/minecraft/client/a/g;",
+   "swingMethod": "net/minecraft/client/a/g|b|()V"
   }
  },
  "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。 5F-0c 补腿批＝drafts/5g/anchors/ 同产线键值原样并入（零手改）。"
