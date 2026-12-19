@@ -246,6 +246,21 @@ slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新
   全窗 MI 无 sneak 旗标负事实在册（0130 起才三旗标制＝FlyHooks null 容忍路）。
   后续＝盘类实装批（PickerScreen1231/0122＋doOpen l2NewScreen 反射制式）＋0122/0124-1
   腿面开窗（盘面待实装）＋1231 L1 类身份制 install 改造。
+- **5F-0d 收口（2026-12-19，盘类实装批＋0122 关账）**：0122 r01 窗按 I 炸＝
+  `VerifyError PickerScreen0110`（`doOpen` 硬编 0110 盘类落 `b/i` 壳族＝在册炸点兑现）→
+  r02 降档止血（L2 解档，腿面先关）→ 本批实装：
+  [PickerScreen0122](file:///e:/4k/github-projects/CreativeRedo/java/agent/src-5g/com/creativeredo/agent/PickerScreen0122.java)
+  （b/i 壳族）∥
+  [PickerScreen1231](file:///e:/4k/github-projects/CreativeRedo/java/agent/src-5g/com/creativeredo/agent/PickerScreen1231.java)
+  （c/m 壳族：mc=c/宽高=d,e/输入旗=g/字体=h）入 `src-5g` 隔离编译树（`stubs-5g` 桩面＋
+  build.ps1 接分支，官方混淆名只落桩不进主树）；`PickerHooks.doOpen` 换
+  `Class.forName(a.l2NewScreen)` 反射制式（禁回退硬编）；三锚（1231/0122/0124-1）L2 解档
+  重登（pendingRefs 撤下）。**r03 窗全绿**（四 WROTE＋`rebuilt picker opened
+  (…PickerScreen0122)`＋零 FAILED/VerifyError）＋用户目验「通过」＝
+  **in-20100122 四链全齐关账**（run-record 落
+  [out/phase5f0d-in-20100122-r03](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f0d-in-20100122-r03/run-record.md)）。
+  余＝0124-1 开窗（同壳族即刻可跑）∥ 1231 install 面 instanceof 改造批（L1 flagField
+  灭失在册，见上 5F-0b 条）。
 
 ## 4 5D 议题池（在册不承诺）
 
