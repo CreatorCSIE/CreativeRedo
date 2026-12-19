@@ -27,7 +27,7 @@
    "instanceofCreative": {
     "creative": 4
    },
-   "notes": "1231 原始件＋可读源 src-minecraft-0.31-20091231 双榫（考古仓 src-minecraft/）。第五壳型首靶（盘基座 client/c/m）。flagField 负事实＝可读源 PlayerController 只有 mc 字段无 boolean 旗标（1223 e/a.b:Z 灭失，形态面＝类身份 instanceof）⇒L1 install 写旗面在实现批按类身份制改造，本锚 flagField 不登。era 豁免同 0110 制式：entityTargetMethod/clickMethod/leftClickField 原生零织入不登；dmg 四键 survivalWorld 代不登；placeRefs/flyRefs＝5B/5C 面后批扩登（group_P 同窗 gen 推导留档 drafts/5g/anchors/）。"
+   "notes": "1231 原始件＋可读源 src-minecraft-0.31-20091231 双榫（考古仓 src-minecraft/）。第五壳型首靶（盘基座 client/c/m）。flagField 负事实＝可读源 PlayerController 只有 mc 字段无 boolean 旗标（1223 e/a.b:Z 灭失，形态面＝类身份 instanceof）⇒L1 install 写旗面在实现批按类身份制改造，本锚 flagField 不登。era 豁免同 0110 制式：entityTargetMethod/clickMethod/leftClickField 原生零织入不登；dmg 四键 survivalWorld 代不登；placeRefs/flyRefs＝5F-0c 补腿批已登（group_P 同窗 gen 推导留档 drafts/5g/anchors/）。 放置腿负事实：1231 控制器无 clickMouse(int) 放置分派形＝placeRefs 不登（宁缺），放置不消耗对 1231＝实现批取证议题（案卷 §2 真源 b1.8 sendPlaceBlock save/restore 形） 飞行腿＝5F-0c 补登（group_E 同批判据）：spTick=client/d/c.c()V→super a/b/b/a.c()V＋MI d/a.a()V；moveMethod a/b/b.a(La/a/a;La/b/d;)V；factor a/b/d.d(FFF)V slot3；motY u:F onGround B:Z；jump c:Z。**sneakInputField 负事实**＝1231/0111 代 MovementInput 仅 2float+jump 无 sneak 旗标（0122 后才有）＝FlyHooks sneak null 容忍路（L247），潜行下降功能对该代自然缺省非缺陷。"
   },
   "L2": {
    "available": true,
@@ -73,7 +73,21 @@
    "suppress": false,
    "anchor": null,
    "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+  },
+  "flyRefs": {
+   "movementInputField": "e:Lnet/minecraft/client/d/a;",
+   "spTick": "net/minecraft/client/d/c|c|()V",
+   "superTick": "net/minecraft/a/b/b/a|c|()V",
+   "updateCall": "net/minecraft/client/d/a|a|()V",
+   "jumpInputField": "c:Z",
+   "moveMethod": "net/minecraft/a/b/b|a|(Lnet/minecraft/a/a/a;Lnet/minecraft/a/b/d;)V",
+   "factorCall": "d:(FFF)V",
+   "factorOwner": "net/minecraft/a/b/d",
+   "factorRecvSlot": 3,
+   "endFix": true,
+   "motYField": "u:F",
+   "onGroundField": "B:Z"
   }
  },
- "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。"
+ "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。 5F-0c 补腿批＝drafts/5g/anchors/ 同产线键值原样并入（零手改）。"
 }

@@ -27,7 +27,7 @@
    "instanceofCreative": {
     "creative": 3
    },
-   "notes": "0124-2119 mod 还原件（索引 L183 已丢失行；初始小屋首现代）。与 0122 全同名制（簇 B 内零字母漂移＝PROGRESS §2 钉形结论）。era 豁免同 0110：TARGET/click/dmg四键不登；placeRefs/flyRefs 后批扩登。"
+   "notes": "0124-2119 mod 还原件（索引 L183 已丢失行；初始小屋首现代）。与 0122 全同名制（簇 B 内零字母漂移＝PROGRESS §2 钉形结论）。era 豁免同 0110：TARGET/click/dmg四键不登；placeRefs/flyRefs＝5F-0c 补腿批已登。 放置不消耗腿＝5F-0c 补登（与 0122 全同名制）：placeHost=主类 d.a(I)V；useMethod a/d/d.a(La/d/e;La/a/f;IIII)V；stackSize a:I；damage 负。 飞行腿＝5F-0c 补登（与 0122 全同名制）：spTick=client/g/a.e()V→super a/b/c/a.e()V；moveMethod a/b/b.a(La/a/f;La/b/d;)V；motY k:F onGround r:Z；sneak 负事实同 0122 条。"
   },
   "L2": {
    "available": true,
@@ -73,7 +73,28 @@
    "suppress": false,
    "anchor": null,
    "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+  },
+  "flyRefs": {
+   "movementInputField": "a:Lnet/minecraft/client/g/b;",
+   "spTick": "net/minecraft/client/g/a|e|()V",
+   "superTick": "net/minecraft/a/b/c/a|e|()V",
+   "updateCall": "net/minecraft/client/g/b|a|()V",
+   "jumpInputField": "c:Z",
+   "moveMethod": "net/minecraft/a/b/b|a|(Lnet/minecraft/a/a/f;Lnet/minecraft/a/b/d;)V",
+   "factorCall": "d:(FFF)V",
+   "factorOwner": "net/minecraft/a/b/d",
+   "factorRecvSlot": 3,
+   "endFix": true,
+   "motYField": "k:F",
+   "onGroundField": "r:Z"
+  },
+  "placeRefs": {
+   "placeHost": "net/minecraft/client/d|a|(I)V",
+   "callShape": "onItemUseV",
+   "useMethod": "net/minecraft/a/d/d|a|(Lnet/minecraft/a/d/e;Lnet/minecraft/a/a/f;IIII)V",
+   "stackSizeField": "a:I",
+   "stackDamageField": null
   }
  },
- "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。"
+ "provenance": "5F-0b 生成器产线（tools/shape-matcher/anchor_gen.py v2 group_P，0110 金标准回归门 PASS 同批判据）＋drafts/5g/PROGRESS.md §2/§2b 取证字母表逐键对榫＋本窗 javap 实物复核 2026-12-19。 5F-0c 补腿批＝drafts/5g/anchors/ 同产线键值原样并入（零手改）。"
 }
