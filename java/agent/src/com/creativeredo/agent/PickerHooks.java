@@ -72,6 +72,8 @@ public final class PickerHooks {
 		// 5F-0d：盘类按锚表 l2NewScreen 反射装载（壳族制式＝0110 谱复用 PickerScreen0110／
 		// b/i 壳＝PickerScreen0122／c/m 壳＝PickerScreen1231，src-5g 隔离编译树）。
 		// 硬编 0110 系 0122 窗实证炸点（VerifyError＝背包顶死），禁回退。
+		// 5F-0e 定版：0124-1＝初代容器骨架自造创造盘 PickerScreen0124（b/s 子类，b1.8 真源
+		// 常数，案卷 §3c 5F-0e 条——中途「原生库存屏＝0124-2 真源形」误判已撤回）。
 		Object screen = Class.forName(a.l2NewScreen).getConstructor().newInstance();
 		display(mc, screen);
 		System.out.println("[CreativeRedo] " + versionKey + ": rebuilt picker opened ("
@@ -265,6 +267,70 @@ public final class PickerHooks {
 
 	private static Class<?> blockClass(ClassLoader loader) throws ClassNotFoundException {
 		return Class.forName(((String) ref("blockClass")).replace('/', '.'), false, loader);
+	}
+
+	/** 0124-1 容器形盘挂点（5F-0e）：玩家库存对象——worldField→playerField→inventoryField
+	 *  三跳反射（锚表驱动零硬编码，doPick 同链前段）；失败返 null＝盘退化为纯供给区。 */
+	static Object playerInventory(Object mc) {
+		try {
+			Object world = get(mc, Anchor.fieldName(ref("worldField")));
+			if (world == null) {
+				return null;
+			}
+			Object player = get(world, Anchor.fieldName(ref("playerField")));
+			if (player == null) {
+				return null;
+			}
+			return get(player, Anchor.fieldName(ref("inventoryField")));
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] playerInventory FAILED: " + t);
+			return null;
+		}
+	}
+
+	/** 窗外丢弃（5F-0e r15 用户勘正：b1.8 GCC L63-80＋0124-1 原生 b/s 窗外支皆**生成掉落物实体**
+	 *  （非凭空消失）＝盘严格语义一致戒律）。反射链同原生 @231-312：mc.f(=dropHostField，本窗
+	 *  javap 实证 g/a extends a/b/c/a＝LocalPlayer，非控制器)→player.a(stack)(=dropMethod，
+	 *  声明于父类 EntityPlayer.dropPlayerItem)，混淆名全锚表驱动零硬编码；异常只打日志不炸游戏。 */
+	private static volatile java.lang.reflect.Method dropM;
+
+	static void dropStack(Object mc, Object stack) {
+		if (stack == null) {
+			return;
+		}
+		try {
+			Object controller = get(mc, Anchor.fieldName(ref("dropHostField")));
+			if (controller == null) {
+				return;
+			}
+			java.lang.reflect.Method m = dropM;
+			if (m == null) {
+				// drop 法可能声明在 controller 父类（invokevirtual 符号引用可指继承法，本窗
+				// NoSuchMethodException 实证）＝沿继承链找，同 get() 字段制式。
+				String name = Anchor.methodName((String) ref("dropMethod"));
+				for (Class<?> c = controller.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+					try {
+						m = c.getDeclaredMethod(name, stack.getClass());
+						m.setAccessible(true);
+						dropM = m;
+						break;
+					} catch (NoSuchMethodException ignored) {
+					}
+				}
+			}
+			if (m != null) {
+				m.invoke(controller, stack);
+			}
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] dropStack FAILED: " + t);
+		}
+	}
+
+	/** 0124-1 ghost 光标挂载名（5F-0e r09：盘类把影子光标经基类光标字段走原生绘制路，
+	 *  字段字母锚表 carriedField 驱动＝零硬编码；缺锚返 null＝盘不显光标，保守退化）。 */
+	static String carriedFieldName() {
+		Anchor a = anchor;
+		return a == null || a.l2CarriedField == null ? null : Anchor.fieldName(a.l2CarriedField);
 	}
 
 	/** 点击落格（0.30-c 语义）：mainInventory[selected]=new ItemStack(id)＋关屏；供给不受库存限制。 */

@@ -11,4 +11,7 @@ public class l {
 
 	public static void a(k font, String text, int x, int y, int color) {
 	}
+
+	public final void b(int x, int y, int u, int v, int w, int h) {
+	}
 }

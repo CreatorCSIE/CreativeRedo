@@ -599,6 +599,14 @@ public final class CreativeContainerCore {
 			Object cursor = s.getCarried();
 			Object shown = s.shown(hit);
 			boolean shift = Keyboard.isKeyDown(42) || Keyboard.isKeyDown(45);
+			if (cursor != null && cursor == shown) {
+				// 别名守卫（invGet 拷贝根修后理论不触＝留证）：光标若仍与母本同对象，改挂新拷贝
+				// 再走 +1，否则下面 setInt(cursor) 写穿 items 母本＝永久增数。
+				Object fresh = copyStack(r, shown);
+				s.setCarried(fresh);
+				cursor = fresh;
+				System.out.println("[CreativeRedo] 0130 clickSink ALIAS-guarded slot=" + hit);
+			}
 			if (cursor != null && shown != null && r.fStackId.getInt(cursor) == r.fStackId.getInt(shown)) {
 				int max = stackMax(r, cursor);
 				int n = r.fStackCount.getInt(cursor);
@@ -653,7 +661,22 @@ public final class CreativeContainerCore {
 
 	static Object invGet(Object inv, int slot) {
 		State s = state(inv);
-		return s == null ? null : s.shown(slot);
+		if (s == null) {
+			return null;
+		}
+		Object shown = s.shown(slot);
+		if (shown == null) {
+			return null;
+		}
+		// r02 增数 bug 根修（用户实测「奇怪情况数量增加」）：供给面必返**新拷贝**——直返共享
+		// items 栈引用时，基类态机拾取（carried=getStack 按引用）＋splitStack/右键半取会写穿
+		// items 里的母本，或 clickSink 同 id 分支 cursor 与 shown 别名同对象 ⇒ 母本 stackSize
+		// 被永久 +1（＝增数）。编译盘 SupplyInv.a() `new i(blk,1)` 每调新栈同式免疫。
+		try {
+			return copyStack(s.r, shown);
+		} catch (Throwable t) {
+			return shown;
+		}
 	}
 
 	static Object invGetDec(Object inv, int slot, int count) {

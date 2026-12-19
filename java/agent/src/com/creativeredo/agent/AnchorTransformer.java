@@ -23,7 +23,10 @@ import org.objectweb.asm.Opcodes;
  * 指令链（案卷 §9.5 单命中不注入）。只改方法体，不增删类/方法/字段（AGENTS.md 织入 2）。
  *
  * 工具链决策＝全 ASM（plan.md §5.2 授权；本窗定案）：插入面只有「尾调用/首早退」两种，
- * 且目标 class 版本 ≤50 无 StackMapTable，COMPUTE_MAXS 足够保帧；Javassist 的 ClassPool
+ * 且目标 class 版本 ≤50——官方旧件多为 v49 无 StackMapTable，COMPUTE_MAXS 足够保帧；
+ * **mod/高仿件例外（5F-0e r07/r08 大踩坑活证）**：v50+ 件（本件 b/s＝v52）StackMapTable
+ * 必备且无旧验证器回退（剥帧亦炸），首插改分支织入＝偏移平移必 VerifyError，制式＝该宿主类
+ * 换 COMPUTE_FRAMES 重算帧（见 transform() r08 注）。Javassist 的 ClassPool
  * 在 transformer 环境需要完整依赖类路径（主类引用数百类型）不可靠，故不引入。
  */
 public final class AnchorTransformer implements ClassFileTransformer {
@@ -112,7 +115,11 @@ public final class AnchorTransformer implements ClassFileTransformer {
 		// 0130 r8 勘正批（design-0130c §6＋本窗 javap 三判翻案）：CSLOT＝GuiContainer 点击态机
 		// 首插供给槽仲裁守卫（0130 无光标递增支，+1 语义只能盘类自实现直写 carried）；
 		// WHEEL＝runTick 滚轮读点换装 stealWheel（runTick 全局吞轮为热键栏滚动，屏侧轮询不可得）。
-		if (anchor.l2Available && "container".equals(anchor.l2Mode) && anchor.l2ClickMethod != null) {
+		// 5F-0e 勘正批扩形（r06 用户实测「语义 bug 多，看 0130 怎么做的」）：rebuild 初代容器形
+		// 同注册——宿主＝b/s.a(III)V（protected final，态机仅 button==0 支且无递增语义），
+		// 盘类 creativeClick 全拦截＝影子光标，基类 l:Lb/j; 恒 null 零冲突（carriedField 键在册）。
+		if (anchor.l2Available && anchor.l2ClickMethod != null && anchor.l2CarriedField != null
+				&& ("container".equals(anchor.l2Mode) || "rebuild".equals(anchor.l2Mode))) {
 			Anchor.MethodRef cs = anchor.l2ClickMethod;
 			key(cs.owner, cs.name, cs.desc, "CSLOT");
 		}
@@ -213,7 +220,55 @@ public final class AnchorTransformer implements ClassFileTransformer {
 			final Set<String> hit = new HashSet<String>();
 			final Set<String> shapeOk = new HashSet<String>();
 			ClassReader cr = new ClassReader(classfileBuffer);
-			ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
+			// 5F-0e r08 勘正（0124-1 b/s v52 活证）：mod/高仿件可编到 v50+＝StackMapTable 必备、
+			// 无旧验证器回退（剥帧/移偏移皆 VerifyError）。凡本类含**改分支织入种别**（首插守卫/
+			// 早退支）且 major≥50＝换 COMPUTE_FRAMES 重算帧——getCommonSuperClass 走目标 loader
+			// 实解（-cp 单加载器形态可解析；被织类自身＝递归面直落 Object；解不动＝Object 保守），
+			// 其余类保持 COMPUTE_MAXS 零行为变（官方件 v≤49 无帧＝闭账锚零回归）。
+			int major = ((classfileBuffer[6] & 0xFF) << 8) | (classfileBuffer[7] & 0xFF);
+			boolean branchInsert = false;
+			for (String kinds0 : targets.get(className).values()) {
+				if (kinds0.contains("CSLOT") || kinds0.contains("HURT") || kinds0.contains("GATE")
+						|| kinds0.contains("CLICK")) {
+					branchInsert = true;
+					break;
+				}
+			}
+			final String self = className;
+			ClassWriter cw;
+			if (major >= 50 && branchInsert) {
+				cw = new ClassWriter(cr, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS) {
+					@Override
+					protected String getCommonSuperClass(String type1, String type2) {
+						try {
+							if (type1.equals(self) || type2.equals(self)) {
+								return "java/lang/Object"; // 被织类自身＝递归加载面，保守 Object
+							}
+							ClassLoader l = loader != null ? loader
+									: AnchorTransformer.class.getClassLoader();
+							Class<?> c1 = Class.forName(type1.replace('/', '.'), false, l);
+							Class<?> c2 = Class.forName(type2.replace('/', '.'), false, l);
+							if (c1.isAssignableFrom(c2)) {
+								return type1;
+							}
+							if (c2.isAssignableFrom(c1)) {
+								return type2;
+							}
+							if (c1.isInterface() || c2.isInterface()) {
+								return "java/lang/Object";
+							}
+							do {
+								c1 = c1.getSuperclass();
+							} while (!c1.isAssignableFrom(c2));
+							return c1.getName().replace('.', '/');
+						} catch (Throwable t) {
+							return "java/lang/Object";
+						}
+					}
+				};
+			} else {
+				cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
+			}
 			cr.accept(new ClassVisitor(Opcodes.ASM9, cw) {
 				@Override
 				public MethodVisitor visitMethod(int access, final String name, final String desc,
@@ -1039,7 +1094,11 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				/** CSLOT 供给槽点击仲裁（0130 r8）：GuiContainer 点击态机首插
 				 *  `if (PickerHooks.containerClick(this, x, y, button)) return;`——非创造盘
 				 *  （非 CreativeClickSink）恒 false 零影响；形状验证＝体内 GETFIELD 光标堆字段
-				 *  （l:Lnet/minecraft/a/c/i;）健在，不符整类作废（保守同 ENTRY）。 */
+				 *  （l:Lnet/minecraft/a/c/i;）健在，不符整类作废（保守同 ENTRY）。
+				 *  5F-0e r07/r08 大踩坑勘正（0124-1 mod 件活证）：首插守卫平移原法全部偏移＝
+				 *  v50+ 宿主 StackMapTable 帧位失准（VerifyError: Expecting a stackmap frame at
+				 *  branch target；本件 b/s＝v52，剥帧亦炸＝无旧验证器回退）。制式＝transform()
+				 *  侧版本门控 COMPUTE_FRAMES 重算（见类内 r08 注），本织入体对帧面零触碰。 */
 				private MethodVisitor cslotGuard(final String km, MethodVisitor base) {
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						@Override

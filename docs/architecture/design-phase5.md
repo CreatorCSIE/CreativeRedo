@@ -1,6 +1,10 @@
 # design-phase5 — 语义改判与回植扩展（批准制草案）
 
-> 状态：**批准 2026-12-15（用户口令「批准 Phase 5 规划，按顺序开工」）——开工序＝5B→5C→5F→5G**。上位裁定＝AGENTS.md「创造语义权威分层（2026-12-15 改判）」
+> 状态：**批准 2026-12-15（用户口令「批准 Phase 5 规划，按顺序开工」）——开工序＝5B→5C→5F→5G**。
+> 批序增补（用户裁定 2026-12-19）：**5F-0f**（引擎吸收 0124-1＝ghostSlot＋slotSubclassable 两 profile 增量，
+> [design-5f0f-engine-indev.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-5f0f-engine-indev.md)）
+> → **5H**（picker 引擎＝表驱动吸收 0110/0111/0122/1231 四叶，[design-picker-engine.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-picker-engine.md)）；
+> 上位戒律＝AGENTS.md「盘路数据化戒律」（增量禁新增手盘叶）。上位裁定＝AGENTS.md「创造语义权威分层（2026-12-15 改判）」
 > ＋「范围红线·真源准入」；案卷落点＝考古案 [§9.2 勘正块](file:///E:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)；
 > wiki 对榫＝minecraft.wiki/w/Creative History（浏览器抓取 2026-12-15：b1.8-pre＝飞行在位、
 > 无中立/耐久行；b1.9-pre5＝怪中立；12w17a＝无限耐久）。
@@ -261,6 +265,31 @@ slot1（本窗三点同槽 javap 实证）⇒ `factorOwner`/`factorRecvSlot` 新
   [out/phase5f0d-in-20100122-r03](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f0d-in-20100122-r03/run-record.md)）。
   余＝0124-1 开窗（同壳族即刻可跑）∥ 1231 install 面 instanceof 改造批（L1 flagField
   灭失在册，见上 5F-0b 条）。
+- **5F-0e 收口（2026-12-19，0124-1 容器形盘＋三轮勘正链关账）**：本批＝5G 坑最密批，全程留痕——
+  **误判撤回链**：r03 手绘混合形（用户：「没有 CreativeContainer 贴图、滑块，文字错位」）→
+  r04「0130 形照搬」判死（用户：「0130 的 CreativeContainer 本身就是自造，无原生一说；0124 只是
+  初代 container，自然也应该用 container 造盘」）→ 中途「原生库存屏＝0124-2 真源形」误判撤回 →
+  r06 容器骨架自造盘交付（用户：「bug 还是很多（语义问题），看 CreativeContainer0130 怎么做的」）→
+  r07-r16 六轮勘正定版。**坑族（皆实物证据，戒律已升 AGENTS.md）**：① **StackMapTable v52 大坑**＝
+  mod 件 `b/s` 编到 major 52，首插守卫平移帧位＝VerifyError、剥帧同炸（r07/r08 活证）→
+  AnchorTransformer 版本门控 COMPUTE_FRAMES（宿主≥50 且改分支织入种别）；② **代际语义**＝
+  基类光标＝Slot 引用态机非 b1.8 取给→影子光标 infiniteClick（0130 移植）＋ghost Slot 喂基类
+  原生光标绘制路（r09 自绘撞已关光照态＝r10 ghost 制式）；③ painter **@42 盔甲占位支**（空栈且
+  槽号>50 乱入 items.png 门/桶图）→ 槽号恒 0＋SupplyCell 每格包装库存双通道（r11/r13）；
+  ④ **标题字面/腿**＝container 代 "Item selection" 无阴影腿 `b()`（借 picker 字面＋阴影腿皆炸，
+  r11/r12）；⑤ **热键栏三分**＝空格落栈释放／同 id 合并余量留光标／异 id 换栈（「保留连发」
+  「覆盖」「同 id 交换」三版自创皆勘死，r10-r13）；⑥ **窗外＝生成掉落物**非凭空消失
+  （b1.8 GCC L63-80＋本代原生 `player.a(stack)` 同式，`dropHostField`/`dropMethod` 锚键驱动，
+  drop 法声明在父类 EntityPlayer＝继承链遍历，r15/r16）。附带 **0130 增数根修**（对比测试中
+  用户发现「奇怪情况数量增加」）＝引擎 `Core.invGet` 直返共享 items 栈引用→基类态机按引用拾取
+  写穿母本；改 copyStack 新拷贝＋clickSink 别名守卫（r03 窗零 ALIAS 命中）。**r16 用户目验
+  「通过」＝in-20100124-2119 四链全齐关账**（run-record 落
+  [out/phase5f0e-in-20100124-2119-r16](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase5f0e-in-20100124-2119-r16/run-record.md)）。
+  **批产出戒律三条**（AGENTS.md 已落）：代际盘语义（0.27~0124 前 picker／0124 起 container）＋
+  盘严格语义一致（渲染＋功能双对齐，开工前先开真源对比窗）＋盘路数据化（增量禁新增手盘叶）。
+  后续＝**5F-0f**（[design-5f0f-engine-indev.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-5f0f-engine-indev.md)
+  引擎吸收 0124-1＝ghostSlot＋slotSubclassable）→ **5H**（[design-picker-engine.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-picker-engine.md)
+  picker 表驱动吸收四叶）；0122/0124-1 手盘叶转对照组。
 
 ## 4 5D 议题池（在册不承诺）
 

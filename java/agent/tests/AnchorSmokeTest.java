@@ -590,6 +590,22 @@ public final class AnchorSmokeTest {
 				boolean[] okr = { ok };
 				verifyPickerRefs(jf, a, okr);
 				ok = okr[0];
+				// 5F-0e 勘正批：rebuild 形制 CSLOT 面（0124-1 初代容器 b/s.a(III)V 首插守卫）——
+				// 键在位才断言（其余 rebuild 靶无 clickMethod＝不织零触碰）：宿主法在＋
+				// carriedField 在宿主类字段区（守卫形状件 GETFIELD 的静态对榫面）。
+				if (a.l2ClickMethod != null) {
+					if (!methodExists(jf, a.l2ClickMethod)) {
+						fail(a.version, "L2 rebuild CSLOT host absent: " + a.l2ClickMethod.owner + "."
+								+ a.l2ClickMethod.name + a.l2ClickMethod.desc);
+						ok = false;
+					}
+					if (a.l2CarriedField == null || !fieldExists(jf, a.l2ClickMethod.owner,
+							Anchor.fieldName(a.l2CarriedField), Anchor.fieldDesc(a.l2CarriedField))) {
+						fail(a.version, "L2 rebuild CSLOT carried field absent: "
+								+ a.l2ClickMethod.owner + "." + a.l2CarriedField);
+						ok = false;
+					}
+				}
 			}
 		} finally {
 			jf.close();
