@@ -38,6 +38,13 @@ public final class PlaceHooks {
 	 *  mc＝主类泵 this（ALOAD 0 透传）；本代动画＝调用侧 stackSize 变化检测（本窗勘正），
 	 *  save/restore 罩后调用侧看无变化＝手臂动画灭——钩内在「确实耗堆（放置成功）」时补触发
 	 *  同链（b1.8 语义＝创造放置有动画且不耗；代形差非语义差）。 */
+	/** 形 B 无 swing 键靶（5G 窗 0111/0122/0124-1＝placeSwingMc 未取证代）：mc＝null 委托，
+	 *  动画面自然缺省＝不扣堆核心语义不受影响（swing 触发本就被 placeSwingMc!=null 门挡）。 */
+	public static void onItemUseNoConsumeV(Object item, Object stack, Object world,
+			int x, int y, int z, int side, String version) {
+		onItemUseNoConsumeV(item, stack, world, x, y, z, side, null, version);
+	}
+
 	public static void onItemUseNoConsumeV(Object item, Object stack, Object world,
 			int x, int y, int z, int side, Object mc, String version) {
 		try {
