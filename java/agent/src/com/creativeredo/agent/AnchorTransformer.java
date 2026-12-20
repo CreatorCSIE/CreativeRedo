@@ -1164,16 +1164,44 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				private MethodVisitor placeWrap(final String km, MethodVisitor base) {
 					final Anchor.MethodRef u = anchor.placeUse;
 					final boolean vShape = "onItemUseV".equals(anchor.placeShape);
+					// 5J 实跑案（0624 VerifyError）：0607+ 代 onItemUse 加显式 EntityPlayer 参
+					// （receiver＋3 Object＋IIII）＝Z7 形，钩栈效 4×Object＋IIII＋String 对榫。
+					final boolean seven = "onItemUseZ7".equals(anchor.placeShape);
 					// 0130 代形＝swing 链补触发需 mc 实例：宿主＝主类泵 a(I)V，ALOAD 0＝this＝mc
 					// （本窗勘正；其余形不传）。
 					final boolean swing = vShape && anchor.placeSwingMc != null;
 					final String hookName = "useItem".equals(anchor.placeShape) ? "useItemNoConsume"
+							: seven ? "onItemUseNoConsumeZ7"
 							: vShape ? "onItemUseNoConsumeV" : "onItemUseNoConsumeZ";
-					final String hookDesc = "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;"
-							+ "IIIILjava/lang/String;)" + (vShape ? "V" : "Z");
+					final String hookDesc = seven
+							? "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;"
+									+ "Ljava/lang/Object;IIIILjava/lang/String;)Z"
+							: "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;"
+									+ "IIIILjava/lang/String;)" + (vShape ? "V" : "Z");
 					final String hookDescSwing = "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;"
 							+ "IIIILjava/lang/Object;Ljava/lang/String;)V";
+					// 5J 基岩门（0420-r02 案族）：同宿主 clickMouse 体内 `GETSTATIC B.<bedrock>
+					// + IF_ACMPEQ`＝基岩跳过 clickBlock——把 GETSTATIC 换发 ACONST_NULL+NOP×2
+					// （等长 3 字节＝偏移/帧零扰动，v49/v50+ 通吃）⇒比较恒假，瞬破含基岩
+					// （b1.8 基座语义；生存侧仍由 hardness<0  mining 环路天然不可破＝零越权）。
+					final String bOwner = anchor.l2ContainerRefs == null ? null
+							: (String) anchor.l2ContainerRefs.get("blockClass");
+					final String bName = anchor.l2BedrockField == null ? null
+							: anchor.l2BedrockField.substring(0, anchor.l2BedrockField.indexOf(':'));
 					return new MethodVisitor(Opcodes.ASM9, base) {
+						@Override
+						public void visitFieldInsn(int op, String owner, String fname, String fdesc) {
+							if (op == Opcodes.GETSTATIC && bName != null && owner.equals(bOwner)
+									&& fname.equals(bName)) {
+								mv.visitInsn(Opcodes.ACONST_NULL);
+								mv.visitInsn(Opcodes.NOP);
+								mv.visitInsn(Opcodes.NOP);
+								shapeOk.add(km);
+								return;
+							}
+							super.visitFieldInsn(op, owner, fname, fdesc);
+						}
+
 						@Override
 						public void visitMethodInsn(int op, String owner, String mname,
 								String mdesc, boolean itf) {

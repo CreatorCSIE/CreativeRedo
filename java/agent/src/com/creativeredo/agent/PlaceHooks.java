@@ -113,6 +113,19 @@ public final class PlaceHooks {
 		}
 	}
 
+	/** 形 C7（Infdev 0607+ 代，5J 实跑案）：receiver=Item，
+	 *  onItemUse(stack,player,world,x,y,z,side)Z＝旧形加显式 EntityPlayer 参；stack=args[0]。 */
+	public static boolean onItemUseNoConsumeZ7(Object item, Object stack, Object player, Object world,
+			int x, int y, int z, int side, String version) {
+		try {
+			return guard(item, new Object[] { stack, player, world, Integer.valueOf(x),
+					Integer.valueOf(y), Integer.valueOf(z), Integer.valueOf(side) }, version, true);
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] place hook FAILED " + version + ": " + t);
+			return false;
+		}
+	}
+
 	/** 栈堆＝args 中承载 stackSize/itemDamage 回写的实参（形 A＝receiver，形 B/C＝args[0]）。 */
 	private static boolean guard(Object receiver, Object[] args, String version, boolean returnsZ)
 			throws Exception {

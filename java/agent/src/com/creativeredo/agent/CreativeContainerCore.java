@@ -126,9 +126,10 @@ public final class CreativeContainerCore {
 			mcRenderName = cr.get("renderEngineField") == null ? null
 					: Anchor.fieldName((String) cr.get("renderEngineField"));
 			supplyMode = (String) cr.get("supplyMode");
-			if ("blockList".equals(supplyMode)) {
-				// 无包装代供源＝Session 谱精选名单（l2SupplyList `owner.name:desc`，r8b 裁定维持）；
-				// 纹理通道＝rebuildRefs tmField/tmLoadMethod（0223 r2 补钉制式，PickerHooks.texture 同径）。
+			if ("blockList".equals(supplyMode) || "blockScan".equals(supplyMode)) {
+				// 无包装代供源＝Session 谱精选名单（l2SupplyList `owner.name:desc`，r8b 裁定维持）
+				// ∥ 5J blockScan＝注册表数组引用同键位换载；纹理通道＝rebuildRefs tmField/tmLoadMethod
+				// （0223 r2 补钉制式，PickerHooks.texture 同径）。
 				java.util.Map<String, Object> rr = a.l2RebuildRefs;
 				if (rr != null) {
 					tmFieldName = Anchor.fieldName((String) rr.get("tmField"));
@@ -136,6 +137,13 @@ public final class CreativeContainerCore {
 					int c2 = load.indexOf(':');
 					tmLoadName = load.substring(0, c2);
 					tmLoadDesc = load.substring(c2 + 1);
+				}
+				if ("blockScan".equals(supplyMode) && cr.get("supplyItemArray") != null) {
+					String ref2 = (String) cr.get("supplyItemArray"); // owner.name:[Lowner;
+					int c3 = ref2.indexOf(':');
+					String left2 = ref2.substring(0, c3);
+					int d3 = left2.lastIndexOf('.');
+					fItemList = field(cls(left2.substring(0, d3)), left2.substring(d3 + 1));
 				}
 			} else if (cr.get("itemListField") != null) {
 				String ref = norm((String) cr.get("itemListField")); // owner|name:desc
@@ -324,7 +332,34 @@ public final class CreativeContainerCore {
 	static State newState(Resolved r) {
 		State s = new State(r);
 		try {
-			if ("blockList".equals(r.supplyMode)) {
+			if ("blockScan".equals(r.supplyMode)) {
+				// 5J＝0630 扫描语义（用户裁定 2026-12-20）：方块注册表 ID 序全扫描（非空⇒供源；
+				// a()I 在得性过滤系 0630 代专属面＝5J 全代 B 无 ()I，在册代差）＋物品枚补
+				// （(LI;)V ctor 代，0630 ge.c[256..] 同制）。时代忠实：0624 彩色羊毛移除日即自然缺席。
+				if (r.fSupplyList == null) {
+					String ref = r.a.l2SupplyList; // `owner.name:[Lowner;`
+					int colon = ref.indexOf(':');
+					String left = ref.substring(0, colon);
+					int dot = left.lastIndexOf('.');
+					r.fSupplyList = field(r.cls(left.substring(0, dot)), left.substring(dot + 1));
+				}
+				Object barr = r.fSupplyList.get(null);
+				int len = java.lang.reflect.Array.getLength(barr);
+				for (int i = 0; i < len; i++) {
+					Object blk = java.lang.reflect.Array.get(barr, i);
+					if (blk != null) {
+						s.items.add(r.stackCtorBlock.newInstance(blk, Integer.valueOf(1)));
+					}
+				}
+				if (r.fItemList != null && r.stackCtorItem != null) {
+					Object[] iarr = (Object[]) r.fItemList.get(null);
+					for (int i = 0; i < iarr.length; i++) {
+						if (iarr[i] != null) {
+							s.items.add(r.stackCtorItem.newInstance(iarr[i]));
+						}
+					}
+				}
+			} else if ("blockList".equals(r.supplyMode)) {
 				// 无包装代供源＝Session 精选名单 List（l2SupplyList，r8b 裁定制式）→new ItemStack(block,1)。
 				if (r.fSupplyList == null) {
 					String ref = r.a.l2SupplyList; // `owner.name:desc`（PickerHooks.supply 同解析式）

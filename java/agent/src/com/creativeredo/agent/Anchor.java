@@ -81,6 +81,10 @@ public final class Anchor {
 	 *  g/a 无轮读点，读点在主类 d.f()V）——containerRefs.wheelHost 在册即用，缺省回退
 	 *  l2EntryMethod（0130 同宿主制式）。 */
 	public final Anchor.MethodRef l2WheelHost;
+	/** 5J 基岩门（0420-r02 案族）：containerRefs.bedrockField＝"name:Lowner;"——PLACE 宿主
+	 *  clickMouse 体内 `block==基岩⇒跳过 clickBlock` 之基岩静态字段名；缺＝不织（0630 代
+	 *  走原生 gameMode ARM 路；Indev 金面未登＝5K 另批）。 */
+	public final String l2BedrockField;
 	/** wear 耐久抑制面（Phase 3 spec §3 条款 4；suppress=false 或缺层＝不织 GATE）。 */
 	public final boolean wearSuppress;
 	public final Anchor.MethodRef wearAnchor;
@@ -272,6 +276,7 @@ public final class Anchor {
 		l2WheelCall = wc == null ? null : new MethodRef((String) wc);
 		Object wh = l2ContainerRefs == null ? null : l2ContainerRefs.get("wheelHost");
 		l2WheelHost = wh == null ? null : new MethodRef((String) wh);
+		l2BedrockField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("bedrockField"));
 		Object wo = map(root.get("layers")).get("wear");
 		Map<String, Object> wear = wo instanceof Map ? map(wo) : null;
 		wearSuppress = wear != null && Boolean.TRUE.equals(wear.get("suppress"));

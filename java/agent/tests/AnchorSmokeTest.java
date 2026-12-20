@@ -53,7 +53,17 @@ public final class AnchorSmokeTest {
 				"in-20100128-2304", "in-20100129-1452",
 				// 5I-2 ghost 代双靶（0124-2310/0125＝0124-2119 同谱拄制式，字母表 javap
 				// 全等实证）：expect＝0124-2119 同构 5（INSTALL＋RETARGET＋PLACE＋FLY×2）。
-				"in-20100124-2310", "in-20100125" };
+				"in-20100124-2310", "in-20100125",
+				// 5J 批＝Infdev 25 原始靶（anchor_gen group_Q 字母无关泛化产线直出，
+				// 0130/0223 金门＋早代六靶零 diff）。expect＝8 全同构
+				// （INSTALL＋EP＋GATE＋ENTRY(L2)＋TARGET＋PLACE＋FLY×2；endFix 制式无 FLYMOVE）。
+				"inf-20100227-1433", "inf-20100313", "inf-20100316", "inf-20100320",
+				"inf-20100321", "inf-20100325-1640", "inf-20100327", "inf-20100330-1611",
+				"inf-20100413-1953", "inf-20100414", "inf-20100415", "inf-20100420",
+				"inf-20100607", "inf-20100608", "inf-20100611", "inf-20100615",
+				"inf-20100616-1808", "inf-20100617-1205", "inf-20100617-1531", "inf-20100618",
+				"inf-20100624", "inf-20100625-0922", "inf-20100625-1917", "inf-20100627",
+				"inf-20100629" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
@@ -66,7 +76,9 @@ public final class AnchorSmokeTest {
 				4, 5, 5, 5,
 				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
 				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
-				5, 5, 5, 5 };
+				5, 5, 5, 5,
+				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -407,16 +419,22 @@ public final class AnchorSmokeTest {
 				if (a.l2ContainerRefs != null && a.l2ContainerRefs.get("drawScreen") != null) {
 					draw = (String) a.l2ContainerRefs.get("drawScreen");
 				}
+				// 5J 字母无关：基座 click/key/init 三法不硬编字母＝按 desc 存在断言
+				// （与产线 S 层判据同形；Indev 金面字母恰 a＝零回归）。
 				Anchor.MethodRef[] jm = {
 						mref(a.l2PickerBase, draw),
-						new Anchor.MethodRef(a.l2PickerBase + "|a|(III)V"),
-						new Anchor.MethodRef(a.l2PickerBase + "|a|(CI)V"),
-						new Anchor.MethodRef(a.l2PickerBase + "|a|(L" + a.mainClass + ";II)V"),
 						new Anchor.MethodRef(a.l2EntryGui + "|<init>|" + a.l2EntryCtorDesc),
 				};
 				for (Anchor.MethodRef m : jm) {
 					if (!methodExists(jf, m)) {
 						fail(a.version, "L2 member absent: " + m.owner + "." + m.name + m.desc);
+						ok = false;
+					}
+				}
+				String[] baseDescs = { "(III)V", "(CI)V", "(L" + a.mainClass + ";II)V" };
+				for (String bd : baseDescs) {
+					if (!methodExistsDesc(jf, a.l2PickerBase, bd)) {
+						fail(a.version, "L2 member desc absent: " + a.l2PickerBase + bd);
 						ok = false;
 					}
 				}
@@ -460,8 +478,9 @@ public final class AnchorSmokeTest {
 						ok = false;
 					}
 					// h 覆写/字段面：背景＋前景钩在位（字母面参数化——0130=d/c，0223=d/e_，
-					// 本窗 javap c/a/j 实物：c()＝public final ()Z 异型不撞），a/i:I＋j 字段在位
-					// （j 代际分形＝无包装代 GuiContainer 引用／beta 代 Ldu; 容器引用，b1.6.6 本窗实证）。
+					// 本窗 javap c/a/j 实物：c()＝public final ()Z 异型不撞）。5J 字母无关：
+					// 宽高/槽表字段＝guiFields.width/height＋containerSlotsField 锚面直读
+					// （Indev 金面 a/i/j＝同值零回归）。
 					String bg = (String) cr.get("bgHook");
 					String fg = (String) cr.get("fgHook");
 					if (bg == null) {
@@ -475,11 +494,27 @@ public final class AnchorSmokeTest {
 						ok = false;
 					}
 					String contCls = (String) cr.get("containerClass");
-					String jDesc = contCls == null ? "Ljava/util/List;" : "L" + contCls + ";";
-					if (!fieldExists(jf, gc, "a", "I") || !fieldExists(jf, gc, "i", "I")
-							|| !fieldExists(jf, gc, "j", jDesc)) {
-						fail(a.version, "L2 GuiContainer fields absent: " + gc + ".a/i/j:" + jDesc);
-						ok = false;
+					if (contCls == null) {
+						// 无包装代（0130/0223/5J Indev-Infdev 谱）：宽高/槽表字段＝锚面直读
+						// （guiFields.width/height＋containerSlotsField；金面 a/i/j 同值零回归）。
+						Map<String, Object> gwm = (Map<String, Object>) cr.get("guiFields");
+						String[] gwf = splitNameDesc((String) gwm.get("width"));
+						String[] ghf = splitNameDesc((String) gwm.get("height"));
+						String[] gsf = splitNameDesc((String) cr.get("containerSlotsField"));
+						if (!fieldExists(jf, gc, gwf[0], "I") || !fieldExists(jf, gc, ghf[0], "I")
+								|| !fieldExists(jf, gc, gsf[0], gsf[1])) {
+							fail(a.version, "L2 GuiContainer fields absent: " + gc + "." + gwf[0] + "/"
+									+ ghf[0] + "/" + gsf[0] + ":" + gsf[1]);
+							ok = false;
+						}
+					} else {
+						// beta 容器代（b1.6.6）＝gc.j 直收容器引用（本窗实证形），字母面在册。
+						String jDesc = "L" + contCls + ";";
+						if (!fieldExists(jf, gc, "a", "I") || !fieldExists(jf, gc, "i", "I")
+								|| !fieldExists(jf, gc, "j", jDesc)) {
+							fail(a.version, "L2 GuiContainer fields absent: " + gc + ".a/i/j:" + jDesc);
+							ok = false;
+						}
 					}
 					// ItemStack 构造直链面＝表驱动对榫引擎消费面（CreativeContainerCore
 					// 仅登键才反射）：stackCtorBlock 在登＝(Lblk;I)V 断言；stackCtorId 在登
@@ -584,8 +619,8 @@ public final class AnchorSmokeTest {
 							fail(a.version, "L2 engine WHEEL host read-point absent");
 							ok = false;
 						}
-						if (!fieldExists(jf, stk, "a", "I") || !fieldExists(jf, stk, "c", "I")) {
-							fail(a.version, "L2 engine stack fields absent: " + stk + ".a/c");
+						if (!stackFaceOk(jf, cr, stk)) {
+							fail(a.version, "L2 engine stack fields absent: " + stk);
 							ok = false;
 						}
 					} else {
@@ -611,9 +646,9 @@ public final class AnchorSmokeTest {
 						fail(a.version, "L2 WHEEL host read-point absent");
 						ok = false;
 					}
-					// ItemStack count/id 字段直写面（creativeClick 仲裁体所需）。
-					if (!fieldExists(jf, stk, "a", "I") || !fieldExists(jf, stk, "c", "I")) {
-						fail(a.version, "L2 stack count/id fields absent: " + stk + ".a/c");
+					// ItemStack count/id 字段直写面（creativeClick 仲裁体所需；5J 字母无关＝锚面直读）。
+					if (!stackFaceOk(jf, cr, stk)) {
+						fail(a.version, "L2 stack count/id fields absent: " + stk);
 						ok = false;
 					}
 					}
@@ -1563,6 +1598,54 @@ public final class AnchorSmokeTest {
 		} finally {
 			in.close();
 		}
+	}
+
+	/** 5J 字母无关：类沿超链存在某 desc 方法（不拘名）。 */
+	private static boolean methodExistsDesc(JarFile jf, String owner, final String desc)
+			throws Exception {
+		String cls = owner;
+		while (cls != null && jf.getEntry(cls + ".class") != null) {
+			InputStream in = jf.getInputStream(jf.getEntry(cls + ".class"));
+			try {
+				final boolean[] found = { false };
+				final String[] sup = { null };
+				new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+					@Override
+					public void visit(int v, int acc, String s, String sig, String superName, String[] iface) {
+						sup[0] = superName;
+					}
+
+					@Override
+					public MethodVisitor visitMethod(int acc, String name, String d, String s, String[] e) {
+						if (desc.equals(d)) {
+							found[0] = true;
+						}
+						return null;
+					}
+				}, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+				if (found[0]) {
+					return true;
+				}
+				cls = sup[0];
+			} finally {
+				in.close();
+			}
+		}
+		return false;
+	}
+
+	/** 5J 字母无关：ItemStack count/id 字段面＝containerRefs.stackFields 锚面直读
+	 *  （Indev 金面 a/c＝同值零回归）。 */
+	@SuppressWarnings("unchecked")
+	private static boolean stackFaceOk(JarFile jf, Map<String, Object> cr, String stk)
+			throws Exception {
+		Map<String, Object> stf = (Map<String, Object>) cr.get("stackFields");
+		if (stf == null) {
+			return false;
+		}
+		String[] cnt = splitNameDesc((String) stf.get("count"));
+		String[] id = splitNameDesc((String) stf.get("id"));
+		return fieldExists(jf, stk, cnt[0], "I") && fieldExists(jf, stk, id[0], "I");
 	}
 
 	private static boolean methodShape(JarFile jf, Anchor.MethodRef m, Anchor a,

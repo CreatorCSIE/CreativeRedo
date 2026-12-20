@@ -647,6 +647,10 @@ class Gen:
                         stk = owner
                     elif argt and not self._in_entity_tree(owner) and len(self._int_fields(argt[0])) >= 2:
                         shape = "onItemUse" + ("Z" if ret == "Z" else "V")
+                        # 5J 实跑案（0624 VerifyError 活证）：0607+ 代 onItemUse 加显式
+                        # EntityPlayer 参（3 Object＋IIII）＝栈效差 1，独立形标 Z7。
+                        if len(argt) == 3 and ret == "Z":
+                            shape = "onItemUseZ7"
                         stk = argt[0]
                     else:
                         continue
@@ -1443,11 +1447,16 @@ class Gen:
 
     # ---- Q 组：Indev 容器代 L2 containerRefs 键组（5I 盲推导，金标准＝0130/0223） ----
     def _rchain(self, B):
-        """RenderBlocks/Icons 图标链（容器代全 jar 扫）：R 声明 a(LB;)V＋ctor (LX;)V 且 X
-        恰一 static 自型字段。唯一＝(R, X, ifld)，歧义/无＝None（rebuildRefs 缺键不产）。"""
+        """RenderBlocks/Icons 图标链（容器代全 jar 扫）：R 声明恰一 (LB;)V 法（5J 起不拘名）
+        ＋ctor (LX;)V 且 X 恰一 static 自型字段。唯一＝(R, X, ifld, mname)，歧义/无＝None
+        （rebuildRefs 缺键不产）。"""
         hits = set()
         for nm, c in self.C.items():
-            if nm.startswith("java.") or c.get("iface") or ("a(L%s;)V" % slash(B)) not in c["methods"]:
+            if nm.startswith("java.") or c.get("iface"):
+                continue
+            mnames = sorted({k[:k.index("(")] for k in c["methods"]
+                             if k[k.index("("):] == "(L%s;)V" % slash(B)})
+            if len(mnames) != 1:
                 continue
             for k in c["methods"]:
                 m = re.match(r"<init>\(L([\w./$]+);\)V$", k)
@@ -1458,7 +1467,7 @@ class Gen:
                     continue
                 xs = [f for t, f, st in self.C[X]["fields"] if st and t == X]
                 if len(xs) == 1:
-                    hits.add((nm, X, xs[0]))
+                    hits.add((nm, X, xs[0], mnames[0]))
         return next(iter(hits)) if len(hits) == 1 else None
 
     def _helper_jar(self):
@@ -1514,7 +1523,7 @@ class Gen:
         """container 形盘键组盲推导（代际盘语义戒律：0124 起＝container 语义；仅 group_P 未产
         L2 时跑）。核心链全有或全无（任一环歧义＝整层不登，宁缺勿错）：pair→K；invIface＝
         interface 六法形（(I)LK;/(II)LK;/(ILK;)V/()String 各恰一＋()I≥2）；G＝恰一非 static
-        List＋恰一 K 字段＋int 恰 {a,i}＋a(III)V＋a(II)V|a(IIF)V 恰一＋有超类；S＝G 超类（恰一
+        List＋恰一 K 字段＋恰二 int（5J 字母无关：click＝(III)V 体引 K 恰一、draw＝void (II)V|(IIF)V 体 getfield 双 int 恰一、宽高序＝ctor 常量 PUTFIELD 序）＋有超类；S＝G 超类（恰一
         main/2 int/1 boolean/1 font 字段，font＝(String,III)V＋(String)I 泛化名不拘）；Slot＝
         ctor (LG;LI;III)V（slotFields＝iload 3/4/5→putfield :I 实物字母；slotCanPlace＝()Z|
         (LK;)Z 恰一）；entryGui＝G 直系子类声明 (LI)V＋主类 NEW→INVOKESPECIAL→display 序钉唯一；
@@ -1542,6 +1551,12 @@ class Gen:
             return
         K = ks.pop()
         Ks = slash(K)
+        # 5J 字母无关形判据（0327+ 字母漂移靶，实物＝0420 c/a/j＋0630 hj 对榫）：
+        # G＝非 interface 有超类＋恰一 List＋恰一 K＋恰二 int（不拘字母）；
+        # mouseClicked＝(III)V 且体引用 K 字段（光标栈态机）恰一（0630 b(III)V 空桩自灭）；
+        # drawScreen＝void (II)V|(IIF)V 且体 getfield 双 int（居中算术）恰一
+        # （0630 a(II)Lgq; 返回型非 V 自灭）；宽/高序＝ctor 常量 PUTFIELD 出现序
+        # （176→width，166→height，实物 0130/0420/0630 三点对榫）。
         Gc = []
         for nm, c in self.C.items():
             if nm.startswith("java.") or c.get("iface") or not c.get("super"):
@@ -1549,21 +1564,34 @@ class Gen:
             ms = c["methods"]
             nf = [(t, f) for t, f, st in c["fields"] if not st]
             ints = [f for t, f in nf if t == "int"]
-            if (len([1 for t, f in nf if t == "java.util.List"]) == 1
+            if not (len([1 for t, f in nf if t == "java.util.List"]) == 1
                     and len([1 for t, f in nf if t == K]) == 1
-                    and sorted(ints) == ["a", "i"]
-                    and "a(III)V" in ms
-                    and len([k for k in ms if k in ("a(II)V", "a(IIF)V")]) == 1):
-                Gc.append(nm)
+                    and len(ints) == 2):
+                continue
+            kf = [f for t, f in nf if t == K][0]
+            clicks = [k for k in ms
+                      if k[k.index("("):] == "(III)V"
+                      and re.search(r"// Field (?:[\w./$]+\.)?%s:L%s;"
+                                    % (re.escape(kf), re.escape(Ks)), ms[k])]
+            draws = [k for k in ms
+                     if k[k.index("("):] in ("(II)V", "(IIF)V")
+                     and all(re.search(r"// Field (?:[\w./$]+\.)?%s:I\b" % re.escape(f), ms[k])
+                             for f in ints)]
+            ctor = ms.get("<init>()V", "")
+            ip = []
+            for l in ctor.splitlines():
+                m = re.search(r"putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):I\b", l)
+                if m and m.group(1) in ints and m.group(1) not in ip:
+                    ip.append(m.group(1))
+            if len(clicks) == 1 and len(draws) == 1 and len(ip) == 2:
+                Gc.append((nm, clicks[0], draws[0], ip))
         if len(Gc) != 1:
             self.ev.append("container: guiContainer=%d cand (miss)" % len(Gc))
             return
-        G = Gc[0]
+        G, gclick, gdraw, gints = Gc[0]
         gc = self.C[G]
-        gints = [f for t, f, st in gc["fields"] if not st and t == "int"]
         glst = [f for t, f, st in gc["fields"] if not st and t == "java.util.List"][0]
         gk = [f for t, f, st in gc["fields"] if not st and t == K][0]
-        gdraw = next(k for k in gc["methods"] if k in ("a(II)V", "a(IIF)V"))
         S = gc["super"]
         sc = self.C.get(S)
         if not sc:
@@ -1709,22 +1737,32 @@ class Gen:
         if 1 not in imap2 or 2 not in imap2 or imap2[1] == imap2[2]:
             self.ev.append("container: stackFields iload map fail %s (miss)" % sorted(imap2.items()))
             return
-        Hc = [nm for nm, c in self.C.items()
-              if not c.get("iface") and "b(IIIIII)V" in c["methods"] and "a(IIIIII)V" in c["methods"]]
+        # 5J 字母无关：H＝恰二枚 void (IIIIII)V 法（不拘名）；梯度择＝体含 iand 色分解支
+        # （0420 c.l 实证 a=gradient iand=6 / b=rect iand=0；0130 b/m 金面对榫）。
+        Hc = []
+        for nm, c in self.C.items():
+            if nm.startswith("java.") or c.get("iface"):
+                continue
+            six = [k for k in c["methods"] if k[k.index("("):] == "(IIIIII)V"]
+            if len(six) != 2:
+                continue
+            grad = [k for k in six if re.search(r"\biand\b", self.body(nm, k))]
+            if len(grad) == 1:
+                Hc.append((nm, grad[0], [k for k in six if k != grad[0]][0]))
         if len(Hc) > 1:
             pref = S.rsplit(".", 1)[0]
-            Hc2 = [h for h in Hc if h.rsplit(".", 1)[0] == pref]
+            Hc2 = [h for h in Hc if h[0].rsplit(".", 1)[0] == pref]
             if Hc2:
                 Hc = Hc2
         if len(Hc) > 1:
             gb = "\n".join(self.methods(eg).values()) + "\n".join(gc["methods"].values())
-            Hc2 = [h for h in Hc if slash(h) in gb]
+            Hc2 = [h for h in Hc if slash(h[0]) in gb]
             if Hc2:
                 Hc = Hc2
         if len(Hc) != 1:
             self.ev.append("container: guiTex H=%d cand (miss)" % len(Hc))
             return
-        H = Hc[0]
+        H, ggrad, grect = Hc[0]
         gs = [k for k in self.C[font]["methods"] if k.endswith("(Ljava/lang/String;III)V")]
         # 腿择＝无阴影支（5F-0e 坑族在册「字体腿借阴影支 a→b」反例）：阴影腿体自调另一
         # (String,III)V 腿＝排除；余恰一方可登。
@@ -1739,9 +1777,27 @@ class Gen:
             self.ev.append("container: guiDrawString=%d cand (miss)" % len(gs2))
             return
         scr = [f for t, f, st in self.C[mc]["fields"] if not st and t == S]
+        # 5J 字母无关：主屏宽/高＝主类体内 Display.getWidth()/DisplayMode.getWidth() 后紧邻
+        # PUTFIELD :I 之字段（0420/0130 金面皆 b/c，形判据自证同值）。
+        def _disp_field(getter):
+            hit = set()
+            for k, body in self.methods(mc).items():
+                if not body:
+                    continue
+                for mm in re.finditer(r"(?:invokestatic\s+#\d+\s+// Method org/lwjgl/opengl/"
+                                      r"Display\.%s|invokevirtual\s+#\d+\s+// Method org/lwjgl/"
+                                      r"opengl/DisplayMode\.%s):\(\)I" % (getter, getter), body):
+                    fm = re.search(r"putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):I\b",
+                                   body[mm.end():mm.end() + 260])
+                    if fm:
+                        hit.add(fm.group(1))
+            return hit
+        dw, dh = _disp_field("getWidth"), _disp_field("getHeight")
         mints = [f for t, f, st in self.C[mc]["fields"] if t == "int" and not st]
-        if len(scr) != 1 or "b" not in mints or "c" not in mints:
-            self.ev.append("container: screenField=%d main b/c fail (miss)" % len(scr))
+        if (len(scr) != 1 or len(dw) != 1 or len(dh) != 1 or dw == dh
+                or not (dw <= set(mints) and dh <= set(mints))):
+            self.ev.append("container: screenField=%d main wh fail dw=%s dh=%s (miss)"
+                           % (len(scr), sorted(dw), sorted(dh)))
             return
 
         def mkey(k):
@@ -1768,13 +1824,19 @@ class Gen:
                                 ("limit", mkey(i2[1]))]
                                + ([("getDec", mkey(next(k for k in ms
                                                         if k.endswith("(II)L%s;" % Ks))))]
-                                  if any(k.endswith("(II)L%s;" % Ks) for k in ms) else [])),
+                                  if any(k.endswith("(II)L%s;" % Ks) for k in ms) else [])
+                               # 5J 炸窗案修（0420-r02 AbstractMethodError 活证）：0420+ 代
+                               # IInventory 进化出第 7 法＝无参 void（d()V＝changed/update 语义，
+                               # 0130 六法代无＝键不产，表驱动裁剪同制）；壳缺法＝Slot.c() 调
+                               # inventory.d() 即炸，引擎 genInv changed 分支 no-op 承接。
+                               + ([("changed", mkey(next(k for k in ms if k.endswith("()V"))))]
+                                  if any(k.endswith("()V") for k in ms) else [])),
             "stackClass": slash(K),
             "stackFields": {"count": "%s:I" % imap2[2], "id": "%s:I" % imap2[1]},
             "stackCtorBlock": "(L%s;I)V" % slash(B),
             "stackCtorId": "(I)V",
             "blockClass": slash(B),
-            "clickMethod": fmtm(G, "a(III)V"),
+            "clickMethod": fmtm(G, gclick),
             "carriedField": "%s:L%s;" % (gk, Ks),
             "screenField": "%s:L%s;" % (scr[0], slash(S)),
             "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
@@ -1789,16 +1851,52 @@ class Gen:
                 "font": "%s:L%s;" % (fnt[0][0], slash(font)),
                 "allowUserInput": "%s:Z" % blf[0],
             },
-            "guiTexRect": "%s|b:(IIIIII)V" % slash(H),
-            "guiGradient": "%s|a:(IIIIII)V" % slash(H),
+            "guiTexRect": "%s|%s" % (slash(H), mkey(grect)),
+            "guiGradient": "%s|%s" % (slash(H), mkey(ggrad)),
             "guiDrawString": "%s|%s" % (slash(font), mkey(gs2[0])),
-            "mcDisplayWidth": "b:I",
-            "mcDisplayHeight": "c:I",
+            "mcDisplayWidth": "%s:I" % next(iter(dw)),
+            "mcDisplayHeight": "%s:I" % next(iter(dh)),
             "dragPoll": "bgHook",
             "supplyMode": "blockList",
         }
-        if gdraw == "a(IIF)V":
-            crefs["drawScreen"] = "a:(IIF)V"
+        # 5J blockScan 供源键＝Block 自身 static 注册表数组（0420 x.c／0616 y.b／0627 gi.b，
+        # 0630 gs.n 同形）。a()I 在得性过滤系 0630 代专属面——5J 全代 B 无 ()I＝纯非空 ID 序
+        # 扫描（时代忠实：0624 彩色羊毛整版移除即自然缺席）。歧义/无＝不产键（宁缺）。
+        arrf = [f for t, f, st in self.C[B]["fields"] if st and t == B + "[]"]
+        if len(arrf) == 1:
+            crefs["supplyArray"] = "%s.%s:[L%s;" % (slash(B), arrf[0], slash(B))
+        # 5J 物品枚补面（0630 ge.c[256..] 同制）＝Item 取 placeRefs.useMethod receiver 精确位
+        # （0627/0629 根包同形类歧义活证＝包扫弃用）＋该类恰一 static 自型数组＋K 有 (LI;)V ctor；
+        # 任一不满足＝不产键（盘＝纯块扫描，宁缺）。
+        icls = None
+        if getattr(self, "place", None) and self.place.get("useMethod"):
+            icls = self.place["useMethod"].split("|")[0].replace("/", ".")
+        if icls in self.C and icls != B and icls != K:
+            ia = [f for t, f, st in self.C[icls]["fields"] if st and t == icls + "[]"]
+            if len(ia) == 1 and ("<init>(L%s;)V" % slash(icls)) in self.C[K]["methods"]:
+                crefs["itemClass"] = slash(icls)
+                crefs["supplyItemArray"] = "%s.%s:[L%s;" % (slash(icls), ia[0], slash(icls))
+        # 5J 基岩门键＝placeHost（clickMouse）体恰一对 GETSTATIC B.f + IF_ACMPEQ
+        # （25 靶实证每靶恰一；运行时审计 23 靶全中＝该字段即 registry[7]，0627/0629 同族代）。
+        # 0420 代无原生 gameMode 门（0630 系 ARM 路），b1.8 基座瞬破含基岩＝引擎 PLACE 织
+        # 把该 GETSTATIC 换发 ACONST_NULL+NOP×2（等长 3 字节＝帧零扰动）。非恰一＝不产键（宁缺）。
+        ph = (self.place or {}).get("placeHost")
+        if ph:
+            po, pn, pd = ph.split("|")
+            pbody = self.methods(po.replace("/", ".")).get(pn + pd, "")
+            plines = pbody.splitlines()
+            bhits = []
+            for li, ln in enumerate(plines):
+                bm = re.search(r"getstatic\s+#\d+\s+// Field (?:%s\.)?(\w+):L%s;"
+                               % (re.escape(slash(B)), re.escape(slash(B))), ln)
+                if bm and li + 1 < len(plines) and "if_acmpeq" in plines[li + 1]:
+                    bhits.append(bm.group(1))
+            if len(bhits) == 1:
+                crefs["bedrockField"] = "%s:L%s;" % (bhits[0], slash(B))
+        if gdraw != "a(II)V":
+            # 5J：drawScreen 键＝字母/形制偏离金面默认（a(II)V）才登（0130 金面零回归；
+            # 0313 起 (IIF)V 代＋0327+ 字母漂移代皆在册）。
+            crefs["drawScreen"] = "%s:%s" % (gdraw[:gdraw.index("(")], gdraw[gdraw.index("("):])
         if wheel_host:
             crefs["wheelHost"] = wheel_host
         rb = {"stackClass": slash(K), "stackCtorDesc": "(I)V",
@@ -1838,11 +1936,11 @@ class Gen:
             rb["selectedField"] = "%s:I" % ui[0]
         rch = self._rchain(B)
         if rch:
-            R, Xc, ifld = rch
+            R, Xc, ifld, rname = rch
             rb["renderBlocksClass"] = slash(R)
             rb["iconsClass"] = slash(Xc)
             rb["iconsField"] = "%s:L%s;" % (ifld, slash(Xc))
-            rb["iconDrawMethod"] = "a:(L%s;)V" % slash(B)
+            rb["iconDrawMethod"] = "%s:(L%s;)V" % (rname, slash(B))
         else:
             self.ev.append("container: rchain miss (rebuild key miss)")
         tms = self._tm_cands(eg)
@@ -1986,7 +2084,8 @@ CMP_L2_CONTAINER = ["engine", "guiContainer", "containerSlotsField", "slotClass"
                     "stackFields", "stackCtorBlock", "stackCtorId", "blockClass", "clickMethod",
                     "carriedField", "screenField", "wheelCall", "wheelHost", "bgHook", "fgHook", "drawScreen",
                     "guiFields", "guiTexRect", "guiGradient", "guiDrawString", "mcDisplayWidth",
-                    "mcDisplayHeight", "dragPoll", "supplyMode"]
+                    "mcDisplayHeight", "dragPoll", "supplyMode", "supplyArray",
+                    "itemClass", "supplyItemArray", "bedrockField"]
 
 # 白名单：gen 侧多产但金标准按裁定不登（零织入/时代豁免）——逐靶在册理由
 WHITELIST_EXTRA = {
@@ -2025,6 +2124,11 @@ WL_GENERIC_EXTRA = {
     "L1.dmgWorldField": "同上", "L1.dmgGateField": "同上", "L1.dmgPlayerField": "同上",
     "L2.rebuildRefs.playerClass": "5F-0b 新制式冒烟锚键（inventoryField 声明主键）；旧金标准未登",
     "L2.rebuildRefs.inventoryClass": "同上（stackArrayField/selectedField 声明主键）",
+    "L2.containerRefs.supplyArray": "5J blockScan 供源新键；金面 0130/0223 未登＝Indev 迁移另批（5K 用户裁定）",
+    "L2.containerRefs.itemClass": "同上（0630 物品枚补面键，金面 blockList 不触）",
+    "L2.containerRefs.supplyItemArray": "同上",
+    "L2.containerRefs.bedrockField": "5J 基岩门新键（0420-r02 案族：无 gameMode 代瞬破含基岩）；"
+                                      "金面 0130/0223 未登＝Indev 迁移另批（5K 用户裁定）",
 }
 # 金标准值＝人工裁定钉而盲形状判据分歧（同代大小写邻名字对）＝DIFF 豁免（gen 候选留痕供抽查）
 WL_MANUAL_DIFF = {
@@ -2121,10 +2225,14 @@ def diff(gen, gold):
             if k not in gg and k not in dd:
                 continue
             cmp("%s.%s" % (sec, k), gg.get(k), dd.get(k))
-    # 5F-0b 盘键组：gen 产 L2 才对账（金标准 container 靶 gen 不产＝天然跳；金缺 gen 有＝留痕不炸）
+    # 5F-0b 盘键组对账面。5J 收紧：金标准有 L2 而 gen 不产＝判据回归，MISS-FAIL 硬门
+    # （旧「gen 产才对账」空转洞＝本窗 colon bug 活证：0130 金门假 PASS）。
     gg = gold["layers"].get("L2") or {}
     dd = gen["layers"].get("L2") or {}
-    if dd:
+    if gg and not dd:
+        rows.append(("L2", "有", "-", "MISS-FAIL"))
+        fails += 1
+    elif dd:
         if not gg:
             rows.append(("L2", "(金标准不登)", "有", "WL-GOLD"))
         else:

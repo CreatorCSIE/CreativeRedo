@@ -1,0 +1,163 @@
+{
+  "version": "inf-20100617-1205",
+  "indexState": "原始",
+  "jarFile": "inf-20100617-1205.jar",
+  "jarSha1": "06641ECA013FE5032A5F1A9D1289599F0970A735",
+  "era": "infdev",
+  "strategy": "reflectNewInstance+putfield",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/d",
+      "controllerBase": "net/minecraft/client/d/a",
+      "creativeClass": "net/minecraft/client/d/c",
+      "survivalClass": "net/minecraft/client/d/b",
+      "creativeCtor": true,
+      "ctorDesc": "(Lnet/minecraft/client/d;)V",
+      "mainControllerField": "a:Lnet/minecraft/client/d/a;",
+      "baseMcField": "a:Lnet/minecraft/client/d;",
+      "flagField": "b:Z",
+      "hurtChain": "rebuild",
+      "hudMethod": "d:()Z",
+      "injectMethods": [
+        "net/minecraft/client/d|<init>|(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"
+      ],
+      "instanceofCreative": {
+        "creative": 4
+      },
+      "manualFields": [],
+      "hurtMethods": [
+        "net/minecraft/a/c/e/a|a|(Lnet/minecraft/a/c/b;I)Z",
+        "net/minecraft/a/c/f|a|(Lnet/minecraft/a/c/b;I)Z"
+      ],
+      "entityClasses": {
+        "player": "net/minecraft/a/c/e/a",
+        "entityLiving": "net/minecraft/a/c/f",
+        "entity": "net/minecraft/a/c/b",
+        "world": "net/minecraft/a/c/e/a"
+      },
+      "entityTargetMethod": "net/minecraft/client/a/e|e|(F)V",
+      "notes": "5J 批产线锚（anchor_gen v3 group_Q＝5J 字母无关形判据，金标准 0130/0223 逐键FAIL=0 门＋早代六靶零 diff 复产在册）；三态＝原始（version-index Infdev 表已存档行，jar SHA1 对表）。hurtChain=rebuild＝免伤链 0227 起灭失（案卷 §3.5）⇒HurtGuard 在 EP hurtMethods[0] 方法体首插早退（读控制器身份，0630 同形）；EL 记表备查不注。CLICK 键不登＝0630 锚制式（瞬破走 placeRefs.placeHost）。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "container",
+      "entryMethod": "net/minecraft/client/d|l|()V",
+      "entryGui": "net/minecraft/client/c/a/f",
+      "guiCtorDesc": "(Lnet/minecraft/a/b;)V",
+      "entryPlayerField": "f:Lnet/minecraft/client/g/a;",
+      "entryInventoryField": "net/minecraft/client/g/a|b:Lnet/minecraft/a/c/e/b;",
+      "containerRefs": {
+        "guiContainer": "net/minecraft/client/c/a/j",
+        "containerSlotsField": "j:Ljava/util/List;",
+        "slotClass": "net/minecraft/client/c/a/g",
+        "slotCtorDesc": "(Lnet/minecraft/client/c/a/j;Lnet/minecraft/a/b;III)V",
+        "slotFields": {
+          "slotNumber": "a:I",
+          "x": "b:I",
+          "y": "c:I"
+        },
+        "slotCanPlace": "a:(Lnet/minecraft/a/b/n;)Z",
+        "invIface": "net/minecraft/a/b",
+        "invMethods": {
+          "size": "a:()I",
+          "get": "a:(I)Lnet/minecraft/a/b/n;",
+          "set": "a:(ILnet/minecraft/a/b/n;)V",
+          "name": "b:()Ljava/lang/String;",
+          "limit": "c:()I",
+          "getDec": "a:(II)Lnet/minecraft/a/b/n;",
+          "changed": "d:()V"
+        },
+        "stackClass": "net/minecraft/a/b/n",
+        "stackFields": {
+          "count": "a:I",
+          "id": "c:I"
+        },
+        "stackCtorBlock": "(Lnet/minecraft/a/a/b/y;I)V",
+        "stackCtorId": "(I)V",
+        "blockClass": "net/minecraft/a/a/b/y",
+        "clickMethod": "net/minecraft/client/c/a/j|a|(III)V",
+        "carriedField": "l:Lnet/minecraft/a/b/n;",
+        "screenField": "n:Lnet/minecraft/client/c/i;",
+        "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
+        "bgHook": "d:()V",
+        "fgHook": "d_:()V",
+        "guiFields": {
+          "width": "g:I",
+          "height": "h:I",
+          "screenW": "b:I",
+          "screenH": "c:I",
+          "mc": "a:Lnet/minecraft/client/d;",
+          "font": "f:Lnet/minecraft/client/c/k;",
+          "allowUserInput": "e:Z"
+        },
+        "guiTexRect": "net/minecraft/client/c/l|b:(IIIIII)V",
+        "guiGradient": "net/minecraft/client/c/l|a:(IIIIII)V",
+        "guiDrawString": "net/minecraft/client/c/k|b:(Ljava/lang/String;III)V",
+        "mcDisplayWidth": "b:I",
+        "mcDisplayHeight": "c:I",
+        "dragPoll": "bgHook",
+        "supplyMode": "blockScan",
+        "supplyArray": "net/minecraft/a/a/b/y.b:[Lnet/minecraft/a/a/b/y;",
+        "itemClass": "net/minecraft/a/b/j",
+        "supplyItemArray": "net/minecraft/a/b/j.b:[Lnet/minecraft/a/b/j;",
+        "bedrockField": "m:Lnet/minecraft/a/a/b/y;",
+        "drawScreen": "a:(IIF)V",
+        "engine": true
+      },
+      "pickerBase": "net/minecraft/client/c/i",
+      "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/c/i;)V",
+      "supplyList": "net/minecraft/a/a/b/y.b:[Lnet/minecraft/a/a/b/y;",
+      "shapeHost": "net/minecraft/client/d|l|()V",
+      "shapeNew": "net/minecraft/client/c/a/f",
+      "rebuildRefs": {
+        "stackClass": "net/minecraft/a/b/n",
+        "stackCtorDesc": "(I)V",
+        "blockClass": "net/minecraft/a/a/b/y",
+        "blockIdField": "as:I",
+        "blockArrayField": "b:[Lnet/minecraft/a/a/b/y;",
+        "inventoryField": "b:Lnet/minecraft/a/c/e/b;",
+        "playerClass": "net/minecraft/client/g/a",
+        "inventoryClass": "net/minecraft/a/c/e/b",
+        "selectedField": "c:I",
+        "tmField": "l:Lnet/minecraft/client/a/k;",
+        "tmLoadMethod": "a:(Ljava/lang/String;)I",
+        "terrainPath": "/terrain.png",
+        "renderHelperClass": "net/minecraft/client/c",
+        "lightOnMethod": "b:()V",
+        "lightOffMethod": "a:()V"
+      },
+      "notes": "5J 批（group_Q 字母无关泛化＝0327+ 字母漂移靶形判据：click＝(III)V 体引光标 K 字段、drawScreen＝void (II)V|(IIF)V 体 getfield 双 int 居中、宽高序＝ctor 常量 PUTFIELD、梯度择＝iand 色分解、主屏宽高＝Display.getWidth/getHeight 回读；实物对榫＝0420 c/a/j＋0630 hj）；engine:true＝本批转正开换道（引擎唯一路，5H-i 死叶清理后制式）；CSLOT/WHEEL/ENTRY 织入键＝0130 无包装代形同谱；供源＝blockScan（0630 扫描语义，用户裁定 2026-12-20；Session 名单读方两代皆死类＝名单非存活面板真源，本批实证在册）。基岩门＝bedrockField（0420-r02 炸案族：0420 代无原生 gameMode＝0630 ARM 路不在位，clickMouse 体 `block==基岩⇒跳 clickBlock` 恒闸；本批 25 靶运行时审计全中＝该字段即 registry[7]；织＝GETSTATIC 等长换发 ACONST_NULL+NOP×2，b1.8 基座瞬破含基岩回植，生存侧 hardness<0 环路天然不可破＝零越权）。"
+    },
+    "L3": {
+      "available": false,
+      "reason": "容器盘不入 L3 字段组（phase2 spec §3 条款 5 谱系隔离；0630×2＝L3 历史在册不动）"
+    },
+    "placeRefs": {
+      "placeHost": "net/minecraft/client/d|a|(I)V",
+      "callShape": "onItemUseZ7",
+      "useMethod": "net/minecraft/a/b/j|a|(Lnet/minecraft/a/b/n;Lnet/minecraft/a/c/e/a;Lnet/minecraft/a/a/g;IIII)Z",
+      "stackSizeField": "a:I",
+      "stackDamageField": "d:I"
+    },
+    "wear": {
+      "suppress": true,
+      "anchor": "net/minecraft/a/b/n|b|(I)V",
+      "damageField": "d:I",
+      "reason": "damageItem 单点罩全调用面（damage-tag 案 §2 引入窗 (20100130,20100131-2244]，本代在位＝0630 锚同形；案卷 §9.2 必做条款）＝GATE 挂点（spec phase3 §3 条款 4）"
+    },
+    "flyRefs": {
+      "movementInputField": "a:Lnet/minecraft/client/g/b;",
+      "spTick": "net/minecraft/client/g/a|e|()V",
+      "superTick": "net/minecraft/a/c/e/a|e|()V",
+      "updateCall": "net/minecraft/client/g/b|a|()V",
+      "jumpInputField": "c:Z",
+      "moveMethod": "net/minecraft/a/c/f|e|()V",
+      "factorCall": "b:(FFF)V",
+      "factorRecvSlot": 1,
+      "endFix": true,
+      "motYField": "l:D",
+      "onGroundField": "s:Z"
+    }
+  },
+  "provenance": "5J 批＝anchor_gen v3（group_Q 字母无关泛化）产线直出＋0130/0223 双金标准逐键 FAIL=0 回归门（drafts/5j/gold-0130.md / gold-0223.md）＋早代六靶零 diff；draft＝drafts/5j/probe/draft-inf-20100617-1205.json；jar＝.attic/versions 弹药。"
+}
