@@ -1,0 +1,158 @@
+{
+  "version": "in-20100129-1452",
+  "indexState": "原始",
+  "jarFile": "in-20100129-1452.jar",
+  "jarSha1": "03B858D31C090B629F406AA1D548AC7B25341F02",
+  "era": "indev",
+  "strategy": "allocateInstance+manualFields",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/d",
+      "controllerBase": "net/minecraft/client/c/a",
+      "creativeClass": "net/minecraft/client/c/c",
+      "survivalClass": "net/minecraft/client/c/b",
+      "creativeCtor": false,
+      "ctorDesc": "(Lnet/minecraft/client/d;)V",
+      "mainControllerField": "a:Lnet/minecraft/client/c/a;",
+      "baseMcField": "a:Lnet/minecraft/client/d;",
+      "flagField": "b:Z",
+      "hurtChain": "survivalWorld",
+      "hudMethod": "d:()Z",
+      "injectMethods": [
+        "net/minecraft/client/d|<init>|(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"
+      ],
+      "instanceofCreative": {
+        "creative": 3
+      },
+      "manualFields": [
+        "c:Lnet/minecraft/a/a/b;=null"
+      ],
+      "notes": "5I 批产线锚（anchor_gen v3 group_A～F 全键直出，双路②三件套：draft＋AnchorSmokeTest 全键门＋族内抽查窗）；金标准＝0130/0223 逐键对账 FAIL=0 门在册。三态＝原始（version-index Indev 表已存档行，jar SHA1 对表）。剥构造器窗制式同族：creativeCtor=False；hurtChain=survivalWorld＝免伤零织入；TARGET＋DMG 成对（0130 r6 定案制式）。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "container",
+      "entryMethod": "net/minecraft/client/g/a|a|(Lnet/minecraft/a/b;)V",
+      "entryGui": "net/minecraft/client/b/a",
+      "guiCtorDesc": "(Lnet/minecraft/a/b;Lnet/minecraft/a/b;)V",
+      "entryPlayerField": "f:Lnet/minecraft/client/g/a;",
+      "entryInventoryField": "net/minecraft/client/g/a|M:Lnet/minecraft/a/b/c/b;",
+      "containerRefs": {
+        "guiContainer": "net/minecraft/client/b/x",
+        "containerSlotsField": "j:Ljava/util/List;",
+        "slotClass": "net/minecraft/client/b/m",
+        "slotCtorDesc": "(Lnet/minecraft/client/b/x;Lnet/minecraft/a/b;III)V",
+        "slotFields": {
+          "slotNumber": "a:I",
+          "x": "b:I",
+          "y": "c:I"
+        },
+        "slotCanPlace": "b:()Z",
+        "invIface": "net/minecraft/a/b",
+        "invMethods": {
+          "size": "a:()I",
+          "get": "a:(I)Lnet/minecraft/a/c/h;",
+          "set": "a:(ILnet/minecraft/a/c/h;)V",
+          "name": "b:()Ljava/lang/String;",
+          "limit": "c:()I"
+        },
+        "stackClass": "net/minecraft/a/c/h",
+        "stackFields": {
+          "count": "a:I",
+          "id": "c:I"
+        },
+        "stackCtorBlock": "(Lnet/minecraft/a/a/a/q;I)V",
+        "stackCtorId": "(I)V",
+        "blockClass": "net/minecraft/a/a/a/q",
+        "clickMethod": "net/minecraft/client/b/x|a|(III)V",
+        "carriedField": "l:Lnet/minecraft/a/c/h;",
+        "screenField": "o:Lnet/minecraft/client/b/l;",
+        "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
+        "bgHook": "b:()V",
+        "fgHook": "b_:()V",
+        "guiFields": {
+          "width": "a:I",
+          "height": "i:I",
+          "screenW": "c:I",
+          "screenH": "d:I",
+          "mc": "b:Lnet/minecraft/client/d;",
+          "font": "g:Lnet/minecraft/client/b/n;",
+          "allowUserInput": "f:Z"
+        },
+        "guiTexRect": "net/minecraft/client/b/p|b:(IIIIII)V",
+        "guiGradient": "net/minecraft/client/b/p|a:(IIIIII)V",
+        "guiDrawString": "net/minecraft/client/b/n|b:(Ljava/lang/String;III)V",
+        "mcDisplayWidth": "b:I",
+        "mcDisplayHeight": "c:I",
+        "dragPoll": "bgHook",
+        "supplyMode": "blockList",
+        "wheelHost": "net/minecraft/client/d|f|()V",
+        "engine": true
+      },
+      "pickerBase": "net/minecraft/client/b/l",
+      "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/b/l;)V",
+      "supplyList": "net/minecraft/client/k.a:Ljava/util/List;",
+      "shapeHost": "net/minecraft/client/g/a|a|(Lnet/minecraft/a/b;)V",
+      "shapeNew": "net/minecraft/client/b/a",
+      "rebuildRefs": {
+        "stackClass": "net/minecraft/a/c/h",
+        "stackCtorDesc": "(I)V",
+        "blockClass": "net/minecraft/a/a/a/q",
+        "blockIdField": "ap:I",
+        "blockArrayField": "d:[Lnet/minecraft/a/a/a/q;",
+        "inventoryField": "M:Lnet/minecraft/a/b/c/b;",
+        "playerClass": "net/minecraft/client/g/a",
+        "inventoryClass": "net/minecraft/a/b/c/b",
+        "worldField": "d:Lnet/minecraft/a/a/f;",
+        "playerField": "w:Lnet/minecraft/a/b/c;",
+        "stackArrayField": "a:[Lnet/minecraft/a/c/h;",
+        "selectedField": "b:I",
+        "renderBlocksClass": "net/minecraft/client/a/e",
+        "iconsClass": "net/minecraft/client/a/c",
+        "iconsField": "a:Lnet/minecraft/client/a/c;",
+        "iconDrawMethod": "a:(Lnet/minecraft/a/a/a/q;)V",
+        "tmField": "m:Lnet/minecraft/client/a/i;",
+        "tmLoadMethod": "a:(Ljava/lang/String;)I",
+        "terrainPath": "/terrain.png",
+        "renderHelperClass": "net/minecraft/client/c",
+        "lightOnMethod": "b:()V",
+        "lightOffMethod": "a:()V"
+      },
+      "notes": "5I 批（group_Q 容器代盲推导，金标准 0130/0223 全键门在册）；engine:true＝本批转正开换道（引擎唯一路，5H-i 死叶清理后制式）；CSLOT/WHEEL/ENTRY 织入键＝0130 无包装代形（槽表宿主＝GuiContainer、光标＝carriedField 字段反射面）。wheelHost=net/minecraft/client/d|f|()V＝轮读点真宿主（5I-3 勘正：ENTRY 宿主无 getEventDWheel 读点，WHEEL 盲挂＝整类作废连坐 ENTRY＋FLYTICK，四窗目验案）。"
+    },
+    "L3": {
+      "available": false,
+      "reason": "容器盘不入 L3 字段组（phase2 spec §3 条款 5 谱系隔离，0130 r7 收口制式同款）"
+    },
+    "placeRefs": {
+      "placeHost": "net/minecraft/client/d|a|(I)V",
+      "callShape": "onItemUseV",
+      "useMethod": "net/minecraft/a/c/g|a|(Lnet/minecraft/a/c/h;Lnet/minecraft/a/a/f;IIII)V",
+      "stackSizeField": "a:I",
+      "stackDamageField": null,
+      "swingMcField": "q:Lnet/minecraft/client/a/d;",
+      "swingIrField": "a:Lnet/minecraft/client/a/g;",
+      "swingMethod": "net/minecraft/client/a/g|b|()V"
+    },
+    "wear": {
+      "suppress": false,
+      "anchor": null,
+      "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+    },
+    "flyRefs": {
+      "movementInputField": "a:Lnet/minecraft/client/g/b;",
+      "spTick": "net/minecraft/client/g/a|e|()V",
+      "superTick": "net/minecraft/a/b/c/a|e|()V",
+      "updateCall": "net/minecraft/client/g/b|a|()V",
+      "jumpInputField": "c:Z",
+      "moveMethod": "net/minecraft/a/b/b|a|(Lnet/minecraft/a/a/f;Lnet/minecraft/a/b/d;)V",
+      "factorCall": "d:(FFF)V",
+      "factorOwner": "net/minecraft/a/b/d",
+      "factorRecvSlot": 3,
+      "endFix": true,
+      "motYField": "k:F",
+      "onGroundField": "r:Z"
+    }
+  },
+  "provenance": "5I 批＝anchor_gen v3（group_Q 容器面）产线直出＋0130/0223 双金标准逐键 FAIL=0 回归门（drafts/5i/verify-0130.md / verify-0223.md）；draft＝drafts/5i/draft-in-20100129-1452.json。"
+}

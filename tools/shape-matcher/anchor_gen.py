@@ -1502,8 +1502,8 @@ class Gen:
                 if m and m.group(1).replace("/", ".") == eg:
                     st = 1
             elif st == 1:
-                if re.search(r"invokespecial\s+#\d+\s+// Method %s\.\"<init>\":\(L%s;\)V"
-                             % (re.escape(slash(eg)), re.escape(slash(I))), l):
+                if re.search(r"invokespecial\s+#\d+\s+// Method %s\.\"<init>\":\(L%s;(?:L%s;)?\)V"
+                             % (re.escape(slash(eg)), re.escape(slash(I)), re.escape(slash(I))), l):
                     st = 2
             elif re.search(r"invokevirtual\s+#\d+\s+// Method (?:%s\.)?%s:%s"
                            % (re.escape(slash(self.main_cls)), re.escape(dn), re.escape(dd)), l):
@@ -1585,7 +1585,7 @@ class Gen:
                 continue
             ms = list(c["methods"])
             if (len([k for k in ms if k.endswith("(I)L%s;" % Ks)]) == 1
-                    and len([k for k in ms if k.endswith("(II)L%s;" % Ks)]) == 1
+                    and len([k for k in ms if k.endswith("(II)L%s;" % Ks)]) <= 1
                     and len([k for k in ms if k.endswith("(IL%s;)V" % Ks)]) == 1
                     and len([k for k in ms if k.endswith("()Ljava/lang/String;")]) == 1
                     and len([k for k in ms if k.endswith("()I")]) >= 2):
@@ -1618,14 +1618,41 @@ class Gen:
             self.ev.append("container: display=%d cand (miss)" % len(dkeys))
             return
         dkey = dkeys[0]
-        egs = [s for s in self.subs_of(G) if ("<init>(L%s;)V" % slash(I)) in self.C[s]["methods"]]
-        seq = [(k, e) for k, body in self.methods(mc).items() if body
+        # 5I-3 扩：合成代（0128/0129＝version-index 注「引入合成界面」行）GuiInventory
+        # ctor＝(LI;LI;)V 双参（背包＋合成）且 NEW 宿主＝客户端玩家类（主类字段型）非主类
+        # 本体——egs 双形并收；宿主＝主类优先，主类无命中方回退主类字段型类。
+        Is = slash(I)
+        egs = {}
+        for s in self.subs_of(G):
+            for ck in self.C[s]["methods"]:
+                if re.match(r"<init>\(L%s;(?:L%s;)?\)V$" % (re.escape(Is), re.escape(Is)), ck):
+                    egs[s] = ck[ck.index("("):]
+        hosts = [(mc, self.methods(mc))]
+        for t, f, st in self.C[mc]["fields"]:
+            if not st and t in self.C and t != mc:
+                hosts.append((t, self.methods(t)))
+        seq = [(h, k, e) for h, ms2 in hosts for k, body in ms2.items() if body
                for e in egs if self._entry_seq(body, e, I, dkey)]
-        if len({e for _, e in seq}) != 1 or len({k for k, _ in seq}) != 1:
+        seqmc = [x for x in seq if x[0] == mc]
+        if seqmc:
+            seq = seqmc
+        if not seq or len({e for _, _, e in seq}) != 1 or len({(h, k) for h, k, _ in seq}) != 1:
             self.ev.append("container: entry seq=%s cand (miss)"
-                           % sorted({e for _, e in seq}))
+                           % sorted({e for _, _, e in seq}))
             return
-        emethod, eg = seq[0]
+        ehost, emethod, eg = seq[0]
+        # 5I-3 勘正（四窗目验案）：WHEEL 轮读点宿主可异于 ENTRY 宿主——0128/0129 合成代
+        # ENTRY 落 g/a（无 getEventDWheel 读点），读点在主类 f()V；盲挂 ENTRY 宿主＝织入端
+        # 整类作废连坐 ENTRY＋FLYTICK。wheelHost＝主类内含读点之唯一法；读点已在 entry
+        # 宿主体内＝不登（0130 同宿主回退制式）。
+        wheel_host = None
+        if "org/lwjgl/input/Mouse.getEventDWheel" not in self.methods(ehost).get(emethod, ""):
+            wkeys = [k for k, body in self.methods(mc).items()
+                     if body and "org/lwjgl/input/Mouse.getEventDWheel" in body]
+            if len(wkeys) == 1:
+                wheel_host = fmtm(mc, wkeys[0])
+            else:
+                self.ev.append("container: wheelHost=%d cand (key miss)" % len(wkeys))
         Uset = {nm for nm, c in self.C.items() if I in (c.get("ifaces") or [])}
         pcand = []
         for t, f, st in self.C[mc]["fields"]:
@@ -1729,14 +1756,16 @@ class Gen:
             "slotCanPlace": mkey(next(k for k in self.C[sl]["methods"]
                                       if k[k.index("("):] in ("()Z", "(L%s;)Z" % Ks))),
             "invIface": slash(I),
-            "invMethods": {
-                "size": mkey(i2[0]),
-                "get": mkey(next(k for k in ms if k.endswith("(I)L%s;" % Ks))),
-                "getDec": mkey(next(k for k in ms if k.endswith("(II)L%s;" % Ks))),
-                "set": mkey(next(k for k in ms if k.endswith("(IL%s;)V" % Ks))),
-                "name": mkey(next(k for k in ms if k.endswith("()Ljava/lang/String;"))),
-                "limit": mkey(i2[1]),
-            },
+            # 五法代（0128/0129＝无减栈法，javap 实证）＝getDec 键不登；
+            # 引擎 invGetDec 纯影子制＝零依赖在册（5I-3 勘案）。
+            "invMethods": dict([("size", mkey(i2[0])),
+                                ("get", mkey(next(k for k in ms if k.endswith("(I)L%s;" % Ks)))),
+                                ("set", mkey(next(k for k in ms if k.endswith("(IL%s;)V" % Ks)))),
+                                ("name", mkey(next(k for k in ms if k.endswith("()Ljava/lang/String;")))),
+                                ("limit", mkey(i2[1]))]
+                               + ([("getDec", mkey(next(k for k in ms
+                                                        if k.endswith("(II)L%s;" % Ks))))]
+                                  if any(k.endswith("(II)L%s;" % Ks) for k in ms) else [])),
             "stackClass": slash(K),
             "stackFields": {"count": "%s:I" % imap2[2], "id": "%s:I" % imap2[1]},
             "stackCtorBlock": "(L%s;I)V" % slash(B),
@@ -1767,6 +1796,8 @@ class Gen:
         }
         if gdraw == "a(IIF)V":
             crefs["drawScreen"] = "a:(IIF)V"
+        if wheel_host:
+            crefs["wheelHost"] = wheel_host
         rb = {"stackClass": slash(K), "stackCtorDesc": "(I)V",
               "blockClass": slash(B), "blockIdField": "%s:I" % bid,
               "blockArrayField": "%s:[L%s;" % (barr, slash(B)),
@@ -1830,16 +1861,16 @@ class Gen:
         self.container = {
             "available": True,
             "mode": "container",
-            "entryMethod": fmtm(mc, emethod),
+            "entryMethod": fmtm(ehost, emethod),
             "entryGui": slash(eg),
-            "guiCtorDesc": "(L%s;)V" % slash(I),
+            "guiCtorDesc": egs[eg],
             "entryPlayerField": "%s:L%s;" % (P, slash(T)),
             "entryInventoryField": "%s|%s:L%s;" % (slash(T), X, slash(U)),
             "containerRefs": crefs,
             "pickerBase": slash(S),
             "displayMethod": fmtm(mc, dkey),
             "supplyList": "%s.%s:Ljava/util/List;" % (slash(Ss), Ssf),
-            "shapeHost": fmtm(mc, emethod),
+            "shapeHost": fmtm(ehost, emethod),
             "shapeNew": slash(eg),
             "rebuildRefs": rb,
             "notes": "group_Q 容器代盲推导（5I，金标准＝0130/0223 逐键对账 FAIL=0 门在册）；"
@@ -1950,7 +1981,7 @@ CMP_L2_PICKER = ["screenMc", "screenWidth", "screenHeight", "inputFlag", "screen
 CMP_L2_CONTAINER = ["engine", "guiContainer", "containerSlotsField", "slotClass", "slotCtorDesc",
                     "slotFields", "slotCanPlace", "invIface", "invMethods", "stackClass",
                     "stackFields", "stackCtorBlock", "stackCtorId", "blockClass", "clickMethod",
-                    "carriedField", "screenField", "wheelCall", "bgHook", "fgHook", "drawScreen",
+                    "carriedField", "screenField", "wheelCall", "wheelHost", "bgHook", "fgHook", "drawScreen",
                     "guiFields", "guiTexRect", "guiGradient", "guiDrawString", "mcDisplayWidth",
                     "mcDisplayHeight", "dragPoll", "supplyMode"]
 

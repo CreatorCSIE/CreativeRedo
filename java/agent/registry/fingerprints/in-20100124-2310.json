@@ -1,0 +1,162 @@
+{
+  "version": "in-20100124-2310",
+  "indexState": "原始",
+  "jarFile": "in-20100124-2310.jar",
+  "jarSha1": "2CD03BCFC26C95BCF31B5D5E1D4DDA7DC071CA6A",
+  "era": "indev",
+  "strategy": "allocateInstance+manualFields",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/d",
+      "controllerBase": "net/minecraft/client/c/a",
+      "creativeClass": "net/minecraft/client/c/c",
+      "survivalClass": "net/minecraft/client/c/b",
+      "creativeCtor": false,
+      "ctorDesc": "(Lnet/minecraft/client/d;)V",
+      "mainControllerField": "a:Lnet/minecraft/client/c/a;",
+      "baseMcField": "a:Lnet/minecraft/client/d;",
+      "flagField": "b:Z",
+      "hurtChain": "survivalWorld",
+      "hudMethod": "e:()Z",
+      "injectMethods": [
+        "net/minecraft/client/d|<init>|(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"
+      ],
+      "instanceofCreative": {
+        "creative": 3
+      },
+      "manualFields": [
+        "c:Lnet/minecraft/a/a/b;=null"
+      ],
+      "notes": "5I-2 ghost 代双靶（0124-2310/0125＝0124-2119 同谱延续窗）：L1＝anchor_gen 产线直出；三态＝原始（version-index Indev 表已存档行，0124-2310/0125 行）。剥构造器窗制式同族（creativeCtor=False）；hurtChain=survivalWorld 免伤零织入。TARGET/DMG 不登＝0124-2119 ghost 代同谱制式（门对不在位＋DMG 单织无效 r5 教训）。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "rebuild",
+      "pickerBase": "net/minecraft/client/b/i",
+      "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/b/i;)V",
+      "retargetMethod": "net/minecraft/client/c/c|a|()V",
+      "shapeHost": "net/minecraft/client/c/c|a|()V",
+      "shapeNew": "net/minecraft/client/b/s",
+      "supplyList": "net/minecraft/client/k.a:Ljava/util/List;",
+      "rebuildRefs": {
+        "worldField": "d:Lnet/minecraft/a/a/f;",
+        "playerField": "w:Lnet/minecraft/a/b/c;",
+        "playerClass": "net/minecraft/a/b/c/a",
+        "inventoryClass": "net/minecraft/a/b/c/b",
+        "inventoryField": "M:Lnet/minecraft/a/b/c/b;",
+        "stackArrayField": "a:[Lnet/minecraft/a/d/e;",
+        "selectedField": "b:I",
+        "stackClass": "net/minecraft/a/d/e",
+        "stackCtorDesc": "(I)V",
+        "blockClass": "net/minecraft/a/a/a/p",
+        "blockIdField": "am:I",
+        "blockArrayField": "d:[Lnet/minecraft/a/a/a/p;",
+        "renderBlocksClass": "net/minecraft/client/a/e",
+        "iconsClass": "net/minecraft/client/a/c",
+        "iconsField": "a:Lnet/minecraft/client/a/c;",
+        "iconDrawMethod": "a:(Lnet/minecraft/a/a/a/p;)V",
+        "tmField": "m:Lnet/minecraft/client/a/i;",
+        "tmLoadMethod": "a:(Ljava/lang/String;)I",
+        "terrainPath": "/terrain.png",
+        "renderHelperClass": "net/minecraft/client/c",
+        "lightOnMethod": "b:()V",
+        "lightOffMethod": "a:()V"
+      },
+      "pickerRefs": {
+        "screenMc": "b:Lnet/minecraft/client/d;",
+        "screenWidth": "c:I",
+        "screenHeight": "d:I",
+        "inputFlag": "f:Z",
+        "screenFont": "g:Lnet/minecraft/client/b/k;",
+        "drawHook": "a:(II)V",
+        "clickHook": "a:(III)V",
+        "rectHook": "net/minecraft/client/b/l|a:(IIIIII)V",
+        "textHook": "net/minecraft/client/b/l|a:(Lnet/minecraft/client/b/k;Ljava/lang/String;III)V",
+        "baseCtor": "()V"
+      },
+      "containerRefs": {
+        "engine": true,
+        "clickMethod": "net/minecraft/client/b/s|a|(III)V",
+        "carriedField": "l:Lnet/minecraft/client/b/j;",
+        "carriedBackend": "ghostSlot",
+        "slotSubclassable": false,
+        "guiContainer": "net/minecraft/client/b/s",
+        "containerSlotsField": "j:Ljava/util/List;",
+        "guiFields": {
+          "width": "a:I",
+          "height": "i:I",
+          "screenW": "c:I",
+          "screenH": "d:I",
+          "mc": "b:Lnet/minecraft/client/d;",
+          "font": "g:Lnet/minecraft/client/b/k;"
+        },
+        "slotClass": "net/minecraft/client/b/j",
+        "slotCtorDesc": "(Lnet/minecraft/client/b/s;Lnet/minecraft/a/b;III)V",
+        "slotFields": {
+          "slotNumber": "a:I",
+          "x": "b:I",
+          "y": "c:I"
+        },
+        "invIface": "net/minecraft/a/b",
+        "invMethods": {
+          "size": "a:()I",
+          "get": "a:(I)Lnet/minecraft/a/d/e;",
+          "getDec": "a:(II)Lnet/minecraft/a/d/e;",
+          "set": "a:(ILnet/minecraft/a/d/e;)V",
+          "name": "b:()Ljava/lang/String;"
+        },
+        "stackClass": "net/minecraft/a/d/e",
+        "stackCtorId": "(I)V",
+        "stackCtorBlock": "(Lnet/minecraft/a/a/a/p;I)V",
+        "stackFields": {
+          "count": "a:I",
+          "id": "c:I"
+        },
+        "blockClass": "net/minecraft/a/a/a/p",
+        "bgHook": "b:()V",
+        "fgHook": "b_:()V",
+        "guiTexRect": "net/minecraft/client/b/l|b|(IIIIII)V",
+        "guiGradient": "net/minecraft/client/b/l|a|(IIIIII)V",
+        "guiDrawString": "net/minecraft/client/b/k|b|(Ljava/lang/String;III)V",
+        "mcDisplayWidth": "b:I",
+        "mcDisplayHeight": "c:I",
+        "supplyMode": "blockList"
+      },
+      "notes": "5I-2 双路①拄谱（0124-2119 ghost 形 containerRefs 键组原样＋engine:true）＝字母表 javap 全等实证在册（b/s a-i-j+l:Slot 钩 b_/b、b/j ctor (Lb/s;La/b;III)V、a/b 五法、b/i 基座、b/k 字体、b/l 绘图、d.f:g/a）；rebuildRefs/pickerRefs＝group_P 产线实物。dropHostField/dropMethod 两键不登＝本代 g/a 无 drop(La/d/e;)V 实物（javap 负＝ghost 代 drop 面另案）。"
+    },
+    "L3": {
+      "available": false,
+      "reason": "容器盘不入 L3 字段组（phase2 spec §3 条款 5 谱系隔离，0130 r7 收口制式同款）"
+    },
+    "placeRefs": {
+      "placeHost": "net/minecraft/client/d|a|(I)V",
+      "callShape": "onItemUseV",
+      "useMethod": "net/minecraft/a/d/d|a|(Lnet/minecraft/a/d/e;Lnet/minecraft/a/a/f;IIII)V",
+      "stackSizeField": "a:I",
+      "stackDamageField": null,
+      "swingMcField": "q:Lnet/minecraft/client/a/d;",
+      "swingIrField": "a:Lnet/minecraft/client/a/g;",
+      "swingMethod": "net/minecraft/client/a/g|b|()V"
+    },
+    "wear": {
+      "suppress": false,
+      "anchor": null,
+      "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+    },
+    "flyRefs": {
+      "movementInputField": "a:Lnet/minecraft/client/g/b;",
+      "spTick": "net/minecraft/client/g/a|e|()V",
+      "superTick": "net/minecraft/a/b/c/a|e|()V",
+      "updateCall": "net/minecraft/client/g/b|a|()V",
+      "jumpInputField": "c:Z",
+      "moveMethod": "net/minecraft/a/b/b|a|(Lnet/minecraft/a/a/f;Lnet/minecraft/a/b/d;)V",
+      "factorCall": "d:(FFF)V",
+      "factorOwner": "net/minecraft/a/b/d",
+      "factorRecvSlot": 3,
+      "endFix": true,
+      "motYField": "k:F",
+      "onGroundField": "r:Z"
+    }
+  },
+  "provenance": "5I-2＝group_P draft（rebuildRefs/pickerRefs 实物）＋0124-2119 ghost 谱面拄登（字母表 javap 全等实证）；draft＝drafts/5i/draft-in-20100124-2310.json。"
+}

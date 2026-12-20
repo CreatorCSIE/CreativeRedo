@@ -77,6 +77,10 @@ public final class Anchor {
 	/** WHEEL 替换目标：runTick 轮询的滚轮读点（0130=org/lwjgl/input/Mouse|getEventDWheel|()I，
 	 *  runTick 全局吞轮＝热键栏滚动，创造屏在位时经 stealWheel 转交分页）。 */
 	public final Anchor.MethodRef l2WheelCall;
+	/** 5I-3 勘正（四窗目验案）：WHEEL 织入宿主可异于 ENTRY 宿主（0128/0129 合成代 ENTRY 宿主＝
+	 *  g/a 无轮读点，读点在主类 d.f()V）——containerRefs.wheelHost 在册即用，缺省回退
+	 *  l2EntryMethod（0130 同宿主制式）。 */
+	public final Anchor.MethodRef l2WheelHost;
 	/** wear 耐久抑制面（Phase 3 spec §3 条款 4；suppress=false 或缺层＝不织 GATE）。 */
 	public final boolean wearSuppress;
 	public final Anchor.MethodRef wearAnchor;
@@ -266,6 +270,8 @@ public final class Anchor {
 		l2ScreenField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("screenField"));
 		Object wc = l2ContainerRefs == null ? null : l2ContainerRefs.get("wheelCall");
 		l2WheelCall = wc == null ? null : new MethodRef((String) wc);
+		Object wh = l2ContainerRefs == null ? null : l2ContainerRefs.get("wheelHost");
+		l2WheelHost = wh == null ? null : new MethodRef((String) wh);
 		Object wo = map(root.get("layers")).get("wear");
 		Map<String, Object> wear = wo instanceof Map ? map(wo) : null;
 		wearSuppress = wear != null && Boolean.TRUE.equals(wear.get("suppress"));

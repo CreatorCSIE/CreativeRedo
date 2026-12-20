@@ -46,7 +46,14 @@ public final class AnchorSmokeTest {
 				// （INSTALL＋GATE＋DMG＋ENTRY(L2)＋TARGET＋PLACE＋FLY(2)）。
 				"in-20100131-2244", "in-20100201-0025", "in-20100201-2227", "in-20100202",
 				"in-20100206-2103", "in-20100207-1101", "in-20100207-1703", "in-20100212-1210",
-				"in-20100212-1622", "in-20100213", "in-20100214", "in-20100218-0016", "in-20100219" };
+				"in-20100212-1622", "in-20100213", "in-20100214", "in-20100218-0016", "in-20100219",
+				// 5I-3 五法代双靶（0128/0129＝invIface 无减栈法＋合成 ctor 双参＋ENTRY 宿主
+				// ＝g/a，group_Q 扩面产线命中）：wear 负（0131 前）＋TARGET 缺位＝DMG 不登
+				// （0124-2119 ghost 代同谱制式）＝expect 5（INSTALL＋ENTRY＋PLACE＋FLY×2）。
+				"in-20100128-2304", "in-20100129-1452",
+				// 5I-2 ghost 代双靶（0124-2310/0125＝0124-2119 同谱拄制式，字母表 javap
+				// 全等实证）：expect＝0124-2119 同构 5（INSTALL＋RETARGET＋PLACE＋FLY×2）。
+				"in-20100124-2310", "in-20100125" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
@@ -58,7 +65,8 @@ public final class AnchorSmokeTest {
 		int[] expect = { 0, 1, 0, 5, 7, 8, 11, 11, 12, 12, 12,
 				4, 5, 5, 5,
 				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
-				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
+				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+				5, 5, 5, 5 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -394,6 +402,16 @@ public final class AnchorSmokeTest {
 							+ a.l2EntryMethod.owner + "." + a.l2EntryMethod.name);
 					ok = false;
 				}
+				// 5I-3 r02 门（生存物品栏案）：合成代宿主形（entry 宿主≠主类）＝transformer
+				// phost 机严格邻接的静态对榫（NEW/DUP/ALOAD 0/GETFIELD 库存/ALOAD 1/INVOKESPECIAL/
+				// display）——序检非邻接检拦不住代差，miss＝烧一实跑窗。
+				if ("container".equals(a.l2Mode) && a.l2EntryMethod != null && a.mainClass != null
+						&& !a.mainClass.equals(a.l2EntryMethod.owner)
+						&& !containsPhostSeq(jf, a)) {
+					fail(a.version, "L2 ENTRY phost seq absent: " + a.l2EntryMethod.owner
+							+ "." + a.l2EntryMethod.name + a.l2EntryMethod.desc);
+					ok = false;
+				}
 				// drawScreen 字母面参数化（0223=a(IIF)V 带 partialTicks，本窗 javap；0130 缺省 a(II)V）。
 				String draw = "a:(II)V";
 				if (a.l2ContainerRefs != null && a.l2ContainerRefs.get("drawScreen") != null) {
@@ -473,10 +491,17 @@ public final class AnchorSmokeTest {
 						fail(a.version, "L2 GuiContainer fields absent: " + gc + ".a/i/j:" + jDesc);
 						ok = false;
 					}
-					// ItemStack 方块构造直链面：(Lr;)V＋(Lr;I)V。
-					if (!methodExists(jf, new Anchor.MethodRef(stk + "|<init>|(L" + blk + ";)V"))
-							|| !methodExists(jf, new Anchor.MethodRef(stk + "|<init>|(L" + blk + ";I)V"))) {
-						fail(a.version, "L2 stack block ctors absent: " + stk);
+					// ItemStack 构造直链面＝表驱动对榫引擎消费面（CreativeContainerCore
+					// 仅登键才反射）：stackCtorBlock 在登＝(Lblk;I)V 断言；stackCtorId 在登
+					// ＝(I)V 断言（b1.6.6 Container 代无 id  ctor＝不登不炸；0128 无单参
+					// (Lblk;)V＝picker blockCtor 代专属面，容器代摘除硬断）。
+					String scb = (String) cr.get("stackCtorBlock");
+					String sci = (String) cr.get("stackCtorId");
+					if ((scb != null && !methodExists(jf, new Anchor.MethodRef(
+							stk + "|<init>|" + scb)))
+							|| (sci != null && !methodExists(jf, new Anchor.MethodRef(
+									stk + "|<init>|" + sci)))) {
+						fail(a.version, "L2 stack ctors absent per table: " + stk + "." + scb + "/" + sci);
 						ok = false;
 					}
 					if (Boolean.TRUE.equals(cr.get("engine"))) {
@@ -562,6 +587,13 @@ public final class AnchorSmokeTest {
 							fail(a.version, "L2 engine screenField/wheelCall absent");
 							ok = false;
 						}
+						// 5I-3 勘正门（四窗目验案）：WHEEL 织入宿主＝wheelHost 在登否则
+						// entryMethod（织入端回退同宿主）——宿主法在＋体内含轮读点，
+						// 拦「盲挂无读点宿主⇒整类作废连坐 ENTRY＋FLYTICK」。
+						if (!wheelHostOk(jf, a, cr)) {
+							fail(a.version, "L2 engine WHEEL host read-point absent");
+							ok = false;
+						}
 						if (!fieldExists(jf, stk, "a", "I") || !fieldExists(jf, stk, "c", "I")) {
 							fail(a.version, "L2 engine stack fields absent: " + stk + ".a/c");
 							ok = false;
@@ -583,6 +615,10 @@ public final class AnchorSmokeTest {
 							|| !fieldExists(jf, a.mainClass, Anchor.fieldName(a.l2ScreenField),
 									Anchor.fieldDesc(a.l2ScreenField))) {
 						fail(a.version, "L2 WHEEL refs absent: " + a.mainClass + "." + a.l2ScreenField);
+						ok = false;
+					}
+					if (!wheelHostOk(jf, a, cr)) {
+						fail(a.version, "L2 WHEEL host read-point absent");
 						ok = false;
 					}
 					// ItemStack count/id 字段直写面（creativeClick 仲裁体所需）。
@@ -1049,6 +1085,87 @@ public final class AnchorSmokeTest {
 	}
 
 	/** ENTRY 指令对（序检非邻接检——邻接由 transformer 状态机严格把，冒烟只验形状母本健在）。 */
+	/** 5I-3 r02 门：合成代宿主形严格邻接（＝AnchorTransformer phost 状态机静态对榫）——
+	 *  NEW gui / DUP / ALOAD 0 / GETFIELD 库存（entryInventoryField）/ ALOAD 1 /
+	 *  INVOKESPECIAL gui.&lt;init&gt; ctorDesc / INVOKEVIRTUAL display 七指令连续。 */
+	private static boolean containsPhostSeq(JarFile jf, Anchor a) throws Exception {
+		final String invRef = a.l2EntryInventoryField;
+		if (invRef == null || jf.getEntry(a.l2EntryMethod.owner + ".class") == null) {
+			return false;
+		}
+		final String f2Owner = Anchor.refOwner(invRef);
+		final String f2Name = Anchor.fieldName(Anchor.refField(invRef));
+		final String f2Desc = Anchor.fieldDesc(Anchor.refField(invRef));
+		InputStream in = jf.getInputStream(jf.getEntry(a.l2EntryMethod.owner + ".class"));
+		try {
+			final Anchor.MethodRef em = a.l2EntryMethod;
+			final int[] st = { 0 };
+			final boolean[] found = { false };
+			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+				@Override
+				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
+					if (!em.name.equals(name) || !em.desc.equals(desc)) {
+						return null;
+					}
+					return new MethodVisitor(Opcodes.ASM9) {
+						@Override
+						public void visitTypeInsn(int op, String type) {
+							st[0] = op == Opcodes.NEW && a.l2EntryGui.equals(type) && st[0] == 0 ? 1 : 0;
+						}
+
+						@Override
+						public void visitInsn(int op) {
+							if (st[0] == 1 && op == Opcodes.DUP) {
+								st[0] = 2;
+							} else if (op != Opcodes.DUP) {
+								st[0] = 0;
+							}
+						}
+
+						@Override
+						public void visitVarInsn(int op, int var) {
+							if (st[0] == 2 && op == Opcodes.ALOAD && var == 0) {
+								st[0] = 3;
+							} else if (st[0] == 4 && op == Opcodes.ALOAD && var == 1) {
+								st[0] = 5;
+							} else {
+								st[0] = 0;
+							}
+						}
+
+						@Override
+						public void visitFieldInsn(int op, String owner, String fname, String fdesc) {
+							if (st[0] == 3 && op == Opcodes.GETFIELD && f2Owner.equals(owner)
+									&& f2Name.equals(fname) && f2Desc.equals(fdesc)) {
+								st[0] = 4;
+							} else {
+								st[0] = 0;
+							}
+						}
+
+						@Override
+						public void visitMethodInsn(int op, String owner, String mn, String md, boolean itf) {
+							if (st[0] == 5 && op == Opcodes.INVOKESPECIAL && a.l2EntryGui.equals(owner)
+									&& "<init>".equals(mn) && a.l2EntryCtorDesc.equals(md)) {
+								st[0] = 6;
+							} else if (st[0] == 6 && op == Opcodes.INVOKEVIRTUAL
+									&& a.l2DisplayMethod.name.equals(mn)
+									&& a.l2DisplayMethod.desc.equals(md)) {
+								found[0] = true;
+								st[0] = 0;
+							} else {
+								st[0] = 0;
+							}
+						}
+					};
+				}
+			}, 0);
+			return found[0];
+		} finally {
+			in.close();
+		}
+	}
+
 	private static boolean containsEntrySeq(JarFile jf, Anchor a) throws Exception {
 		return containsEntrySeq(jf, a.l3EntryMethod, a.l3EntryGui, a.l3EntryCtorDesc,
 				Anchor.methodName(a.l3DisplayMethod), Anchor.methodDesc(a.l3DisplayMethod));
@@ -1176,6 +1293,16 @@ public final class AnchorSmokeTest {
 
 	/** 分派点形状（5B PLACE／5C FLY 共用）：宿主法体内有 opcode u.owner.u.name u.desc
 	 *  （与 transformer 换发/插桩判据同面——不符 transformer 整类作废）。 */
+	/** 5I-3 勘正门：WHEEL 织入宿主＝containerRefs.wheelHost 在登否则 l2EntryMethod
+	 *  （AnchorTransformer 注册回退同宿主）——宿主法在＋体内含 wheelCall（getEventDWheel）
+	 *  读点＝wheelSteal 形状判据的静态对榫面。 */
+	private static boolean wheelHostOk(JarFile jf, Anchor a, Map<String, Object> cr) throws Exception {
+		Object wh = cr == null ? null : cr.get("wheelHost");
+		Anchor.MethodRef host = wh != null ? refOf((String) wh) : a.l2EntryMethod;
+		return host != null && a.l2WheelCall != null && methodExists(jf, host)
+				&& containsInvoke(jf, host, a.l2WheelCall, Opcodes.INVOKESTATIC);
+	}
+
 	private static boolean containsInvoke(JarFile jf, Anchor.MethodRef host, final Anchor.MethodRef u,
 			final int opcode) throws Exception {
 		InputStream in = jf.getInputStream(jf.getEntry(host.owner + ".class"));
