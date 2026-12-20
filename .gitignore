@@ -13,6 +13,9 @@ AGENTS.md
 
 specs/
 
+# 批产物草稿（draft/对账/merge 脚本/commit-msg＝中间产物不落库，证据归档走 run-record）
+drafts/
+
 # run evidence (归档走显式 add -f，默认不落库)
 integrations/attic/out/
 
