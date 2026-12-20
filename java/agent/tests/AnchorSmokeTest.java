@@ -48,7 +48,8 @@ public final class AnchorSmokeTest {
 		// 5C-2 批：0630×2/a1.1.2 各＋3（beta 制式全同构）＝11/11/12；Indev 双靶 endFix 制式
 		// 无 FLYMOVE＝各＋2（0130 7、0223 8）。
 		// 5F-2：前 8 枚（b1.8-pre1～pre4-1434）＋NEUTRAL＝各 2；pre5＋ 原生过滤在位＝不登保持 1。
-		int[] expect = { 0, 1, 0, 2, 7, 8, 11, 11, 12, 12, 12,
+		// 5H-i：0110 两腿批＝＋PLACE＋FLY(2)＝5（同 0111/0122 制）。
+		int[] expect = { 0, 1, 0, 5, 7, 8, 11, 11, 12, 12, 12,
 				4, 5, 5, 5,
 				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1 };
 		for (int k = 0; k < ids.length; k++) {

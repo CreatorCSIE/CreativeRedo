@@ -2,8 +2,8 @@
 
 > 状态：**四靶关账（5H，2026-12-20：1231 r03 首靶转正；0110/0111/0122 对照窗全过＝engine:true 复跑关账，
 > run-record 落 integrations/attic/out/phase5h-0122-r02/）。§2.2 识别面＋织入终审已定版。**
-> 议题池（用户裁定 2026-12-20）：**0110 两腿**＝飞行回植（本代无 PlayerCapabilities，钩面需先钉实物形）
-> ＋放置不消耗（L1 notes 在册 canPlace 闸灭失＝时代形态）——另批裁定方可产锚，本批不补。
+> 议题池（用户裁定 2026-12-20）：~~0110 两腿~~＝**已销账**（5H-i 两腿批，
+> run-record 落 integrations/attic/out/phase5i-0110-legs-r01/：flyRefs/placeRefs 产线并入＋实跑目验通过）。
 > 立项＝用户裁定 2026-12-19（「先吸收 0124-1 的两个选项，连 picker profile 一起立项」）；
 > 开工前置＝design-5f0f-engine-indev.md 收口（2d7b17e 已闭环，容器引擎三层可作样板）。
 > 上位戒律＝AGENTS.md「代际盘语义」（0.27～0124 前＝picker 语义）＋「盘严格语义一致」＋锚表纪律。
