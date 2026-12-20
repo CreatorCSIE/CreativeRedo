@@ -40,7 +40,13 @@ public final class AnchorSmokeTest {
 				// 补正批＝b1.8-pre1/pre2（version-index L374-377 在册原始行，初版漏列）。
 				"b1.8-pre1-091357", "b1.8-pre2-131225",
 				"b1.8", "b1.8.1", "b1.9-pre1", "b1.9-pre2", "b1.9-pre3-1402", "b1.9-pre4-1434",
-				"b1.9-pre5", "b1.9-pre6", "1.0.0-rc1", "1.0.0-rc2-1656", "1.0.0" };
+				"b1.9-pre5", "b1.9-pre6", "1.0.0-rc1", "1.0.0-rc2-1656", "1.0.0",
+				// 5I 批＝Indev container 代扩版 13 靶（anchor_gen v3 group_Q 产线直出，
+				// 金标准 0130/0223 全键门在册）。expect＝0223 同构 8
+				// （INSTALL＋GATE＋DMG＋ENTRY(L2)＋TARGET＋PLACE＋FLY(2)）。
+				"in-20100131-2244", "in-20100201-0025", "in-20100201-2227", "in-20100202",
+				"in-20100206-2103", "in-20100207-1101", "in-20100207-1703", "in-20100212-1210",
+				"in-20100212-1622", "in-20100213", "in-20100214", "in-20100218-0016", "in-20100219" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
@@ -51,7 +57,8 @@ public final class AnchorSmokeTest {
 		// 5H-i：0110 两腿批＝＋PLACE＋FLY(2)＝5（同 0111/0122 制）。
 		int[] expect = { 0, 1, 0, 5, 7, 8, 11, 11, 12, 12, 12,
 				4, 5, 5, 5,
-				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1 };
+				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
+				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
