@@ -1,0 +1,170 @@
+{
+  "version": "a1.1.1",
+  "indexState": "原始",
+  "jarFile": "a1.1.1.jar",
+  "jarSha1": "6A7C34F0CFC8607FA6ECF171DF33A316AB927CED",
+  "era": "alpha",
+  "strategy": "reflectNewInstance+putfield",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/Minecraft",
+      "controllerBase": "hq",
+      "creativeClass": "il",
+      "survivalClass": "ia",
+      "creativeCtor": true,
+      "ctorDesc": "(Lnet/minecraft/client/Minecraft;)V",
+      "mainControllerField": "b:Lhq;",
+      "baseMcField": "a:Lnet/minecraft/client/Minecraft;",
+      "flagField": "b:Z",
+      "hurtChain": "rebuild",
+      "hudMethod": "d:()Z",
+      "injectMethods": [
+        "gy|a|(Lhp;)V",
+        "jq|c|(I)V"
+      ],
+      "instanceofCreative": {
+        "creative": 4
+      },
+      "manualFields": [],
+      "mpClass": "nj",
+      "hurtMethods": [
+        "dm|a|(Lkh;I)Z",
+        "ge|a|(Lkh;I)Z"
+      ],
+      "entityClasses": {
+        "player": "dm",
+        "entityLiving": "ge",
+        "entity": "kh",
+        "world": "cn"
+      },
+      "entityTargetMethod": "iq|a|(F)V",
+      "notes": "5M 批产线锚（anchor_gen v3 group_Q＝5J 字母无关形判据＋5M Alpha 泛化三件：hooks 门收 (F)V 代形／G 无 K 字段代 click 外引判据／slotFields 父子两段合并＋slotCanPlace 超类链；金标准 0130/0223 逐键 FAIL=0 门＋5J 25 靶零 diff 复产在册）；三态＝原始（version-index Alpha 段已存档行，jar SHA1 对表）。hurtChain=rebuild＝免伤链 0227 起灭失（案卷 §3.5）⇒HurtGuard 在 EP hurtMethods[0] 方法体首插早退；EL 记表备查不注。CLICK 键不登＝0630/5J 锚制式（瞬破走 placeRefs.placeHost）。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "container",
+      "entryMethod": "net/minecraft/client/Minecraft|i|()V",
+      "entryGui": "lo",
+      "guiCtorDesc": "(Lgh;[Lev;)V",
+      "entryPlayerField": "g:Lbi;",
+      "entryInventoryField": "bi|b:Leu;",
+      "entryStacksField": "eu|c:[Lev;",
+      "containerRefs": {
+        "guiContainer": "ee",
+        "containerSlotsField": "i:Ljava/util/List;",
+        "slotClass": "mm",
+        "slotCtorDesc": "(Lee;Lgh;III)V",
+        "slotFields": {
+          "slotNumber": "a:I",
+          "x": "e:I",
+          "y": "f:I"
+        },
+        "slotCanPlace": "a:(Lev;)Z",
+        "invIface": "gh",
+        "invMethods": {
+          "size": "c:()I",
+          "get": "c:(I)Lev;",
+          "set": "a:(ILev;)V",
+          "name": "d:()Ljava/lang/String;",
+          "limit": "e:()I",
+          "getDec": "a:(II)Lev;",
+          "changed": "j_:()V"
+        },
+        "stackClass": "ev",
+        "stackFields": {
+          "count": "a:I",
+          "id": "c:I"
+        },
+        "stackCtorBlock": "(Lly;I)V",
+        "stackCtorId": "(I)V",
+        "blockClass": "ly",
+        "clickMethod": "ee|a|(III)V",
+        "screenField": "p:Lbh;",
+        "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
+        "bgHook": "a:(F)V",
+        "fgHook": "j:()V",
+        "guiFields": {
+          "width": "a:I",
+          "height": "h:I",
+          "screenW": "c:I",
+          "screenH": "d:I",
+          "mc": "b:Lnet/minecraft/client/Minecraft;",
+          "font": "g:Lkd;",
+          "allowUserInput": "f:Z"
+        },
+        "guiTexRect": "lm|b:(IIIIII)V",
+        "guiGradient": "lm|a:(IIIIII)V",
+        "guiDrawString": "kd|b:(Ljava/lang/String;III)V",
+        "mcDisplayWidth": "c:I",
+        "mcDisplayHeight": "d:I",
+        "dragPoll": "bgHook",
+        "supplyMode": "blockScan",
+        "carriedInvField": "eu|e:Lev;",
+        "playerInventoryField": "bi|b|Leu;",
+        "supplyArray": "ly.n:[Lly;",
+        "itemClass": "di",
+        "supplyItemArray": "di.c:[Ldi;",
+        "mouseEventHook": "e:()V",
+        "backfillMethod": "il|b|(Ldm;)V",
+        "backfillPlayerField": "g:Ldm;",
+        "drawScreen": "a:(IIF)V",
+        "engine": true
+      },
+      "pickerBase": "bh",
+      "displayMethod": "net/minecraft/client/Minecraft|a|(Lbh;)V",
+      "supplyList": "ly.n:[Lly;",
+      "shapeHost": "net/minecraft/client/Minecraft|i|()V",
+      "shapeNew": "lo",
+      "rebuildRefs": {
+        "stackClass": "ev",
+        "stackCtorDesc": "(I)V",
+        "blockClass": "ly",
+        "blockIdField": "bc:I",
+        "blockArrayField": "n:[Lly;",
+        "inventoryField": "b:Leu;",
+        "playerClass": "bi",
+        "inventoryClass": "eu",
+        "selectedField": "d:I",
+        "tmField": "n:Ley;",
+        "tmLoadMethod": "a:(Ljava/lang/String;)I",
+        "terrainPath": "/terrain.png",
+        "renderHelperClass": "i",
+        "lightOnMethod": "b:()V",
+        "lightOffMethod": "a:()V"
+      },
+      "notes": "5M 批（group_Q Alpha 泛化，母本＝a1.0.1_01/a1.1.1 可读源对榫）；engine:true＝本批转正开换道（引擎唯一路，5H-i 死叶清理后制式）；bg 钩＝a:(F)V 代形（indev/infdev ＝()V，逐代漂移在册）；供源＝blockScan＋物品枚 fallback（Alpha Item 注册表同形实锤：gi/gk/cs/cv/dd 族 c:[LX; 256 偏移，0630 双供源同制；用户裁定 2026-12-19/20；内部块过滤面＝5K 议题丢到扩版完成，本批不过滤）。光标面＝carriedInvField（InventoryPlayer.draggedItemStack，可读源 a1.1.1 GuiContainer L44 对榫）＋playerInventoryField 链＝5M 引擎 iu 面新路。基岩门＝bedrockField 产线负事实（本代 clickMouse 形不中 5J 判据）＝不登；基岩可破性＝实跑窗目验项。"
+    },
+    "L3": {
+      "available": false,
+      "reason": "容器盘不入 L3 字段组（phase2 spec §3 条款 5 谱系隔离；a1.1.2＝L3 历史在册不动）"
+    },
+    "placeRefs": {
+      "placeHost": "hq|a|(Ldm;Lcn;Lev;IIII)Z",
+      "callShape": "useItem",
+      "useMethod": "ev|a|(Ldm;Lcn;IIII)Z",
+      "stackSizeField": "a:I",
+      "stackDamageField": "d:I"
+    },
+    "wear": {
+      "suppress": true,
+      "anchor": "ev|b|(I)V",
+      "damageField": "d:I",
+      "reason": "damageItem 单点罩全调用面（damage-tag 案 §2 引入窗 (20100130,20100131-2244]，本代在位＝0630 锚同形；案卷 §9.2 必做条款）＝GATE 挂点（spec phase3 §3 条款 4）"
+    },
+    "flyRefs": {
+      "movementInputField": "a:Llv;",
+      "spTick": "bi|j|()V",
+      "superTick": "dm|j|()V",
+      "updateCall": "lv|a|(Ldm;)V",
+      "jumpInputField": "d:Z",
+      "sneakInputField": "e:Z",
+      "moveHost": "ge|j|()V",
+      "moveCall": "b:(FF)V",
+      "moveMethod": "ge|b|(FF)V",
+      "motYField": "ao:D",
+      "onGroundField": "av:Z",
+      "factorCall": "a:(FFF)V"
+    }
+  },
+  "provenance": "5M 批＝anchor_gen v3（group_Q＋5M Alpha 泛化）产线直出＋0130/0223 双金标准逐键 FAIL=0 回归门＋5J 25 靶零 diff 复产；draft＝drafts/5m/json/a1.1.1.json；jar＝.attic/.betacraft 弹药。"
+}

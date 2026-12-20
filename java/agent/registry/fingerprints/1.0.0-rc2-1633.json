@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0-rc2-1633",
+  "indexState": "原始",
+  "jarFile": "1.0.0-rc2-1633.jar",
+  "jarSha1": "9E04E60EEF3FB4657B406DCB3AD5E3A675ECF6AF",
+  "era": "release",
+  "strategy": "L1-native",
+  "layers": {
+    "wear": {
+      "suppress": true,
+      "anchor": "xw|a|(ILzx;)V",
+      "damageField": "e:I",
+      "nativeGate": {
+        "playerClass": "wh",
+        "capField": "aT:Lpj;",
+        "capFlagField": "a:Z"
+      },
+      "notes": "5L（生成器 --native-seg 双路制②路）：damageItem＝xw|a|(ILzx;)V，耐久字段＝e:I；nativeGate＝EP wh .aT→PlayerCapabilities .a（Z 旗标＝disableDamage 同族）。键面与同批已登 1.0.0-rc2-1656 逐键全等（同日构建、混淆映射同形，drafts/5l/ 对账留痕）。GATE 织入制式＝1.3.1 实物闸形；真源引入窗＝12w17a（考古案 §9.2），b1.8～1.0.0 原生照常耗耐久＝回扩定性。"
+    }
+  },
+  "provenance": "锚表纪律双路制②（AGENTS.md 2026-12-16）：anchor_gen.py --native-seg 产 draft（drafts/5l/）→AnchorSmokeTest 全键 PASS→族内实跑抽查窗；SHA1 本窗实算；母表三态＝有对应 jar、为原始版本（version-index §RC2 段 L389）。本段 strategy=L1-native＝只织 wear GATE，盘/飞行/免伤/瞬破/放置原生零触。"
+}

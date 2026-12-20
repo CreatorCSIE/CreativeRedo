@@ -118,23 +118,23 @@ public final class PickerHooks {
 	 *  转入——创造控制器在位⇒按 mode 分路造盘（container＝ctor(La/b;)V 直链实例化，design-0130c §1；
 	 *  rebuild＝无参 ctor 试点路；锚表驱动零硬编码）；否则回落原生盘
 	 *  （l2EntryGui 反射 ctor，arg1=玩家库存＝ENTRY 换发已喂）＝SP 语义不误伤。异常只打日志。 */
-	public static void openPickerScreen(Object mc, Object inventory, String versionKey) {
+	public static void openPickerScreen(Object mc, Object inventory, Object stacks, String versionKey) {
 		try {
-			doOpenScreen(mc, inventory, versionKey);
+			doOpenScreen(mc, inventory, stacks, versionKey);
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] openPickerScreen FAILED " + versionKey + ": " + t);
 			t.printStackTrace(System.out);
 		}
 	}
 
-	private static void doOpenScreen(Object mc, Object inventory, String versionKey) throws Exception {
+	private static void doOpenScreen(Object mc, Object inventory, Object stacks, String versionKey) throws Exception {
 		Anchor a = AnchorRegistry.byVersion(versionKey);
 		if (a == null || !a.l2Available || a.l2EntryGui == null
 				|| (!"rebuild".equals(a.l2Mode) && !"container".equals(a.l2Mode))) {
 			return;
 		}
 		if (!CreativeRedoHooks.creativeActive()) {
-			nativePicker(a, mc, inventory);
+			nativePicker(a, mc, inventory, stacks);
 			return;
 		}
 		// volatile 渲染缓存（renderBlocks/blockById/tmLoad…）按当前锚惰性建——两锚不同跑，复用安全。
@@ -150,7 +150,7 @@ public final class PickerHooks {
 					return;
 				}
 				// 引擎失败＝直落原生盘（生成壳 ctor 面与编译盘不同形，不回退 newScreen 路）。
-				nativePicker(a, mc, inventory);
+				nativePicker(a, mc, inventory, stacks);
 				return;
 			}
 			// r7 批（design-0130c §1）：容器形盘 ctor＝(Lnet/minecraft/a/b;)V 与原生 b/a/d 同形，
@@ -182,20 +182,25 @@ public final class PickerHooks {
 				+ a.l2NewScreen + ")");
 	}
 
-	/** 原生回落（SP 在位）：l2EntryGui 单参 ctor＝0130 b/a/d(Lnet/minecraft/a/b;)V，
-	 *  参数型从 l2EntryCtorDesc 解析，实参＝ENTRY 换发的 arg1（玩家库存）。 */
-	private static void nativePicker(Anchor a, Object mc, Object inventory) throws Exception {
+	/** 原生回落（SP 在位）：l2EntryGui ctor 参数表从 l2EntryCtorDesc 解析——单参照形
+	 *  （0130 b/a/d(Lnet/minecraft/a/b;)V）实参＝arg1；5M 后 Alpha 代双参形
+	 *  （(Lfy;[Leo;)V）arg1=玩家库存、arg2=栈数组（entrySwap F3 段换发）依位喂。 */
+	private static void nativePicker(Anchor a, Object mc, Object inventory, Object stacks) throws Exception {
 		if (a.l2EntryCtorDesc == null) {
 			System.out.println("[CreativeRedo] " + a.version + ": no native picker ctor refs, leave screen alone");
 			return;
 		}
 		anchor = a; // display() 读 l2DisplayMethod/l2PickerBase。
 		ClassLoader loader = mc.getClass().getClassLoader();
-		String desc = a.l2EntryCtorDesc; // "(Lxxx;)V" 单参照形（0130 实证）。
-		String param = desc.substring(2, desc.indexOf(';'));
-		Class<?> pCls = Class.forName(param.replace('/', '.'), false, loader);
+		java.util.List<String> params = ContainerScreens.paramNames(a.l2EntryCtorDesc);
+		Class<?>[] types = new Class<?>[params.size()];
+		Object[] args = new Object[params.size()];
+		for (int i = 0; i < types.length; i++) {
+			types[i] = Class.forName(params.get(i), false, loader);
+			args[i] = i == 0 ? inventory : stacks;
+		}
 		Object screen = Class.forName(a.l2EntryGui.replace('/', '.'), false, loader)
-				.getConstructor(pCls).newInstance(inventory);
+				.getConstructor(types).newInstance(args);
 		display(mc, screen);
 	}
 
@@ -375,7 +380,15 @@ public final class PickerHooks {
 	 *  字段字母锚表 carriedField 驱动＝零硬编码；缺锚返 null＝盘不显光标，保守退化）。 */
 	static String carriedFieldName() {
 		Anchor a = anchor;
-		return a == null || a.l2CarriedField == null ? null : Anchor.fieldName(a.l2CarriedField);
+		if (a == null) {
+			return null;
+		}
+		if (a.l2CarriedField != null) {
+			return Anchor.fieldName(a.l2CarriedField);
+		}
+		// 5M 后 Alpha 代＝carriedInvField（owner|name:desc）去 owner 同制。
+		return a.l2CarriedInvField == null ? null
+				: Anchor.fieldName(Anchor.bareField(a.l2CarriedInvField));
 	}
 
 	/** 点击落格（0.30-c 语义）：mainInventory[selected]=new ItemStack(id)＋关屏；供给不受库存限制。 */

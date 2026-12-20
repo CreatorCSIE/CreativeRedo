@@ -62,9 +62,39 @@ public final class CreativeRedoHooks {
 		ctrl.set(mc, inst);
 		mark(mc);
 		armController(a, mc);
+		creativeBackfill(a, mc, inst, loader);
 		System.out.println("[CreativeRedo] " + a.version + ": Creative installed via "
 				+ self.getClass().getName() + " (" + a.strategy + ")");
 		watchDrift(a, mc, ctrl, creative);
+	}
+
+	/** 5M-k（a1.2.6 活证，用户在册 2026-12-20）：Alpha 原生创造控制器 9 格回填法
+	 *  （containerRefs.backfillMethod＝jt.b(eb) 形）——原生调用点在进世界/重生路，
+	 *  install 落 le.c 尾＝赶不上首铺；装创完成后反射打一次（重生路原生自动）。
+	 *  键缺位＝不调（其余靶零行为变化）；异常只记日志不阻断。 */
+	private static void creativeBackfill(Anchor a, Object mc, Object ctrl, ClassLoader loader) {
+		Object bm = a.l2ContainerRefs == null ? null : a.l2ContainerRefs.get("backfillMethod");
+		Object pf = a.l2ContainerRefs == null ? null : a.l2ContainerRefs.get("backfillPlayerField");
+		if (bm == null || pf == null) {
+			return;
+		}
+		try {
+			String s = (String) bm;
+			int i1 = s.indexOf('|');
+			int i2 = s.indexOf('|', i1 + 1);
+			Class<?> arg = Class.forName(s.substring(i2 + 3, s.length() - 3).replace('/', '.'),
+					false, loader);
+			java.lang.reflect.Method m = ctrl.getClass().getMethod(s.substring(i1 + 1, i2), arg);
+			Field f = fieldOf(mc.getClass(), Anchor.fieldName((String) pf));
+			Object player = f.get(mc);
+			if (player != null) {
+				m.invoke(ctrl, player);
+				System.out.println("[CreativeRedo] " + a.version + ": creative backfill fired ("
+						+ s + ")");
+			}
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] " + a.version + ": creative backfill FAILED: " + t);
+		}
 	}
 
 	/** 3C-r11（用户裁定：接 0630/a1.1.2 残件 PlayerControllerCreative，0110 接线先例；

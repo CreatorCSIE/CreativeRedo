@@ -39,7 +39,7 @@ public final class ContainerScreens {
 			// r7 批：mode 扩 "container"（design-0130c §3）。
 			if (a != null && a.l2Available && a.l2EntryGui != null
 					&& ("rebuild".equals(a.l2Mode) || "container".equals(a.l2Mode))) {
-				PickerHooks.openPickerScreen(mc, arg1, versionKey);
+				PickerHooks.openPickerScreen(mc, arg1, arg2, versionKey);
 				return;
 			}
 			nativeScreen(a, mc, arg1, arg2);
@@ -99,8 +99,9 @@ public final class ContainerScreens {
 		display(a, mc, ctor.newInstance(args));
 	}
 
-	/** guiCtorDesc 参数表→内部名列表：`(Lgh;[Lev;)V` → ["gh","[Lev;"]（L…; 去壳，[ 前缀原样）。 */
-	private static List<String> paramNames(String desc) {
+	/** guiCtorDesc 参数表→内部名列表：`(Lgh;[Lev;)V` → ["gh","[Lev;"]（L…; 去壳，[ 前缀原样）。
+	 *  包私有＝PickerHooks.nativePicker 双参回落同读。 */
+	static List<String> paramNames(String desc) {
 		List<String> out = new ArrayList<String>();
 		int i = 1;
 		int end = desc.indexOf(')');

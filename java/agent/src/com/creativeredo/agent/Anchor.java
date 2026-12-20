@@ -59,6 +59,9 @@ public final class Anchor {
 	public final String l2EntryCtorDesc;
 	public final String l2EntryPlayerField;
 	public final String l2EntryInventoryField;
+	/** 5M 后 Alpha 代（a1.0.15+）：entry ctor＝(LI;[LK;)V 栈参定源（owner|name:desc，
+	 *  同 l3EntryArmorField 制式）——entrySwap L2 路 F3 段＝arg2。缺＝单参形（早代零回归）。 */
+	public final String l2EntryStacksField;
 	public final Map<String, Object> l2RebuildRefs;
 	/** 容器形盘面（0130 r7 批，design-0130c §2）：L2 mode="container" 必备字段组
 	 *  （guiContainer/slotClass/slotCtorDesc/invIface/stackClass/blockClass）。 */
@@ -72,6 +75,9 @@ public final class Anchor {
 	public final Anchor.MethodRef l2ClickMethod;
 	/** CSLOT 形状验证位：GuiContainer 光标堆字段 `name:desc`（0130=l:Lnet/minecraft/a/c/i;）。 */
 	public final String l2CarriedField;
+	/** 5M 后 Alpha 代（a1.0.17+）：光标栈字段迁 InventoryPlayer＝`owner|name:desc`（carriedInvField，
+	 *  读写走 iu 实例面；playerInventoryField 同锚必备）。与 l2CarriedField 互斥。 */
+	public final String l2CarriedInvField;
 	/** WHEEL 偷轮操作数：主类当前屏字段 `name:desc`（0130=o:Lnet/minecraft/client/b/j;）。 */
 	public final String l2ScreenField;
 	/** WHEEL 替换目标：runTick 轮询的滚轮读点（0130=org/lwjgl/input/Mouse|getEventDWheel|()I，
@@ -262,6 +268,7 @@ public final class Anchor {
 		l2EntryCtorDesc = l2 == null ? null : str(l2.get("guiCtorDesc"));
 		l2EntryPlayerField = l2 == null ? null : str(l2.get("entryPlayerField"));
 		l2EntryInventoryField = l2 == null ? null : str(l2.get("entryInventoryField"));
+		l2EntryStacksField = l2 == null ? null : str(l2.get("entryStacksField"));
 		Object rr = l2 == null ? null : l2.get("rebuildRefs");
 		l2RebuildRefs = rr instanceof Map ? map(rr) : null;
 		Object cr = l2 == null ? null : l2.get("containerRefs");
@@ -271,6 +278,7 @@ public final class Anchor {
 		Object cslot = l2ContainerRefs == null ? null : l2ContainerRefs.get("clickMethod");
 		l2ClickMethod = cslot == null ? null : new MethodRef((String) cslot);
 		l2CarriedField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("carriedField"));
+		l2CarriedInvField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("carriedInvField"));
 		l2ScreenField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("screenField"));
 		Object wc = l2ContainerRefs == null ? null : l2ContainerRefs.get("wheelCall");
 		l2WheelCall = wc == null ? null : new MethodRef((String) wc);
@@ -376,6 +384,12 @@ public final class Anchor {
 	public static String fieldName(String nameDesc) {
 		int c = nameDesc.indexOf(':');
 		return c < 0 ? nameDesc : nameDesc.substring(0, c);
+	}
+
+	/** `owner|name:desc` → `name:desc`（5M carriedInvField 形状对榫面＝CSLOT 守卫按名匹 GETFIELD）。 */
+	public static String bareField(String ownerNameDesc) {
+		int p = ownerNameDesc.indexOf('|');
+		return p < 0 ? ownerNameDesc : ownerNameDesc.substring(p + 1);
 	}
 
 	/** `name:desc` → name（方法面同形助手）。 */

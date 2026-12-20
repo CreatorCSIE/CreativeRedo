@@ -118,7 +118,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 		// 5F-0e 勘正批扩形（r06 用户实测「语义 bug 多，看 0130 怎么做的」）：rebuild 初代容器形
 		// 同注册——宿主＝b/s.a(III)V（protected final，态机仅 button==0 支且无递增语义），
 		// 盘类 creativeClick 全拦截＝影子光标，基类 l:Lb/j; 恒 null 零冲突（carriedField 键在册）。
-		if (anchor.l2Available && anchor.l2ClickMethod != null && anchor.l2CarriedField != null
+		if (anchor.l2Available && anchor.l2ClickMethod != null
+				&& (anchor.l2CarriedField != null || anchor.l2CarriedInvField != null)
 				&& ("container".equals(anchor.l2Mode) || "rebuild".equals(anchor.l2Mode))) {
 			Anchor.MethodRef cs = anchor.l2ClickMethod;
 			key(cs.owner, cs.name, cs.desc, "CSLOT");
@@ -853,15 +854,19 @@ public final class AnchorTransformer implements ClassFileTransformer {
 							: (anchor.l2DisplayMethod == null ? null
 									: anchor.l2DisplayMethod.name + ":" + anchor.l2DisplayMethod.desc);
 					final boolean hasF2 = invRef != null;
-					final boolean hasF3 = anchor.l3EntryArmorField != null;
+					// 5M 后 Alpha 代（a1.0.15+）：L2 路 entryStacksField 在册＝九步态机 F3 段
+					// （(LI;[LK;)V 双跳＋栈链，同 a1.1.2 甲袋形）；L3 甲袋在位优先，缺则落 L2。
+					final String f3Ref = anchor.l3EntryArmorField != null
+							? anchor.l3EntryArmorField : anchor.l2EntryStacksField;
+					final boolean hasF3 = f3Ref != null;
 					// INVOKESPECIAL 期望位＝已吞指令数（b1.7.3=4、0630=5、a1.1.2=9）。
 					final int ctorStep = 4 + (hasF2 ? 1 : 0) + (hasF3 ? 4 : 0);
 					final String f2Owner = hasF2 ? Anchor.refOwner(invRef) : null;
 					final String f2Name = hasF2 ? Anchor.fieldName(Anchor.refField(invRef)) : null;
 					final String f2Desc = hasF2 ? Anchor.fieldDesc(Anchor.refField(invRef)) : null;
-					final String f3Owner = hasF3 ? Anchor.refOwner(anchor.l3EntryArmorField) : null;
-					final String f3Name = hasF3 ? Anchor.fieldName(Anchor.refField(anchor.l3EntryArmorField)) : null;
-					final String f3Desc = hasF3 ? Anchor.fieldDesc(Anchor.refField(anchor.l3EntryArmorField)) : null;
+					final String f3Owner = hasF3 ? Anchor.refOwner(f3Ref) : null;
+					final String f3Name = hasF3 ? Anchor.fieldName(Anchor.refField(f3Ref)) : null;
+					final String f3Desc = hasF3 ? Anchor.fieldDesc(Anchor.refField(f3Ref)) : null;
 					final String f1Name = Anchor.fieldName(f1Ref);
 					final String f1Desc = Anchor.fieldDesc(f1Ref);
 					return new MethodVisitor(Opcodes.ASM9, base) {
@@ -1102,6 +1107,10 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				 *  branch target；本件 b/s＝v52，剥帧亦炸＝无旧验证器回退）。制式＝transform()
 				 *  侧版本门控 COMPUTE_FRAMES 重算（见类内 r08 注），本织入体对帧面零触碰。 */
 				private MethodVisitor cslotGuard(final String km, MethodVisitor base) {
+					// 5M：后 Alpha 代 carried＝carriedInvField（owner|name:desc）＝GETFIELD 按
+					// name+desc 匹配（owner 无关），去 owner 后同制。
+					final String cf = anchor.l2CarriedField != null ? anchor.l2CarriedField
+							: Anchor.bareField(anchor.l2CarriedInvField);
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						@Override
 						public void visitCode() {
@@ -1121,8 +1130,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 						@Override
 						public void visitFieldInsn(int op, String owner, String fname, String fdesc) {
 							if (op == Opcodes.GETFIELD
-									&& Anchor.fieldName(anchor.l2CarriedField).equals(fname)
-									&& Anchor.fieldDesc(anchor.l2CarriedField).equals(fdesc)) {
+									&& Anchor.fieldName(cf).equals(fname)
+									&& Anchor.fieldDesc(cf).equals(fdesc)) {
 								shapeOk.add(km);
 							}
 							super.visitFieldInsn(op, owner, fname, fdesc);

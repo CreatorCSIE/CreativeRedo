@@ -1,0 +1,45 @@
+5M/5L 转正：Alpha 47 锚（entry 换轨主类＋Alpha 供源）＋rc2-1633/1649 原生段两件——目验六炸点全修全过
+
+炸点① a1.0.1_01 盘缺物品：
+- 生成器 group_Q 供源段补 Alpha Item 注册表 fallback（四判据：K 无参法返回型 X
+  ∧ X 恰一 static 自型数组 ∧ K 恰一 <init>(LX;)V ∧ X <init>(I)V 体含 sipush 256）；
+  主判据在位不走 fallback＝5J 0420 零 diff 门保护。47 靶 supplyItemArray 全产。
+
+炸点② 26 晚代 ENTRY 假指认（packet 路 du/ea/er 族）：
+- 真开屏＝主类 runTick E 键支 new lc(this.g.b, this.g.b.c) 形（核形实锤 26 靶全同：
+  G 直系子类 ctor (L<I>;[L<K>;)V＋g→b|e→c:[L<K>; 字段链，与 a1.1.2 L3 甲袋九步态机同制）。
+- 生成器 egs 扩 (L<I>;[L<K>;)V＋_entry_seq 同扩（NEW→INVOKESPECIAL→display，允许中段
+  ALOAD0/GETFIELD 链）＋新键 entryStacksField（INVOKESPECIAL 前向回扫定源，owner＝U）。
+- Java 面：Anchor.l2EntryStacksField 解析；entrySwap L2 路 hasF3 放开（f3Ref＝l3 优先
+  ∥ l2 栈键）；ContainerScreens L2 路传 arg2（arg1 分流）；PickerHooks
+  openPickerScreen/nativePicker 参数表泛化；AnchorSmokeTest 栈键校验。
+- 早代 21 靶（host==main）零误产栈键＝主类命中优先制式零回归。
+
+炸点③ a1.2.6 飞行腿缺＝②连坐：
+- r01 日志 SKIP bq.a(Lhi;)V: ENTRY shape not confirmed＝整类作废连坐 bq.k()V FLYTICK；
+  ENTRY 换轨主类后 WROTE bq (1)＝FLYTICK 独立路自洽，无需另修。
+
+炸点④ a1.2.6-r04 开盘 FAILED（Can not set fo field eb.e to fo）：
+- 无包装代分支 finishOpen 把库存（arg1=fo）当玩家喂 fPlayerInv.get——修＝按声明类可赋值
+  分流：fPlayerInv 宿主对不上且 fCarriedInv 长在 arg1 身上＝iu=arg1（Alpha 制）；
+  0130/0223（无 playerInventoryField 键）与 beta（arg1=玩家可赋值）零回归。
+
+炸点⑤ a1.2.6 滑轮不消费（用户实测）：
+- 根因＝Alpha runTick `if(p!=null) p.d()` 屏事件泵先于轮读点抽干 Mouse.next 队列（原生
+  per-event 法只吃按钮）＝@198 stealWheel 换装点开盘态不可达（DumpWheel 离线夹具实证）。
+- 修＝承 b1.6.6 r07 mouseEventHook 制式：生成器产键（泵法恰一＋轮读宿主内泵调用先于读点
+  ＝饥饿判据；0130/0420 形不符不产＝零 diff 门）；壳覆写 per-event 鼠标法＝轮≠0 交
+  Core.wheel 分页＋吞，＝0 透传 super。
+
+炸点⑥ a1.2.6 缺 9 格方块回填（用户在册：原生 PlayerControllerCreative 回填应在）：
+- 实物实锤 jt.b(eb)（bipush 9 循环写 ea.a 谱块表；全 jar new jt 零构造＝案卷「类在无人构造」
+  条吻合）；原生调用点＝进世界/重生路 iv.b:(Leb;)V 双点，install 落 le.c 尾赶不上首铺。
+- 修＝锚产 backfillMethod/backfillPlayerField（creativeClass 恰一 (LX;)V 法含 9 循环＋new K＋
+  [LK; 写＋Minecraft 字段读 ∧ 主类体经基座虚分派真调用 ∧ --alpha-backfill 批开关默认关＝
+  0420 零 diff 门自洽）；CreativeRedoHooks.creativeBackfill 装创尾反射打一次（重生路原生自动）。
+
+锚表/产线：
+- 5M：47 锚（a1.*.json）入 registry＋index.json；47/47 复产 ok=47 bad=0；
+  冒烟 SMOKE OK（早代 expect=9／其余=10）；金门 0130/0223/0110 FAIL=0＋0420 零 diff。
+- 5L：1.0.0-rc2-1633/1649 两件锚转正＋冒烟 PASS。
+- 织入面实证（a1.2.6-r02/r03）：WROTE Minecraft (2)＝ENTRY 换轨成功＋零 SKIP。

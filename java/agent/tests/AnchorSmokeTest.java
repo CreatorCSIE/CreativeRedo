@@ -40,7 +40,9 @@ public final class AnchorSmokeTest {
 				// 补正批＝b1.8-pre1/pre2（version-index L374-377 在册原始行，初版漏列）。
 				"b1.8-pre1-091357", "b1.8-pre2-131225",
 				"b1.8", "b1.8.1", "b1.9-pre1", "b1.9-pre2", "b1.9-pre3-1402", "b1.9-pre4-1434",
-				"b1.9-pre5", "b1.9-pre6", "1.0.0-rc1", "1.0.0-rc2-1656", "1.0.0",
+				"b1.9-pre5", "b1.9-pre6", "1.0.0-rc1",
+				// 5L 批＝rc2 补段双靶（同日构建，键面与 1656 逐键全等，drafts/5l/ 对账留痕）＝expect 各 1。
+				"1.0.0-rc2-1633", "1.0.0-rc2-1649", "1.0.0-rc2-1656", "1.0.0",
 				// 5I 批＝Indev container 代扩版 13 靶（anchor_gen v3 group_Q 产线直出，
 				// 金标准 0130/0223 全键门在册）。expect＝0223 同构 8
 				// （INSTALL＋GATE＋DMG＋ENTRY(L2)＋TARGET＋PLACE＋FLY(2)）。
@@ -63,7 +65,19 @@ public final class AnchorSmokeTest {
 				"inf-20100607", "inf-20100608", "inf-20100611", "inf-20100615",
 				"inf-20100616-1808", "inf-20100617-1205", "inf-20100617-1531", "inf-20100618",
 				"inf-20100624", "inf-20100625-0922", "inf-20100625-1917", "inf-20100627",
-				"inf-20100629" };
+				"inf-20100629",
+				// 5M 批＝Alpha 段 47 原始靶（anchor_gen group_Q＋5M Alpha 泛化：hooks (F)V 代形／
+				// carriedInvField 双面／slotFields 父子合并／slotCanPlace 超类链；0130/0223/0110
+				// 金门 FAIL=0＋0420 draft 零 diff 复产在册）。expect 初值＝5J 同构，冒烟实况校正。
+				"a1.0.1_01", "a1.0.2_01", "a1.0.2_02", "a1.0.3", "a1.0.4", "a1.0.5-2149",
+				"a1.0.5_01", "a1.0.6", "a1.0.6_01", "a1.0.6_03", "a1.0.7", "a1.0.8_01",
+				"a1.0.9", "a1.0.10", "a1.0.11", "a1.0.12", "a1.0.13", "a1.0.13_01-1038",
+				"a1.0.13_01-1444", "a1.0.14-1603", "a1.0.14-1659", "a1.0.15", "a1.0.16",
+				"a1.0.16_01", "a1.0.16_02", "a1.0.17_02", "a1.0.17_03", "a1.0.17_04",
+				"a1.1.0-101847", "a1.1.0-131933", "a1.1.1", "a1.1.2_01", "a1.2.0-2057",
+				"a1.2.0_01", "a1.2.0_02", "a1.2.1_01", "a1.2.2-1624", "a1.2.2-1938",
+				"a1.2.3", "a1.2.3_01-0956", "a1.2.3_01-0958", "a1.2.3_02", "a1.2.3_04",
+				"a1.2.3_05", "a1.2.4_01", "a1.2.5", "a1.2.6" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
@@ -72,13 +86,17 @@ public final class AnchorSmokeTest {
 		// 无 FLYMOVE＝各＋2（0130 7、0223 8）。
 		// 5F-2：前 8 枚（b1.8-pre1～pre4-1434）＋NEUTRAL＝各 2；pre5＋ 原生过滤在位＝不登保持 1。
 		// 5H-i：0110 两腿批＝＋PLACE＋FLY(2)＝5（同 0111/0122 制）。
-		int[] expect = { 0, 1, 0, 5, 7, 8, 11, 11, 12, 12, 12,
-				4, 5, 5, 5,
-				2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
-				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
-				5, 5, 5, 5,
+		int[] expect = {
+				0, 1, 0, 5, 7, 8, 11, 11, 12, 12, 12, 4,
+				5, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+				1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 8, 8,
+				8, 8, 8, 8, 8, 8, 8, 5, 5, 5, 5, 8,
 				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
-				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
+				8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+				9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10,
+				10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
+				10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
+				10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -446,6 +464,15 @@ public final class AnchorSmokeTest {
 						ok = false;
 					}
 				}
+				// 5M 后 Alpha 代（(LI;[LK;)V 双栈参形）：F3 段栈字段存在性。
+				if (a.l2EntryStacksField != null) {
+					String stk = Anchor.refField(a.l2EntryStacksField);
+					if (!fieldExists(jf, Anchor.refOwner(a.l2EntryStacksField),
+							Anchor.fieldName(stk), Anchor.fieldDesc(stk))) {
+						fail(a.version, "L2 entryStacksField absent: " + a.l2EntryStacksField);
+						ok = false;
+					}
+				}
 				if (a.creativeCtor == false && creativeHasInit(jf, a.creativeClass)) {
 					fail(a.version, "L1 creativeClass has <init> (剥构造器窗前提破)");
 					ok = false;
@@ -562,12 +589,38 @@ public final class AnchorSmokeTest {
 								fail(a.version, "L2 engine CSLOT host absent");
 								ok = false;
 							}
-							if (a.l2CarriedField == null || !fieldExists(jf, gc,
-									Anchor.fieldName(a.l2CarriedField), Anchor.fieldDesc(a.l2CarriedField))) {
-								fail(a.version, "L2 engine carried field absent: " + gc + "." + a.l2CarriedField);
+							if (a.l2CarriedField != null) {
+								if (!fieldExists(jf, gc, Anchor.fieldName(a.l2CarriedField),
+										Anchor.fieldDesc(a.l2CarriedField))) {
+									fail(a.version, "L2 engine carried field absent: " + gc + "." + a.l2CarriedField);
+									ok = false;
+								}
+							} else if (a.l2CarriedInvField != null) {
+								// 5M 后 Alpha 代（a1.0.17+）：carried＝InventoryPlayer 字段面
+								// （owner|name:desc）＋playerInventoryField（owner|name|desc）链同锚必备。
+								String civ = a.l2CarriedInvField;
+								int cp = civ.indexOf('|');
+								String[] cn = splitNameDesc(civ.substring(cp + 1));
+								String pif = (String) cr.get("playerInventoryField");
+								if (cp < 0 || !fieldExists(jf, civ.substring(0, cp), cn[0], cn[1])
+										|| pif == null) {
+									fail(a.version, "L2 engine carriedInv/pif absent: " + civ + " / " + pif);
+									ok = false;
+								} else {
+									int q1 = pif.indexOf('|');
+									int q2 = pif.indexOf('|', q1 + 1);
+									if (q2 < 0 || !fieldExists(jf, pif.substring(0, q1),
+											pif.substring(q1 + 1, q2), pif.substring(q2 + 1))) {
+										fail(a.version, "L2 engine playerInventoryField absent: " + pif);
+										ok = false;
+									}
+								}
+							} else {
+								fail(a.version, "L2 engine carried keys absent (both)");
 								ok = false;
 							}
-							if (!methodExists(jf, mref(sc, (String) cr.get("slotCanPlace")))) {
+							String[] scp = splitNameDesc((String) cr.get("slotCanPlace"));
+							if (!methodExistsChain(jf, sc, scp[0], scp[1])) {
 								fail(a.version, "L2 engine slotCanPlace absent: " + sc + "." + cr.get("slotCanPlace"));
 								ok = false;
 							}
@@ -1600,9 +1653,43 @@ public final class AnchorSmokeTest {
 		}
 	}
 
+	/** 5M 后 Alpha 代：slotCanPlace 可声明于父类 Slot＝沿超链按名＋desc 找（引擎
+	 *  CreativeContainerCore.method 同链反射面）。 */
+	private static boolean methodExistsChain(JarFile jf, String owner, final String name,
+			final String desc) throws Exception {
+		String cls = owner;
+		while (cls != null && jf.getEntry(cls + ".class") != null) {
+			final String[] sup = { null };
+			final boolean[] found = { false };
+			InputStream in = jf.getInputStream(jf.getEntry(cls + ".class"));
+			try {
+				new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+					@Override
+					public void visit(int v, int acc, String s, String sig, String superName, String[] iface) {
+						sup[0] = superName;
+					}
+
+					@Override
+					public MethodVisitor visitMethod(int acc, String n, String d, String s, String[] e) {
+						if (name.equals(n) && desc.equals(d)) {
+							found[0] = true;
+						}
+						return null;
+					}
+				}, 0);
+			} finally {
+				in.close();
+			}
+			if (found[0]) {
+				return true;
+			}
+			cls = sup[0];
+		}
+		return false;
+	}
+
 	/** 5J 字母无关：类沿超链存在某 desc 方法（不拘名）。 */
-	private static boolean methodExistsDesc(JarFile jf, String owner, final String desc)
-			throws Exception {
+	private static boolean methodExistsDesc(JarFile jf, String owner, final String desc)			throws Exception {
 		String cls = owner;
 		while (cls != null && jf.getEntry(cls + ".class") != null) {
 			InputStream in = jf.getInputStream(jf.getEntry(cls + ".class"));

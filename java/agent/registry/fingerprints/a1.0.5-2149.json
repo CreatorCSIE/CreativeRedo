@@ -1,0 +1,166 @@
+{
+  "version": "a1.0.5-2149",
+  "indexState": "原始",
+  "jarFile": "a1.0.5-2149.jar",
+  "jarSha1": "FE189E91A3E7166D46FAD8CE53BA0CE34B4C5F97",
+  "era": "alpha",
+  "strategy": "reflectNewInstance+putfield",
+  "layers": {
+    "L1": {
+      "mainClass": "y",
+      "controllerBase": "gb",
+      "creativeClass": "gt",
+      "survivalClass": "gj",
+      "creativeCtor": true,
+      "ctorDesc": "(Ly;)V",
+      "mainControllerField": "b:Lgb;",
+      "baseMcField": "a:Ly;",
+      "flagField": "b:Z",
+      "hurtChain": "rebuild",
+      "hudMethod": "e:()Z",
+      "injectMethods": [
+        "fn|a|(Lga;)V",
+        "y|<init>|(Ljava/awt/Component;Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"
+      ],
+      "instanceofCreative": {
+        "creative": 5
+      },
+      "manualFields": [],
+      "hurtMethods": [
+        "cv|a|(Lih;I)Z",
+        "ey|a|(Lih;I)Z"
+      ],
+      "entityClasses": {
+        "player": "cv",
+        "entityLiving": "ey",
+        "entity": "ih",
+        "world": "cf"
+      },
+      "entityTargetMethod": "gy|d|(F)V",
+      "notes": "5M 批产线锚（anchor_gen v3 group_Q＝5J 字母无关形判据＋5M Alpha 泛化三件：hooks 门收 (F)V 代形／G 无 K 字段代 click 外引判据／slotFields 父子两段合并＋slotCanPlace 超类链；金标准 0130/0223 逐键 FAIL=0 门＋5J 25 靶零 diff 复产在册）；三态＝原始（version-index Alpha 段已存档行，jar SHA1 对表）。hurtChain=rebuild＝免伤链 0227 起灭失（案卷 §3.5）⇒HurtGuard 在 EP hurtMethods[0] 方法体首插早退；EL 记表备查不注。CLICK 键不登＝0630/5J 锚制式（瞬破走 placeRefs.placeHost）。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "container",
+      "entryMethod": "y|i|()V",
+      "entryGui": "jf",
+      "guiCtorDesc": "(Lfb;)V",
+      "entryPlayerField": "g:Lbd;",
+      "entryInventoryField": "bd|b:Ldu;",
+      "entryStacksField": null,
+      "containerRefs": {
+        "guiContainer": "dk",
+        "containerSlotsField": "i:Ljava/util/List;",
+        "slotClass": "cz",
+        "slotCtorDesc": "(Ldk;Lfb;III)V",
+        "slotFields": {
+          "slotNumber": "a:I",
+          "x": "b:I",
+          "y": "c:I"
+        },
+        "slotCanPlace": "a:(Ldv;)Z",
+        "invIface": "fb",
+        "invMethods": {
+          "size": "a:()I",
+          "get": "a_:(I)Ldv;",
+          "set": "a:(ILdv;)V",
+          "name": "b:()Ljava/lang/String;",
+          "limit": "c:()I",
+          "getDec": "a:(II)Ldv;",
+          "changed": "d:()V"
+        },
+        "stackClass": "dv",
+        "stackFields": {
+          "count": "a:I",
+          "id": "c:I"
+        },
+        "stackCtorBlock": "(Ljo;I)V",
+        "stackCtorId": "(I)V",
+        "blockClass": "jo",
+        "clickMethod": "dk|a|(III)V",
+        "carriedField": "l:Ldv;",
+        "screenField": "p:Lbb;",
+        "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
+        "bgHook": "a:(F)V",
+        "fgHook": "i:()V",
+        "guiFields": {
+          "width": "a:I",
+          "height": "h:I",
+          "screenW": "c:I",
+          "screenH": "d:I",
+          "mc": "b:Ly;",
+          "font": "g:Lid;",
+          "allowUserInput": "f:Z"
+        },
+        "guiTexRect": "jd|b:(IIIIII)V",
+        "guiGradient": "jd|a:(IIIIII)V",
+        "guiDrawString": "id|b:(Ljava/lang/String;III)V",
+        "mcDisplayWidth": "c:I",
+        "mcDisplayHeight": "d:I",
+        "dragPoll": "bgHook",
+        "supplyMode": "blockScan",
+        "supplyArray": "jo.n:[Ljo;",
+        "itemClass": "cs",
+        "supplyItemArray": "cs.c:[Lcs;",
+        "backfillMethod": "gt|b|(Lcv;)V",
+        "backfillPlayerField": "g:Lcv;",
+        "drawScreen": "a:(IIF)V",
+        "engine": true
+      },
+      "pickerBase": "bb",
+      "displayMethod": "y|a|(Lbb;)V",
+      "supplyList": "jo.n:[Ljo;",
+      "shapeHost": "y|i|()V",
+      "shapeNew": "jf",
+      "rebuildRefs": {
+        "stackClass": "dv",
+        "stackCtorDesc": "(I)V",
+        "blockClass": "jo",
+        "blockIdField": "aW:I",
+        "blockArrayField": "n:[Ljo;",
+        "inventoryField": "b:Ldu;",
+        "playerClass": "bd",
+        "inventoryClass": "du",
+        "selectedField": "c:I",
+        "tmField": "n:Ldy;",
+        "tmLoadMethod": "a:(Ljava/lang/String;)I",
+        "terrainPath": "/terrain.png",
+        "renderHelperClass": "j",
+        "lightOnMethod": "b:()V",
+        "lightOffMethod": "a:()V"
+      },
+      "notes": "5M 批（group_Q Alpha 泛化，母本＝a1.0.1_01/a1.1.1 可读源对榫）；engine:true＝本批转正开换道（引擎唯一路，5H-i 死叶清理后制式）；bg 钩＝a:(F)V 代形（indev/infdev ＝()V，逐代漂移在册）；供源＝blockScan＋物品枚 fallback（Alpha Item 注册表同形实锤：gi/gk/cs/cv/dd 族 c:[LX; 256 偏移，0630 双供源同制；用户裁定 2026-12-19/20；内部块过滤面＝5K 议题丢到扩版完成，本批不过滤）。光标面＝GuiContainer carriedField（0130 同谱）。基岩门＝bedrockField 产线负事实（本代 clickMouse 形不中 5J 判据）＝不登；基岩可破性＝实跑窗目验项。"
+    },
+    "L3": {
+      "available": false,
+      "reason": "容器盘不入 L3 字段组（phase2 spec §3 条款 5 谱系隔离；a1.1.2＝L3 历史在册不动）"
+    },
+    "placeRefs": {
+      "placeHost": "y|a|(I)V",
+      "callShape": "useItem",
+      "useMethod": "dv|a|(Lcv;Lcf;IIII)Z",
+      "stackSizeField": "a:I",
+      "stackDamageField": "d:I"
+    },
+    "wear": {
+      "suppress": true,
+      "anchor": "dv|b|(I)V",
+      "damageField": "d:I",
+      "reason": "damageItem 单点罩全调用面（damage-tag 案 §2 引入窗 (20100130,20100131-2244]，本代在位＝0630 锚同形；案卷 §9.2 必做条款）＝GATE 挂点（spec phase3 §3 条款 4）"
+    },
+    "flyRefs": {
+      "movementInputField": "a:Ljj;",
+      "spTick": "bd|g|()V",
+      "superTick": "cv|g|()V",
+      "updateCall": "jj|a|(Lcv;)V",
+      "jumpInputField": "d:Z",
+      "moveHost": "ey|g|()V",
+      "moveCall": "b:(FF)V",
+      "moveMethod": "ey|b|(FF)V",
+      "motYField": "ag:D",
+      "onGroundField": "an:Z",
+      "factorCall": "a:(FFF)V"
+    }
+  },
+  "provenance": "5M 批＝anchor_gen v3（group_Q＋5M Alpha 泛化）产线直出＋0130/0223 双金标准逐键 FAIL=0 回归门＋5J 25 靶零 diff 复产；draft＝drafts/5m/json/a1.0.5-2149.json；jar＝.attic/.betacraft 弹药。"
+}

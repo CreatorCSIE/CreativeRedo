@@ -40,7 +40,7 @@ public final class CreativeContainerCore {
 		Constructor<?> slotCtor, stackCtorItem, stackCtorBlock, stackCtorId;
 		Field fGuiWidth, fGuiHeight, fGuiAllow, fGuiScreenW, fGuiScreenH, fGuiMc, fGuiFont, fGuiContainer;
 		Field fContSlots, fPlayerInv, fOpenCont, fCraftCont, fMcRender, fMcDispW, fMcDispH;
-		Field fStackCount, fStackId, fCarried, fSupplyList;
+		Field fStackCount, fStackId, fCarried, fCarriedInv, fSupplyList;
 		Field fSlotX, fSlotY, fSlotNum;
 		Field fCrIdx; // ghostSlot 旁门（5F-0f）：SupplyCell 壳 crIdx 字段（-1＝光标库存）
 		Method mAddSlot, mCarriedGet, mCarriedSet, mStackMax, mStackCopy;
@@ -115,6 +115,11 @@ public final class CreativeContainerCore {
 				// 无包装代光标面＝GuiContainer carried 字段反射（0130 h.l／0223 c/a/j.l＝private，
 				// 编译盘 c6 实证 IllegalAccessError 教训→setAccessible 反射面）。
 				fCarried = field(guiCls, Anchor.fieldName((String) cr.get("carriedField")));
+			}
+			if (mCarriedGet == null && cr.get("carriedInvField") != null) {
+				// 5M 后 Alpha 代（a1.0.17+）：光标栈字段＝InventoryPlayer.draggedItemStack
+				// （可读源 a1.1.1 GuiContainer L44）＝iu 实例面读写，playerInventoryField 同锚必备。
+				fCarriedInv = tripleField(cr, "carriedInvField");
 			}
 			mTexRect = tripleMethod(cr, "guiTexRect");
 			mGradient = tripleMethod(cr, "guiGradient");
@@ -288,12 +293,17 @@ public final class CreativeContainerCore {
 		/** 光标双面（design §3 carriedGet/carriedSet 行）：beta＝iu 方法面；无包装代＝GUI
 		 *  carried 字段反射面（0130 h.l／0223 c/a/j.l＝private）。 */
 		Object getCarried() throws Exception {
-			return r.mCarriedGet != null ? r.mCarriedGet.invoke(iu) : r.fCarried.get(gui);
+			if (r.mCarriedGet != null) {
+				return r.mCarriedGet.invoke(iu);
+			}
+			return r.fCarriedInv != null ? r.fCarriedInv.get(iu) : r.fCarried.get(gui);
 		}
 
 		void setCarried(Object v) throws Exception {
 			if (r.mCarriedSet != null) {
 				r.mCarriedSet.invoke(iu, new Object[] { v });
+			} else if (r.fCarriedInv != null) {
+				r.fCarriedInv.set(iu, v);
 			} else {
 				r.fCarried.set(gui, v);
 			}
@@ -423,7 +433,16 @@ public final class CreativeContainerCore {
 		s.player = player;
 		// 无包装代（0130/0223）：arg1＝玩家库存而非玩家（ENTRY F2 链换发），无 InventoryPlayer 面＝
 		// iu 留 null（光标走 fCarried 字段面）；fOpenCont 缺键＝不写（indev 无 openContainer 槽位）。
-		s.iu = s.r.fPlayerInv == null ? null : s.r.fPlayerInv.get(player);
+		// Alpha 容器代（5M a1.2.6 r04 活证）：锚带 playerInventoryField＋carriedInvField，但本支
+		// player 实参＝库存（fo）——fPlayerInv.get(fo) 炸 declaringClass 不赋值＝开盘 FAILED。
+		// 制式＝按声明类可赋值分流：fPlayerInv 宿主对不上时，光标字段若直接长在 arg1 身上＝iu＝arg1。
+		if (s.r.fPlayerInv != null && s.r.fPlayerInv.getDeclaringClass().isInstance(player)) {
+			s.iu = s.r.fPlayerInv.get(player);
+		} else if (s.r.fCarriedInv != null && s.r.fCarriedInv.getDeclaringClass().isInstance(player)) {
+			s.iu = player;
+		} else {
+			s.iu = null;
+		}
 		bind(gui, s);
 		if (container != null) {
 			bind(container, s);
@@ -853,9 +872,9 @@ public final class CreativeContainerCore {
 					s.ghost = s.r.slotCtor.newInstance(new Object[] {
 							s.gui, s.cursorInv, Integer.valueOf(0), Integer.valueOf(0), Integer.valueOf(0) });
 				}
-				s.r.fCarried.set(s.gui, s.ghost);
+				s.setCarried(s.ghost);
 			} else {
-				s.r.fCarried.set(s.gui, null);
+				s.setCarried(null);
 			}
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] engine syncGhost FAILED: " + t);
