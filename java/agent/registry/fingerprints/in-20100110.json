@@ -27,7 +27,6 @@
       "available": true,
       "mode": "rebuild",
       "retargetMethod": "net/minecraft/client/c/c|a|()V",
-      "newScreen": "com.creativeredo.agent.PickerScreen0110",
       "pickerBase": "net/minecraft/client/b/g",
       "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/b/g;)V",
       "supplyList": "net/minecraft/client/j.a:Ljava/util/List;",

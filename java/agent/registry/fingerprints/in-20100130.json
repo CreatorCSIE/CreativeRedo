@@ -35,7 +35,6 @@
       "guiCtorDesc": "(Lnet/minecraft/a/b;)V",
       "entryPlayerField": "f:Lnet/minecraft/client/g/a;",
       "entryInventoryField": "net/minecraft/client/g/a|M:Lnet/minecraft/a/b/c/b;",
-      "newScreen": "com/creativeredo/agent/CreativeContainer0130",
       "containerRefs": {
         "engine": true,
         "guiContainer": "net/minecraft/client/b/a/h",

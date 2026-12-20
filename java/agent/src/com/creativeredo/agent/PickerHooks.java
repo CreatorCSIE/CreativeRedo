@@ -71,7 +71,7 @@ public final class PickerHooks {
 		anchor = a;
 		// 5F-0f（design-5f0f §5）：containerRefs.engine==true＝RETARGET 路换道——ShellFactory
 		// 运行时薄壳（盘语义全住引擎＋锚表，玩家库存＝rebuildRefs 三跳自取，无 ENTRY 实参语境）；
-		// 失败返 null 才落 l2NewScreen 硬叶（手盘 PickerScreen0124＝对照组，同 0130 编译盘待遇）。
+		// 失败返 null＝续走下方 l2NewScreen 路（5H-i 后已转正靶该键已删＝落 no-op 守卫）。
 		if (a.l2ContainerRefs != null && Boolean.TRUE.equals(a.l2ContainerRefs.get("engine"))) {
 			Object pInv = playerInventory(mc);
 			if (pInv != null) {
@@ -86,8 +86,8 @@ public final class PickerHooks {
 		}
 		// 5H（design-picker-engine §2.2）：pickerRefs.engine==true＝picker 引擎换道——
 		// ShellFactory 薄壳（extends pickerBase 覆写 draw/click 转发 PickerCore，语义常数
-		// 住 Core＋接入形状住表，零新织入种别）；失败返 null 才落 l2NewScreen 硬叶
-		// （PickerScreen0110/0122/1231＝对照组，转正后保留同 0130 编译盘待遇）。
+		// 住 Core＋接入形状住表，零新织入种别）；失败返 null＝续走下方 l2NewScreen 路
+		// （5H-i 后转正靶该键已删＝落 no-op 守卫；引擎＝唯一活路）。
 		if (a.l2PickerRefs != null && Boolean.TRUE.equals(a.l2PickerRefs.get("engine"))) {
 			Object shell = ShellFactory.openPicker(mc, a);
 			if (shell != null) {
@@ -102,6 +102,12 @@ public final class PickerHooks {
 		// 硬编 0110 系 0122 窗实证炸点（VerifyError＝背包顶死），禁回退。
 		// 5F-0e 定版：0124-1＝初代容器骨架自造创造盘 PickerScreen0124（b/s 子类，b1.8 真源
 		// 常数，案卷 §3c 5F-0e 条——中途「原生库存屏＝0124-2 真源形」误判已撤回）。
+		// 5H-i（用户裁定 2026-12-20）：七死叶已删（全靶 engine 转正＝编译盘系死重＋插桩
+		// 找错坑源），l2NewScreen 缺位＝引擎唯一路，保守不开屏（原生/SP 语义不误伤）。
+		if (a.l2NewScreen == null) {
+			System.out.println("[CreativeRedo] " + versionKey + ": no leaf (engine-only), leave screen alone");
+			return;
+		}
 		Object screen = Class.forName(a.l2NewScreen).getConstructor().newInstance();
 		display(mc, screen);
 		System.out.println("[CreativeRedo] " + versionKey + ": rebuilt picker opened ("
@@ -149,6 +155,12 @@ public final class PickerHooks {
 			}
 			// r7 批（design-0130c §1）：容器形盘 ctor＝(Lnet/minecraft/a/b;)V 与原生 b/a/d 同形，
 			// 参数型从 l2EntryCtorDesc 解析，实参＝ENTRY 换发的 arg1（玩家库存 M）。
+			// 5H-i：编译盘已删靶（0130/0223 engine:true）此路不可达；新容器靶未开 engine＝
+			// 须自登 newScreen，缺位＝保守不开屏。
+			if (a.l2NewScreen == null) {
+				System.out.println("[CreativeRedo] " + versionKey + ": no leaf (engine-only), leave screen alone");
+				return;
+			}
 			String param = a.l2EntryCtorDesc.substring(2, a.l2EntryCtorDesc.indexOf(';'));
 			Class<?> pCls = Class.forName(param.replace('/', '.'), false, gameLoader());
 			Object screen = Class.forName(a.l2NewScreen.replace('/', '.'), false, gameLoader())
@@ -156,6 +168,11 @@ public final class PickerHooks {
 			display(mc, screen);
 			System.out.println("[CreativeRedo] " + versionKey + ": creative container opened ("
 					+ a.l2NewScreen + ")");
+			return;
+		}
+		// 5H-i：rebuild 分路同守卫（在册 rebuild 靶全 engine:true＝此路死；防未来误配）。
+		if (a.l2NewScreen == null) {
+			System.out.println("[CreativeRedo] " + versionKey + ": no leaf (engine-only), leave screen alone");
 			return;
 		}
 		Object screen = Class.forName(a.l2NewScreen.replace('/', '.'), false, gameLoader())

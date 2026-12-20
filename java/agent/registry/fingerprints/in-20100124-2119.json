@@ -64,7 +64,6 @@
     "lightOnMethod": "b:()V",
     "lightOffMethod": "a:()V"
    },
-   "newScreen": "com.creativeredo.agent.PickerScreen0124",
    "containerRefs": {
     "engine": true,
     "clickMethod": "net/minecraft/client/b/s|a|(III)V",
