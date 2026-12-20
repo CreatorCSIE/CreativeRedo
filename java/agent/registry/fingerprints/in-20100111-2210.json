@@ -63,6 +63,7 @@
     "lightOffMethod": "a:()V"
    },
    "pickerRefs": {
+    "engine": true,
     "screenMc": "b:Lnet/minecraft/client/d;",
     "screenWidth": "c:I",
     "screenHeight": "d:I",
@@ -75,7 +76,7 @@
     "baseCtor": "()V"
    },
    "newScreen": "com.creativeredo.agent.PickerScreen0110",
-   "notes": "重建（同 0110 制式）。本窗 javap 全键榫合 0110 锚：c/c.a()V 体内 new b/q→d.a(b/g)V；库存链 mc.d(World a/b/e)→q:a/a/c→I:a/a/b/b→a:[Lnet/minecraft/a/d/d;＋b:I；ItemStack a/d/d 3 int＋ctor(I)V；块 id＝m.aj；供源 j.a；icons client/a/c.a；renderBlocks client/a/f；tm l:Lclient/a/j;；helper client/c b(开)/a(关)。newScreen＝复用 PickerScreen0110（b/g 同壳族，字体 b/i＋助手 b/j 谱系逐字母在位＝零新盘类，实跑抽查窗即刻可跑）。 5H（design-picker-engine §2.2）：pickerRefs 键组双路①抄锚（同 0110 字母表），engine 键待对照窗复跑后开。"
+   "notes": "重建（同 0110 制式）。本窗 javap 全键榫合 0110 锚：c/c.a()V 体内 new b/q→d.a(b/g)V；库存链 mc.d(World a/b/e)→q:a/a/c→I:a/a/b/b→a:[Lnet/minecraft/a/d/d;＋b:I；ItemStack a/d/d 3 int＋ctor(I)V；块 id＝m.aj；供源 j.a；icons client/a/c.a；renderBlocks client/a/f；tm l:Lclient/a/j;；helper client/c b(开)/a(关)。newScreen＝复用 PickerScreen0110（b/g 同壳族，字体 b/i＋助手 b/j 谱系逐字母在位＝零新盘类，实跑抽查窗即刻可跑）。 5H（design-picker-engine §2.2）：pickerRefs 键组双路①抄锚（同 0110 字母表），engine:true＝本批复跑对照窗开换道。"
   },
   "L3": {
    "available": false,
