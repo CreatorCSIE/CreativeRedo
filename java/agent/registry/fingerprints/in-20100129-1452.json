@@ -32,9 +32,9 @@
     "L2": {
       "available": true,
       "mode": "container",
-      "entryMethod": "net/minecraft/client/g/a|a|(Lnet/minecraft/a/b;)V",
-      "entryGui": "net/minecraft/client/b/a",
-      "guiCtorDesc": "(Lnet/minecraft/a/b;Lnet/minecraft/a/b;)V",
+      "entryMethod": "net/minecraft/client/d|f|()V",
+      "entryGui": "net/minecraft/client/b/x",
+      "guiCtorDesc": "(Lnet/minecraft/a/b;)V",
       "entryPlayerField": "f:Lnet/minecraft/client/g/a;",
       "entryInventoryField": "net/minecraft/client/g/a|M:Lnet/minecraft/a/b/c/b;",
       "containerRefs": {
@@ -86,14 +86,13 @@
         "mcDisplayHeight": "c:I",
         "dragPoll": "bgHook",
         "supplyMode": "blockList",
-        "wheelHost": "net/minecraft/client/d|f|()V",
         "engine": true
       },
       "pickerBase": "net/minecraft/client/b/l",
       "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/b/l;)V",
       "supplyList": "net/minecraft/client/k.a:Ljava/util/List;",
-      "shapeHost": "net/minecraft/client/g/a|a|(Lnet/minecraft/a/b;)V",
-      "shapeNew": "net/minecraft/client/b/a",
+      "shapeHost": "net/minecraft/client/d|f|()V",
+      "shapeNew": "net/minecraft/client/b/x",
       "rebuildRefs": {
         "stackClass": "net/minecraft/a/c/h",
         "stackCtorDesc": "(I)V",
@@ -118,7 +117,7 @@
         "lightOnMethod": "b:()V",
         "lightOffMethod": "a:()V"
       },
-      "notes": "5I 批（group_Q 容器代盲推导，金标准 0130/0223 全键门在册）；engine:true＝本批转正开换道（引擎唯一路，5H-i 死叶清理后制式）；CSLOT/WHEEL/ENTRY 织入键＝0130 无包装代形（槽表宿主＝GuiContainer、光标＝carriedField 字段反射面）。wheelHost=net/minecraft/client/d|f|()V＝轮读点真宿主（5I-3 勘正：ENTRY 宿主无 getEventDWheel 读点，WHEEL 盲挂＝整类作废连坐 ENTRY＋FLYTICK，四窗目验案）。"
+      "notes": "5I 批（group_Q 容器代盲推导，金标准 0130/0223 全键门在册）；engine:true＝本批转正开换道（引擎唯一路，5H-i 死叶清理后制式）；CSLOT/WHEEL/ENTRY 织入键＝0130 无包装代形（槽表宿主＝GuiContainer、光标＝carriedField 字段反射面）。"
     },
     "L3": {
       "available": false,

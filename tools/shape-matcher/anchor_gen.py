@@ -1623,7 +1623,10 @@ class Gen:
         # 本体——egs 双形并收；宿主＝主类优先，主类无命中方回退主类字段型类。
         Is = slash(I)
         egs = {}
-        for s in self.subs_of(G):
+        # 5I-3 勘正（r03 死码案）：subs_of 不含本体⇒G 自身 ctor（0128/0129 b/x＝GuiInventory
+        # 本体 (LI;)V）不入候选，主类 d.f()V 真入口无命中＝回退主类字段型类误中死码
+        # （g/a.a(LI;)V 全 jar 无调用方）；egs 含 G 本体后主类命中＝seqmc 过滤自收口。
+        for s in [G] + self.subs_of(G):
             for ck in self.C[s]["methods"]:
                 if re.match(r"<init>\(L%s;(?:L%s;)?\)V$" % (re.escape(Is), re.escape(Is)), ck):
                     egs[s] = ck[ck.index("("):]

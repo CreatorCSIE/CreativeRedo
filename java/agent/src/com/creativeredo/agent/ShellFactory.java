@@ -466,9 +466,12 @@ public final class ShellFactory {
 		// get (I)Lstack;
 		m = split((String) im.get("get"));
 		emitGet(cw, m, stack);
-		// getDec (II)Lstack;
-		m = split((String) im.get("getDec"));
-		emitGetDec(cw, m, stack);
+		// getDec (II)Lstack;＝五法代（0128/0129 invIface 无减栈法＝锚表负事实在册）
+		// 不产＝表驱动裁剪（limit/changed/useable 同例制式）。
+		if (im.get("getDec") != null) {
+			m = split((String) im.get("getDec"));
+			emitGetDec(cw, m, stack);
+		}
 		// set (ILstack;)V
 		m = split((String) im.get("set"));
 		emitSet(cw, m, stack);

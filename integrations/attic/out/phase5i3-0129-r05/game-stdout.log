@@ -1,0 +1,195 @@
+[14:34:50] [LF/INFO] Loading agent (26.12-attic.10)
+[14:34:50] [LF/SEVERE] TLS connectivity
+[14:34:50] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[14:34:50] [LF/SEVERE]      You are running outdated Java.
+[14:34:50] [LF/SEVERE]      This might result in LegacyFix not being able to function properly (e.g. no sound, no skins, no auth fix).
+[14:34:50] [LF/SEVERE]      Please make your instance use up-to-date Java 8 (u401 or newer).
+[14:34:50] [LF/SEVERE]      Alternatively, please read instructions on how to install a TLS library to your instance to resolve this issue:
+[14:34:50] [LF/SEVERE]      https://github.com/betacraftuk/legacyfix/blob/develop/docs/Modern%20TLS%20on%20old%20Java.md
+[14:34:50] [LF/SEVERE]     ------------------------ WARNING ------------------------
+[14:34:51] [LF/INFO] Patches:
+[14:34:51] [LF/INFO]     fml-tweak-sort - Applied
+[14:34:51] [LF/INFO]     game-dir - Applied
+[14:34:51] [LF/INFO]     proxy - Applied
+[14:34:51] [LF/INFO]     lwjgl-genlists - Applied
+[14:34:51] [LF/INFO]     unfullscreen-patch - Applied
+[14:34:51] [LF/INFO]     autosave - Applied
+[14:34:51] [LF/INFO]     bitdepth - Applied
+[14:34:51] [LF/INFO]     disable-controllers - Applied
+[14:34:51] [LF/INFO]     deawt - Applied
+[14:34:51] [LF/INFO]     mouse - Unapplicable: No MouseHelper found
+[14:34:51] [LF/INFO]     indev-sound - Applied
+[14:34:51] [LF/INFO]     screenshot - Unapplicable: Screenshot method not found
+[14:34:51] [LF/INFO]     gui-scale - Applied
+[14:34:51] [LF/INFO]     a1.1.1 - Applied
+[14:34:51] [LF/INFO]     texture-pack-folder - Applied
+[14:34:51] [LF/INFO]     classic-resize - Unapplicable: Detected version past in-20100110
+[14:34:51] [LF/INFO]     demo-patch - Applied
+[14:34:51] [LF/INFO] Addons:
+[14:34:51] [LF/INFO]     Skin64Addon
+[14:34:53] [LF/INFO] [skin64] resolved by structure (era B): base=net.minecraft.client.e.e biped=net.minecraft.client.e.b cube=net.minecraft.client.e.a vertex=net.minecraft.client.e.d face=net.minecraft.client.e.c render=null texman=net.minecraft.client.a.i converter=none
+[14:34:53] [LF/INFO] [skin64] slim anchors absent, player models stay 4px.
+L10N|uni=native-ascii
+L10N|premain|mode=zh|entries=960
+L10N|glyph=on
+L10N|agent-attached transformers=1 jvm=1.8.0_202 lf.version=in-20100129-1452
+[CreativeRedo] premain attached; retransform=true; redefine=false
+[CreativeRedo] anchor loaded: c0.30-c directCtor 51BC951530207B538596941A6F353F87DFC24233
+[CreativeRedo] anchor loaded: c0.30-s allocateInstance+manualFields 619EA74C6D0AE5C0125D1E31E299105E100139AB
+[CreativeRedo] anchor loaded: in-20091223-1459 directCtor 94EE2E7AA7D093FA8DFC684BAA8BD8AFE002580F
+[CreativeRedo] anchor loaded: in-20100110 allocateInstance+manualFields A0B58472EBF12F7E562B09B8A51DCB4CACC57005
+[CreativeRedo] anchor loaded: in-20100130 allocateInstance+manualFields C871E820D5356B88B3AD854789162F8B9227C80C
+[CreativeRedo] anchor loaded: in-20100223 allocateInstance+manualFields 801CE486BB7FD1B43A56BC5D226DFB1370C08678
+[CreativeRedo] anchor loaded: inf-20100630-1340 reflectNewInstance+putfield 121FFF417950AD72005CA4D882CA6269E874547B
+[CreativeRedo] anchor loaded: inf-20100630-1835 reflectNewInstance+putfield 88C1931650B0E5BE349017E124A7785A745111E9
+[CreativeRedo] anchor loaded: a1.1.2 reflectNewInstance+putfield F9B4B66F9C18BF4800D80F1C8865A837F92C6105
+[CreativeRedo] anchor loaded: b1.7.3 reflectDirect 43DB9B498CB67058D2E12D394E6507722E71BB45
+[CreativeRedo] anchor loaded: b1.6.6 reflectDirect F95FE05711D09553CA2A9089F981741C13D6B8C4
+[CreativeRedo] anchor loaded: b1.8 L1-native 3139E9C29B2C74F59EA04DE760AC2AF5BC21B410
+[CreativeRedo] anchor loaded: b1.8.1 L1-native 6B562463CCC2C7FF12FF350A2B04A67B3ADCD37B
+[CreativeRedo] anchor loaded: b1.9-pre1 L1-native FDEEF0129AF130AA00702E53C37C5C4029B7D50E
+[CreativeRedo] anchor loaded: b1.9-pre2 L1-native B0D40CF43B625631AF65E2A645C34B533251DA0E
+[CreativeRedo] anchor loaded: b1.9-pre3-1402 L1-native 5B7FE76A602B7511C97740E36DC25040CCB6E76B
+[CreativeRedo] anchor loaded: b1.9-pre4-1434 L1-native 5C4831D9705F2E00E3CD993E89B822636492932A
+[CreativeRedo] anchor loaded: b1.9-pre5 L1-native E109B297D2C4EE7A0BD6AED72F38F7E3185654CF
+[CreativeRedo] anchor loaded: b1.9-pre6 L1-native F0983E65CD1C0768B0D1FEC471CE4F69173B8126
+[CreativeRedo] anchor loaded: 1.0.0-rc1 L1-native 4DF7880D26414B400640F0B8E54344DF2B66C51A
+[CreativeRedo] anchor loaded: 1.0.0-rc2-1656 L1-native 6E54FBE19B7797F3E3A2CB9FEB5DA41A40926DB8
+[CreativeRedo] anchor loaded: 1.0.0 L1-native B679FEA27F2284836202E9365E13A82552092E5D
+[CreativeRedo] anchor loaded: b1.8-pre1-091357 L1-native 6789C69EDE3AEDF83B800C76BEA56855D38A0AFC
+[CreativeRedo] anchor loaded: b1.8-pre2-131225 L1-native 44191F2895BF1E064269C9279778F2E3E9C3C9C7
+[CreativeRedo] anchor loaded: in-20091231-2255 allocateInstance+manualFields 3161652A6835C61817FDA6FE13245C57528ED418
+[CreativeRedo] anchor loaded: in-20100111-2210 allocateInstance+manualFields C609519FBF2F02DB91D4501C2200D1E882308940
+[CreativeRedo] anchor loaded: in-20100122 allocateInstance+manualFields 0ACC918D01D6CFC6E985A43DF707FD1295234F40
+[CreativeRedo] anchor loaded: in-20100124-2119 allocateInstance+manualFields 3E2763615B4EFA0A35A5E03428FB4CD77A83672F
+[CreativeRedo] anchor loaded: in-20100124-2310 allocateInstance+manualFields 2CD03BCFC26C95BCF31B5D5E1D4DDA7DC071CA6A
+[CreativeRedo] anchor loaded: in-20100125 allocateInstance+manualFields BAF0C7B1E231F0984E1C35E27F38EEA2743F8EE2
+[CreativeRedo] anchor loaded: in-20100128-2304 allocateInstance+manualFields 3F2418F906D438B26AE6C9DBBADF3942F5845504
+[CreativeRedo] anchor loaded: in-20100129-1452 allocateInstance+manualFields 03B858D31C090B629F406AA1D548AC7B25341F02
+[CreativeRedo] anchor loaded: in-20100131-2244 allocateInstance+manualFields 3522A5DE5641E90199B835E02F05AA0FB3D0EF5D
+[CreativeRedo] anchor loaded: in-20100201-0025 allocateInstance+manualFields 1F2CA31FC761207BCABC07F0CF4B725A9A3286E4
+[CreativeRedo] anchor loaded: in-20100201-2227 allocateInstance+manualFields 38D4DF5132077AC60F0BDF67564F5FFF4EE309E2
+[CreativeRedo] anchor loaded: in-20100202 allocateInstance+manualFields B2ABB22E001ABF01CA7555CED5D6024350955D70
+[CreativeRedo] anchor loaded: in-20100206-2103 allocateInstance+manualFields 049B002CDD164E5C5E9B78780B12AB4DC2E80120
+[CreativeRedo] anchor loaded: in-20100207-1101 allocateInstance+manualFields 054E3D3F4E2C0463F80AA323767E018E6C23C1CD
+[CreativeRedo] anchor loaded: in-20100207-1703 allocateInstance+manualFields FA8525BE5612D00F6001BE7D4CDB764B66E88F9D
+[CreativeRedo] anchor loaded: in-20100212-1210 allocateInstance+manualFields 5275AAF68D6388EF8278B575E95AE83AD641FE3E
+[CreativeRedo] anchor loaded: in-20100212-1622 allocateInstance+manualFields F1AE7E37E52B33753B35402E581EB65DC5BBA877
+[CreativeRedo] anchor loaded: in-20100213 allocateInstance+manualFields E6BB9306DAB60626BA6FFD24FC9742FD272F5ACB
+[CreativeRedo] anchor loaded: in-20100214 allocateInstance+manualFields DCBE38D0E4AC2CAEC7E5C0F9EBCB0EC9179DCDFF
+[CreativeRedo] anchor loaded: in-20100218-0016 allocateInstance+manualFields 2BA9E9A2BDAC1E8AF6A36819E9BB01375889B078
+[CreativeRedo] anchor loaded: in-20100219 allocateInstance+manualFields AF3D7F95CA75E130A9C5C74BE0A9C09600A15686
+[CreativeRedo] MATCH in-20100129-1452 <- C:\Users\GAME\AppData\Roaming\.attic\versions\in-20100129-1452.jar
+[CreativeRedo] transformer registered for in-20100129-1452
+[CreativeRedo] WROTE net/minecraft/client/d (4 method(s))
+[CreativeRedo] WROTE net/minecraft/client/b/x (1 method(s))
+[CreativeRedo] WROTE net/minecraft/client/g/a (1 method(s))
+Setting items[256] to net.minecraft.a.c.i@39a8312f
+Setting items[257] to net.minecraft.a.c.a@5f6722d3
+Setting items[258] to net.minecraft.a.c.f@2c532cd8
+Setting items[259] to net.minecraft.a.c.j@294e5088
+Setting items[260] to net.minecraft.a.c.k@51972dc7
+Setting items[261] to net.minecraft.a.c.d@5911e990
+Setting items[262] to net.minecraft.a.c.g@31000e60
+Setting items[263] to net.minecraft.a.c.g@1d470d0
+Setting items[264] to net.minecraft.a.c.g@24d09c1
+Setting items[265] to net.minecraft.a.c.g@54c62d71
+Setting items[266] to net.minecraft.a.c.g@65045a87
+Setting items[267] to net.minecraft.a.c.b@47f4e407
+Setting items[268] to net.minecraft.a.c.b@2d1dee39
+Setting items[269] to net.minecraft.a.c.i@48d5f34e
+Setting items[270] to net.minecraft.a.c.a@fc258b1
+Setting items[271] to net.minecraft.a.c.f@6ff65192
+Setting items[272] to net.minecraft.a.c.b@2dd80673
+Setting items[273] to net.minecraft.a.c.i@4af0df05
+Setting items[274] to net.minecraft.a.c.a@57ea113a
+Setting items[275] to net.minecraft.a.c.f@acdb094
+Setting items[276] to net.minecraft.a.c.b@674bd420
+Setting items[277] to net.minecraft.a.c.i@2b0f373b
+Setting items[278] to net.minecraft.a.c.a@2ceb80a1
+Setting items[279] to net.minecraft.a.c.f@4b45dcb8
+Setting items[280] to net.minecraft.a.c.g@7216fb24
+Setting items[1] to net.minecraft.a.c.c@35a9782c
+Setting items[2] to net.minecraft.a.c.c@70a36a66
+Setting items[3] to net.minecraft.a.c.c@45815ffc
+Setting items[4] to net.minecraft.a.c.c@732f29af
+Setting items[5] to net.minecraft.a.c.c@d3957fe
+Setting items[6] to net.minecraft.a.c.c@6622fc65
+Setting items[7] to net.minecraft.a.c.c@299321e2
+Setting items[8] to net.minecraft.a.c.c@23fb172e
+Setting items[9] to net.minecraft.a.c.c@64ba3208
+Setting items[10] to net.minecraft.a.c.c@158a3b2e
+Setting items[11] to net.minecraft.a.c.c@25a6944c
+Setting items[12] to net.minecraft.a.c.c@5e1fa5b1
+Setting items[13] to net.minecraft.a.c.c@6b00f608
+Setting items[14] to net.minecraft.a.c.c@2f17e30d
+Setting items[15] to net.minecraft.a.c.c@3e821657
+Setting items[16] to net.minecraft.a.c.c@1d131e1b
+Setting items[17] to net.minecraft.a.c.c@71cf1b07
+Setting items[18] to net.minecraft.a.c.c@615091b8
+Setting items[19] to net.minecraft.a.c.c@4fce136b
+Setting items[20] to net.minecraft.a.c.c@4aa83f4f
+Setting items[21] to net.minecraft.a.c.c@43b6123e
+Setting items[22] to net.minecraft.a.c.c@260e86a1
+Setting items[23] to net.minecraft.a.c.c@19648c40
+Setting items[24] to net.minecraft.a.c.c@12bd8a64
+Setting items[25] to net.minecraft.a.c.c@61e94def
+Setting items[26] to net.minecraft.a.c.c@3300f4fd
+Setting items[27] to net.minecraft.a.c.c@ebb6851
+Setting items[28] to net.minecraft.a.c.c@70ab2d48
+Setting items[29] to net.minecraft.a.c.c@5b068087
+Setting items[30] to net.minecraft.a.c.c@6f152006
+Setting items[31] to net.minecraft.a.c.c@3a393455
+Setting items[32] to net.minecraft.a.c.c@13518f37
+Setting items[33] to net.minecraft.a.c.c@7cbc3762
+Setting items[34] to net.minecraft.a.c.c@3a6f2de3
+Setting items[35] to net.minecraft.a.c.c@49872d67
+Setting items[36] to net.minecraft.a.c.c@56303b57
+Setting items[37] to net.minecraft.a.c.c@4b2a01d4
+Setting items[38] to net.minecraft.a.c.c@8692d67
+Setting items[39] to net.minecraft.a.c.c@78f5c518
+Setting items[40] to net.minecraft.a.c.c@2f48b3d2
+Setting items[41] to net.minecraft.a.c.c@34f7234e
+Setting items[42] to net.minecraft.a.c.c@753432a2
+Setting items[43] to net.minecraft.a.c.c@23bff419
+Setting items[44] to net.minecraft.a.c.c@4983159f
+Setting items[45] to net.minecraft.a.c.c@44e3a2b2
+Setting items[46] to net.minecraft.a.c.c@101639ae
+Setting items[47] to net.minecraft.a.c.c@4c550889
+Setting items[48] to net.minecraft.a.c.c@1d2bd371
+Setting items[49] to net.minecraft.a.c.c@44040454
+Setting items[50] to net.minecraft.a.c.c@65fe9e33
+Setting items[51] to net.minecraft.a.c.c@18bc345
+Setting items[52] to net.minecraft.a.c.c@42f8285e
+Setting items[53] to net.minecraft.a.c.c@26bab2f1
+Setting items[54] to net.minecraft.a.c.c@3724af13
+Setting items[55] to net.minecraft.a.c.c@68ead359
+Setting items[56] to net.minecraft.a.c.c@6b53bcc2
+Setting items[57] to net.minecraft.a.c.c@180da663
+[14:34:55] [LF/INFO] [skin64] model net.minecraft.client.e.b: left limbs -> (32,48)/(16,48), vDiv bracketed.
+[14:34:55] [LF/INFO] [skin64] model net.minecraft.client.e.b: layer anchors absent, hat stays the only overlay.
+[14:34:55] [LF/INFO] [skin64] face: 4 v-divisor site(s) -> lf$vDiv.
+[14:34:55] [LF/INFO] [skin64] cube "net.minecraft.client.e.a" loaded (skeleton, no mutation yet)
+[14:34:55] [LF/INFO] [skin64] texman: 2 decode site(s) -> SkinUtils.upgradeIfNeeded.
+L10N|FR|net.minecraft.client.b.n|profile=dev31-quad|draw=a/b|width=a|glyph=tex:b,buf:null,base:null,widths:a,charset:amp-direct,uploader:self
+[CreativeRedo] in-20100129-1452: Creative installed via net.minecraft.client.d (allocateInstance+manualFields)
+43
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+OpenAL initialized.
+
+23 frames
+Name: MinecraftBody
+Triangles: 3070
+OFS_SHADERS: 1310 (current location: 1310)
+OFS_TRIANGLES: 1310 (current location: 1310)
+OFS_ST: 38150 (current location: 38150)
+OFS_XYZ_NORMAL: 55950 (current location: 55950)
+Animation frames: 23
+[CreativeRedo] WROTE net/minecraft/a/b/b (1 method(s))
+[CreativeRedo] fly backport armed in-20100129-1452
+[14:35:16] [LF/INFO] [skin64] arm width from profile metadata: slim (3)
+[CreativeRedo] in-20100129-1452: engine shell opened (items=43 maxOffset=0)
+[CreativeRedo] in-20100129-1452: engine container opened

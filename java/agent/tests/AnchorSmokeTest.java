@@ -402,16 +402,6 @@ public final class AnchorSmokeTest {
 							+ a.l2EntryMethod.owner + "." + a.l2EntryMethod.name);
 					ok = false;
 				}
-				// 5I-3 r02 门（生存物品栏案）：合成代宿主形（entry 宿主≠主类）＝transformer
-				// phost 机严格邻接的静态对榫（NEW/DUP/ALOAD 0/GETFIELD 库存/ALOAD 1/INVOKESPECIAL/
-				// display）——序检非邻接检拦不住代差，miss＝烧一实跑窗。
-				if ("container".equals(a.l2Mode) && a.l2EntryMethod != null && a.mainClass != null
-						&& !a.mainClass.equals(a.l2EntryMethod.owner)
-						&& !containsPhostSeq(jf, a)) {
-					fail(a.version, "L2 ENTRY phost seq absent: " + a.l2EntryMethod.owner
-							+ "." + a.l2EntryMethod.name + a.l2EntryMethod.desc);
-					ok = false;
-				}
 				// drawScreen 字母面参数化（0223=a(IIF)V 带 partialTicks，本窗 javap；0130 缺省 a(II)V）。
 				String draw = "a:(II)V";
 				if (a.l2ContainerRefs != null && a.l2ContainerRefs.get("drawScreen") != null) {
@@ -1085,87 +1075,6 @@ public final class AnchorSmokeTest {
 	}
 
 	/** ENTRY 指令对（序检非邻接检——邻接由 transformer 状态机严格把，冒烟只验形状母本健在）。 */
-	/** 5I-3 r02 门：合成代宿主形严格邻接（＝AnchorTransformer phost 状态机静态对榫）——
-	 *  NEW gui / DUP / ALOAD 0 / GETFIELD 库存（entryInventoryField）/ ALOAD 1 /
-	 *  INVOKESPECIAL gui.&lt;init&gt; ctorDesc / INVOKEVIRTUAL display 七指令连续。 */
-	private static boolean containsPhostSeq(JarFile jf, Anchor a) throws Exception {
-		final String invRef = a.l2EntryInventoryField;
-		if (invRef == null || jf.getEntry(a.l2EntryMethod.owner + ".class") == null) {
-			return false;
-		}
-		final String f2Owner = Anchor.refOwner(invRef);
-		final String f2Name = Anchor.fieldName(Anchor.refField(invRef));
-		final String f2Desc = Anchor.fieldDesc(Anchor.refField(invRef));
-		InputStream in = jf.getInputStream(jf.getEntry(a.l2EntryMethod.owner + ".class"));
-		try {
-			final Anchor.MethodRef em = a.l2EntryMethod;
-			final int[] st = { 0 };
-			final boolean[] found = { false };
-			new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
-				@Override
-				public MethodVisitor visitMethod(int acc, String name, String desc, String s, String[] e) {
-					if (!em.name.equals(name) || !em.desc.equals(desc)) {
-						return null;
-					}
-					return new MethodVisitor(Opcodes.ASM9) {
-						@Override
-						public void visitTypeInsn(int op, String type) {
-							st[0] = op == Opcodes.NEW && a.l2EntryGui.equals(type) && st[0] == 0 ? 1 : 0;
-						}
-
-						@Override
-						public void visitInsn(int op) {
-							if (st[0] == 1 && op == Opcodes.DUP) {
-								st[0] = 2;
-							} else if (op != Opcodes.DUP) {
-								st[0] = 0;
-							}
-						}
-
-						@Override
-						public void visitVarInsn(int op, int var) {
-							if (st[0] == 2 && op == Opcodes.ALOAD && var == 0) {
-								st[0] = 3;
-							} else if (st[0] == 4 && op == Opcodes.ALOAD && var == 1) {
-								st[0] = 5;
-							} else {
-								st[0] = 0;
-							}
-						}
-
-						@Override
-						public void visitFieldInsn(int op, String owner, String fname, String fdesc) {
-							if (st[0] == 3 && op == Opcodes.GETFIELD && f2Owner.equals(owner)
-									&& f2Name.equals(fname) && f2Desc.equals(fdesc)) {
-								st[0] = 4;
-							} else {
-								st[0] = 0;
-							}
-						}
-
-						@Override
-						public void visitMethodInsn(int op, String owner, String mn, String md, boolean itf) {
-							if (st[0] == 5 && op == Opcodes.INVOKESPECIAL && a.l2EntryGui.equals(owner)
-									&& "<init>".equals(mn) && a.l2EntryCtorDesc.equals(md)) {
-								st[0] = 6;
-							} else if (st[0] == 6 && op == Opcodes.INVOKEVIRTUAL
-									&& a.l2DisplayMethod.name.equals(mn)
-									&& a.l2DisplayMethod.desc.equals(md)) {
-								found[0] = true;
-								st[0] = 0;
-							} else {
-								st[0] = 0;
-							}
-						}
-					};
-				}
-			}, 0);
-			return found[0];
-		} finally {
-			in.close();
-		}
-	}
-
 	private static boolean containsEntrySeq(JarFile jf, Anchor a) throws Exception {
 		return containsEntrySeq(jf, a.l3EntryMethod, a.l3EntryGui, a.l3EntryCtorDesc,
 				Anchor.methodName(a.l3DisplayMethod), Anchor.methodDesc(a.l3DisplayMethod));

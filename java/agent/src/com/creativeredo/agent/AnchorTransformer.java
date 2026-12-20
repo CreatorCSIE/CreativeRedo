@@ -864,14 +864,6 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					final String f3Desc = hasF3 ? Anchor.fieldDesc(Anchor.refField(anchor.l3EntryArmorField)) : null;
 					final String f1Name = Anchor.fieldName(f1Ref);
 					final String f1Desc = Anchor.fieldDesc(f1Ref);
-					// 5I-3 r02 窗勘正（生存物品栏案）：合成代宿主形——ENTRY 宿主＝客户端玩家类
-					// （0128/0129 g/a.a(Lnet/minecraft/a/b;)V），mc 接收者＝NEW 前 this.af GETFIELD
-					// 透发；构参＝(this.M 库存, ALOAD 1 合成库存)。统一模型（宿主＝主类 GETFIELD
-					// mainClass.f1）必不符⇒整类作废连坐 FLYTICK。phost 机按本形匹配，换发
-					// open(mc_pt, inventory, null, version)＝与 0130 形同栈效（透发 mc＝首实参）。
-					final boolean phost = anchor.l3EntryMethod == null && anchor.l2EntryMethod != null
-							&& anchor.mainClass != null && hasF2
-							&& !anchor.mainClass.equals(anchor.l2EntryMethod.owner);
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						int st; // 已吞统一序列指令数（0=空闲）
 
@@ -884,31 +876,6 @@ public final class AnchorTransformer implements ClassFileTransformer {
 						}
 
 						private void replay(int upto) {
-							if (phost) {
-								// 合成代回放位：3＝ALOAD 0（玩家）／4＝GETFIELD f2（库存）／
-								// 5＝ALOAD 1（合成库存）／6＝INVOKESPECIAL。
-								if (upto >= 1) {
-									mv.visitTypeInsn(Opcodes.NEW, gui);
-								}
-								if (upto >= 2) {
-									mv.visitInsn(Opcodes.DUP);
-								}
-								if (upto >= 3) {
-									mv.visitVarInsn(Opcodes.ALOAD, 0);
-								}
-								if (upto >= 4) {
-									f2();
-								}
-								if (upto >= 5) {
-									mv.visitVarInsn(Opcodes.ALOAD, 1);
-								}
-								if (upto > 5) {
-									mv.visitMethodInsn(Opcodes.INVOKESPECIAL, gui,
-											"<init>", ctorDesc, false);
-								}
-								st = 0;
-								return;
-							}
 							if (upto >= 1) {
 								mv.visitTypeInsn(Opcodes.NEW, gui);
 							}
@@ -974,10 +941,6 @@ public final class AnchorTransformer implements ClassFileTransformer {
 								st = st == 2 ? 3 : 6;
 								return;
 							}
-							if (phost && st == 4 && op == Opcodes.ALOAD && var == 1) {
-								st = 5; // 合成库存实参＝换发形吞弃（原生 ctor 第二参）
-								return;
-							}
 							if (st != 0) {
 								replay(st);
 							}
@@ -987,11 +950,6 @@ public final class AnchorTransformer implements ClassFileTransformer {
 						@Override
 						public void visitFieldInsn(int op, String owner, String fname, String fdesc) {
 							if (op == Opcodes.GETFIELD) {
-								if (phost && st == 3 && f2Owner.equals(owner)
-										&& f2Name.equals(fname) && f2Desc.equals(fdesc)) {
-									st = 4; // 合成代＝this.M 直取库存（宿主即玩家，无 mc.f1 中转）
-									return;
-								}
 								if (st == 3 && anchor.mainClass.equals(owner)
 										&& f1Name.equals(fname) && f1Desc.equals(fdesc)) {
 									st = 4;
@@ -1035,12 +993,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 									&& Anchor.methodName(dispRef).equals(mname)
 									&& Anchor.methodDesc(dispRef).equals(mdesc)) {
 								// 命中：换发 open(mc, arg1[, arg2], version)。前置 ALOAD 0 已透发＝mc 实参。
-								// phost＝合成代（宿主＝玩家类）：ALOAD 0＝this＝玩家，f2 直落
-								// 库存＝同栈效 [mc_pt, inv]（无 mc.f1 中转段）。
 								mv.visitVarInsn(Opcodes.ALOAD, 0);
-								if (!phost) {
-									f1();
-								}
+								f1();
 								if (hasF2) {
 									f2();
 								}
