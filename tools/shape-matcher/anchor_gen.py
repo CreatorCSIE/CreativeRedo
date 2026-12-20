@@ -1378,6 +1378,46 @@ class Gen:
                 "lightOffMethod": "%s:()V" % off,
             },
         }
+        # 5H pickerRefs 键组（design-picker-engine §2.2）：薄壳直链面＝基座字段名表（声明序
+        # 第一/第二 int＝宽/高）＋基座覆写面（a(II)V/a(III)V＝识别母键，恒在）＋父链静态
+        # 助手三元（(IIIII,I)V ∥ (Lfont;String;III)V）＋无参 ctor。任一键缺＝整组不产（宁缺）；
+        # engine 开关非 jar 事实＝本组不产，转正批手工加。
+        bc = self.C[base]
+        nstat = [(t, f) for t, f, st in bc["fields"] if not st]
+        mcf = [(f, t) for t, f in nstat if t == mc]
+        intf = [f for t, f in nstat if t == "int"]
+        blf = [f for t, f in nstat if t == "boolean"]
+        fnt = [(f, t) for t, f in nstat if t in fonts]
+        rect = text = None
+        x = bc.get("super")
+        while x and x in self.C:
+            for k in self.C[x]["methods"]:
+                # 助手名制式＝a（混淆名单字母；同名 b(IIIIII)V 系实例绘制法＝按名排除）
+                if rect is None and k == "a(IIIIII)V":
+                    rect = (x, "a")
+                fdesc = "(L%s;Ljava/lang/String;III)V" % (
+                    slash(fnt[0][1]) if len(fnt) == 1 else "\x00")
+                if text is None and k.endswith(fdesc):
+                    text = (x, k[:k.index("(")])
+            x = self.C[x].get("super")
+        if not (len(mcf) == 1 and len(intf) == 2 and len(blf) == 1 and len(fnt) == 1
+                and rect and text and "<init>()V" in self.methods(base)):
+            self.ev.append("pickerRefs: cand miss (mc=%d int=%d bool=%d font=%d rect=%s text=%s)"
+                           % (len(mcf), len(intf), len(blf), len(fnt), bool(rect), bool(text)))
+        else:
+            self.picker["pickerRefs"] = {
+                "screenMc": "%s:L%s;" % (mcf[0][0], slash(mc)),
+                "screenWidth": "%s:I" % intf[0],
+                "screenHeight": "%s:I" % intf[1],
+                "inputFlag": "%s:Z" % blf[0],
+                "screenFont": "%s:L%s;" % (fnt[0][0], slash(fnt[0][1])),
+                "drawHook": "a:(II)V",
+                "clickHook": "a:(III)V",
+                "rectHook": "%s|%s:(IIIIII)V" % (slash(rect[0]), rect[1]),
+                "textHook": "%s|%s:(L%s;Ljava/lang/String;III)V" % (
+                    slash(text[0]), text[1], slash(fnt[0][1])),
+                "baseCtor": "()V",
+            }
 
     # ---- 汇总 ----
     def run(self):
@@ -1470,6 +1510,9 @@ CMP_L2_REBUILD = ["worldField", "playerField", "inventoryField", "stackArrayFiel
                   "iconsField", "iconDrawMethod", "tmField", "tmLoadMethod", "terrainPath",
                   "renderHelperClass", "lightOnMethod", "lightOffMethod",
                   "playerClass", "inventoryClass"]
+# 5H pickerRefs 键组对账面（design-picker-engine §2.2）——engine 开关非 jar 事实＝不比（转正批手工加）
+CMP_L2_PICKER = ["screenMc", "screenWidth", "screenHeight", "inputFlag", "screenFont",
+                 "drawHook", "clickHook", "rectHook", "textHook", "baseCtor"]
 
 # 白名单：gen 侧多产但金标准按裁定不登（零织入/时代豁免）——逐靶在册理由
 WHITELIST_EXTRA = {
@@ -1487,6 +1530,15 @@ WHITELIST_EXTRA = {
                     "dmgBypassMethod": None, "dmgWorldField": None, "dmgGateField": None,
                     "dmgPlayerField": None},
     "in-20100223": {"clickMethod": "同 0130 原生豁免", "leftClickField": "同 0130"},
+    # 5H 补：5G 窗三靶 era 豁免在册（各锚 L1 notes＝「era 豁免同 0110 制式：
+    # entityTargetMethod/clickMethod/leftClickField 原生零织入不登」）
+    "in-20100111-2210": {"entityTargetMethod": "时代原生豁免同 0110 制式（锚 notes 在册）",
+                         "clickMethod": "同上", "leftClickField": "同上"},
+    "in-20100122": {"clickMethod": "era 豁免原生零织入（锚 L1 notes 在册）",
+                    "leftClickField": "同上"},
+    "in-20091231-2255": {"clickMethod": "era 豁免原生零织入（锚 L1 notes 在册）",
+                         "leftClickField": "同上",
+                         "entityTargetMethod": "同上"},
     "inf-20100630-1340": {"clickMethod": "0630 clickMouse 原生瞬破零织入", "leftClickField": "同上"},
     "inf-20100630-1835": {"clickMethod": "同上", "leftClickField": "同上"},
     "a1.1.2": {"clickMethod": "alpha clickMouse 原生零织入", "leftClickField": "同上"},
@@ -1610,6 +1662,12 @@ def diff(gen, gold):
                 if k not in gr and k not in dr:
                     continue
                 cmp("L2.rebuildRefs." + k, gr.get(k), dr.get(k))
+            gp = gg.get("pickerRefs") or {}
+            dp = dd.get("pickerRefs") or {}
+            for k in CMP_L2_PICKER:
+                if k not in gp and k not in dp:
+                    continue
+                cmp("L2.pickerRefs." + k, gp.get(k), dp.get(k))
     return rows, fails
 
 

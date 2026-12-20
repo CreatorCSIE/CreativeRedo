@@ -84,6 +84,19 @@ public final class PickerHooks {
 			}
 			System.out.println("[CreativeRedo] " + versionKey + ": engine FAILED, leaf fallback");
 		}
+		// 5H（design-picker-engine §2.2）：pickerRefs.engine==true＝picker 引擎换道——
+		// ShellFactory 薄壳（extends pickerBase 覆写 draw/click 转发 PickerCore，语义常数
+		// 住 Core＋接入形状住表，零新织入种别）；失败返 null 才落 l2NewScreen 硬叶
+		// （PickerScreen0110/0122/1231＝对照组，转正后保留同 0130 编译盘待遇）。
+		if (a.l2PickerRefs != null && Boolean.TRUE.equals(a.l2PickerRefs.get("engine"))) {
+			Object shell = ShellFactory.openPicker(mc, a);
+			if (shell != null) {
+				display(mc, shell);
+				System.out.println("[CreativeRedo] " + versionKey + ": engine picker opened (RETARGET)");
+				return;
+			}
+			System.out.println("[CreativeRedo] " + versionKey + ": picker engine FAILED, leaf fallback");
+		}
 		// 5F-0d：盘类按锚表 l2NewScreen 反射装载（壳族制式＝0110 谱复用 PickerScreen0110／
 		// b/i 壳＝PickerScreen0122／c/m 壳＝PickerScreen1231，src-5g 隔离编译树）。
 		// 硬编 0110 系 0122 窗实证炸点（VerifyError＝背包顶死），禁回退。
@@ -379,7 +392,24 @@ public final class PickerHooks {
 		}
 		Class<?> stack = Class.forName(((String) rebuildRefs().get("stackClass")).replace('/', '.'),
 				false, mc.getClass().getClassLoader());
-		stacks[i] = stack.getConstructor(int.class).newInstance(id);
+		// 5H 勘正（1231 可读源双榫，本窗）：0.31-1231 代 `ItemStack(int)`＝只写 **iconIndex**
+		// （itemID=-1＝假物品，官方 replaceSlot 形＝new ItemStack(Block.blocksList[id])），
+		// 0110 代起 (I)V 才写 itemID＝制式代差。stackWriteMode:"blockCtor"＝走 (LBlock;)V
+		// 构造（blockClass 声明型查 ctor，实例多匿名子类＝禁 getConstructor(inst.getClass())）；
+		// 缺省＝(I)V 直写（0110/0122 关账路零回归）。
+		Object written;
+		if ("blockCtor".equals(rebuildRefs().get("stackWriteMode"))) {
+			Object blk = blockById(id);
+			if (blk == null) {
+				return;
+			}
+			Class<?> blkCls = Class.forName(((String) ref("blockClass")).replace('/', '.'), false,
+					mc.getClass().getClassLoader());
+			written = stack.getConstructor(blkCls).newInstance(blk);
+		} else {
+			written = stack.getConstructor(int.class).newInstance(id);
+		}
+		stacks[i] = written;
 		display(mc, null); // 关屏（0110 代际＝游戏原生关屏路，ESC 同径）
 	}
 

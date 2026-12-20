@@ -1,7 +1,8 @@
 # design-picker-engine — picker 代选块屏表驱动化（5H 立项，吸收 0110/0111/0122/1231 四叶）
 
-> 状态：**立项草案（用户裁定 2026-12-19：「先吸收 0124-1 的两个选项，连 picker profile 一起立项」）**。
-> 开工前置＝[design-5f0f-engine-indev.md](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-5f0f-engine-indev.md) 收口（引擎骨架先闭环）。
+> 状态：**开工在册（5H，2026-12-20；§2.2 识别面＋织入终审已定版）**。
+> 立项＝用户裁定 2026-12-19（「先吸收 0124-1 的两个选项，连 picker profile 一起立项」）；
+> 开工前置＝design-5f0f-engine-indev.md 收口（2d7b17e 已闭环，容器引擎三层可作样板）。
 > 上位戒律＝AGENTS.md「代际盘语义」（0.27～0124 前＝picker 语义）＋「盘严格语义一致」＋锚表纪律。
 
 ## 0 动机
@@ -37,10 +38,45 @@ PickerCore（新，com.creativeredo.agent，纯反射零混淆名）
   └─ 状态：per-shell（scroll/selected/prevDown/skin 回落）IdentityHashMap
 ShellFactory 扩展
   ├─ genPickerShell：extends `pickerBase`，覆写可覆面（draw/click/key 按 final 性裁剪）；
-  │   final 面＝CSLOT 同式守卫织入复用（AnchorTransformer 新增 PICK 种别或复用 CSLOT 判据——设计终审）
+  │   final 面＝CSLOT 同式守卫织入复用——**终审＝零新种别，见 §2.2**（四靶覆写面全非 final）
   └─ 挂载/缓存/loader 制式＝容器引擎既规（Unsafe.defineClass＋单 loader＋versionKey 记忆）
 PickerHooks.doOpen：`pickerRefs.engine:true` ⇒ ShellFactory.openPicker 优先，null 回落 l2NewScreen 硬叶
 ```
+
+### 2.2 ASM 识别面（5H 终审定版，2026-12-20）
+
+**两层识别分工**：
+
+1. **版本识别（产锚）＝anchor_gen.py group_P 扩产 `pickerRefs` 键组**——判据与 group_P 母形同源
+   （pickerBase 五形键识别已在产：屏基座＝字段区恰 1×main/2×int/1×List/1×Z/1×font＋四法面；
+   pickerRefs 增量键＝基座字段名表＋基座/父链静态助手三元，逐键盲推，任一键多候选＝整层不登＝宁缺）。
+   产线＝jar→draft→冒烟门→抽查窗→转正（AGENTS.md 锚登记双路②）；**存量四靶（0110/0111/0122/1231）
+   ＝双路①人工回案卷抄锚**（键值＝stubs/stubs-5g javap 对齐面，本批在册）。
+2. **织入识别（运行期）＝零新增种别**——picker 代屏基座 `a(II)V`（drawScreen）／`a(III)V`（mouseClicked）
+   皆非 final 可覆写（四叶编译期直链覆写＝实物活证；stubs 成员面与 javap 逐项对齐在册），
+   引擎薄壳＝extends 基座＋覆写转发 PickerCore，**不进 AnchorTransformer**（无新织入种别＝
+   StackMapTable 戒律天然零涉——生成码直线无帧债，同容器薄壳制式）。入口换道复用既有 **RETARGET**
+   种别（四锚 retargetMethod 在册已织），本批运行期唯一增量＝`PickerHooks.doOpen` 的
+   `pickerRefs.engine` 换道支（同 5F-0f containerRefs.engine 制式）。
+
+**pickerRefs 键表定版**（对 §2.1 草案的收敛：`grid`/`title`/`iconMode`/`fontFace`/`wheelPage`
+不入表——四叶关账形逐常数同形（9 列×24px、(c/2−108,d/2−60)、面板/hover/标题/图标全常数），
+语义常数收进 `PickerCore`（本代真源＝§1 普查表关账形）；表只留**接入形状面**，代差出现再表化）：
+
+| 键 | 语义 |
+|---|---|
+| `engine` | true＝换道（缺省＝现硬叶＝天然对照/回退；生成器不产，转正批手工加） |
+| `screenMc`／`screenWidth`／`screenHeight` | 基座字段面 `name:desc`（宽高＝声明序第一/第二 int） |
+| `inputFlag`／`screenFont` | 基座 boolean／font 字段 `name:desc` |
+| `drawHook`／`clickHook` | 基座覆写面 `name:desc`（＝a:(II)V ∥ a:(III)V，冒烟验在位） |
+| `rectHook`／`textHook` | 绘图助手静态三元 `owner\|name:desc`（声明宿主＝基座父链 b/j ∥ b/l ∥ c/a） |
+| `baseCtor` | 基座无参 ctor 形（薄壳 super 直链面，缺省 `()V`） |
+| 复用键 | `pickerBase`/`displayMethod`/`supplyList`/`rebuildRefs` 全组（既有 L2 键零新抄） |
+
+**1231 合并批（L1 instanceof 改造）**：flagField 灭失负事实在册（可读源 PlayerController 无旗标，
+形态面＝类身份）→ `CreativeRedoHooks.allocate` 写旗面加 null 守卫（flagField 缺＝跳写，
+install 幂等门 L47 `creative.isInstance(cur)` 本就是类身份制＝零额外改造）；CLICK 种别的
+flagField 读面对 1231＝clickMethod 不登天然零触。放置腿负事实（placeRefs 不登）不变。
 
 ### 2.1 pickerRefs 键表（schema 草案，首靶 0110 预钉）
 

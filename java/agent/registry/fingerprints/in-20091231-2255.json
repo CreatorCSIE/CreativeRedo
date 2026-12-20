@@ -48,6 +48,7 @@
     "selectedField": "b:I",
     "stackClass": "net/minecraft/a/b/b/c",
     "stackCtorDesc": "(I)V",
+    "stackWriteMode": "blockCtor",
     "blockClass": "net/minecraft/a/a/a/h",
     "blockIdField": "ae:I",
     "blockArrayField": "a:[Lnet/minecraft/a/a/a/h;",
@@ -62,8 +63,21 @@
     "lightOnMethod": "b:()V",
     "lightOffMethod": "a:()V"
    },
+   "pickerRefs": {
+    "engine": true,
+    "screenMc": "c:Lnet/minecraft/client/e;",
+    "screenWidth": "d:I",
+    "screenHeight": "e:I",
+    "inputFlag": "g:Z",
+    "screenFont": "h:Lnet/minecraft/client/c/q;",
+    "drawHook": "a:(II)V",
+    "clickHook": "a:(III)V",
+    "rectHook": "net/minecraft/client/c/a|a:(IIIIII)V",
+    "textHook": "net/minecraft/client/c/a|a:(Lnet/minecraft/client/c/q;Ljava/lang/String;III)V",
+    "baseCtor": "()V"
+   },
    "newScreen": "com.creativeredo.agent.PickerScreen1231",
-   "notes": "5F-0d 转正重登（2026-12-19 盘类实装批）：doOpen 已换 l2NewScreen 反射制式（0122 窗 VerifyError 炸点根治）。 "
+   "notes": "5F-0d 转正重登（2026-12-19 盘类实装批）：doOpen 已换 l2NewScreen 反射制式（0122 窗 VerifyError 炸点根治）。 5H 首靶（design-picker-engine §2.2，2026-12-20）：pickerRefs 键组双路①抄锚（stubs-5g c/m＋父链 c/a javap 对齐面，字段字母代移＝mc=c/宽高=d,e/输入旗=g/字体=h），engine:true＝doOpen 换道薄壳；同批＝L1 类身份改造（flagField 灭失＝allocate 跳写旗，install 幂等门本就 instanceof 制）。 5H r02 窗勘正（可读源 src-minecraft-0.31-20091231 双榫）：本代 `ItemStack(int)`＝只写 iconIndex（itemID=-1 假物品；官方 replaceSlot 形＝new ItemStack(Block.blocksList[id])）＝落格制式代差，rebuildRefs 加 stackWriteMode＝「blockCtor」（(LBlock;)V 构造＝jar 实物 public ctor 在册）；0110/0111/0122 代 (I)V 写 itemID 正常＝缺省不登。 "
   },
   "L3": {
    "available": false,

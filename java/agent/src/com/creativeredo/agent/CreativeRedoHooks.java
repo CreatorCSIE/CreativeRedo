@@ -202,7 +202,12 @@ public final class CreativeRedoHooks {
 		Object inst = unsafe.allocateInstance(creative);
 		// 基类链上写字段：a=mc、b=true；manualFields 声明的自有引用字段留 null（allocate 即零值，仅验证存在）。
 		setInHierarchy(inst, Anchor.fieldName(a.baseMcField), mc);
-		setInHierarchy(inst, Anchor.fieldName(a.flagField), Boolean.TRUE);
+		// 5H（design-picker-engine §2.2，1231 instanceof 改造）：flagField 灭失代（可读源
+		// PlayerController 无旗标＝形态面类身份制）＝跳写旗；install 幂等门本就按
+		// creative.isInstance 判＝零额外改造。
+		if (a.flagField != null) {
+			setInHierarchy(inst, Anchor.fieldName(a.flagField), Boolean.TRUE);
+		}
 		for (String mf : a.manualFields) {
 			String name = Anchor.fieldName(mf);
 			fieldOf(creative, name); // 缺字段＝表与实物不符，抛

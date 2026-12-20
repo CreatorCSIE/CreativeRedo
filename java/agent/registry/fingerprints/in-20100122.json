@@ -62,8 +62,20 @@
     "lightOnMethod": "b:()V",
     "lightOffMethod": "a:()V"
    },
+   "pickerRefs": {
+    "screenMc": "b:Lnet/minecraft/client/d;",
+    "screenWidth": "c:I",
+    "screenHeight": "d:I",
+    "inputFlag": "f:Z",
+    "screenFont": "g:Lnet/minecraft/client/b/k;",
+    "drawHook": "a:(II)V",
+    "clickHook": "a:(III)V",
+    "rectHook": "net/minecraft/client/b/l|a:(IIIIII)V",
+    "textHook": "net/minecraft/client/b/l|a:(Lnet/minecraft/client/b/k;Ljava/lang/String;III)V",
+    "baseCtor": "()V"
+   },
    "newScreen": "com.creativeredo.agent.PickerScreen0122",
-   "notes": "5F-0d 转正重登（2026-12-19 盘类实装批）：doOpen 已换 l2NewScreen 反射制式（0122 窗 VerifyError 炸点根治）。 "
+   "notes": "5F-0d 转正重登（2026-12-19 盘类实装批）：doOpen 已换 l2NewScreen 反射制式（0122 窗 VerifyError 炸点根治）。 5H（design-picker-engine §2.2）：pickerRefs 键组双路①抄锚（stubs-5g b/i＋父链 b/l javap 对齐面，字体＝b/k），engine 键待对照窗复跑后开。 "
   },
   "L3": {
    "available": false,

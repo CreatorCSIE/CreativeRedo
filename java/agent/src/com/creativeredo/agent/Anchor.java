@@ -63,6 +63,10 @@ public final class Anchor {
 	/** 容器形盘面（0130 r7 批，design-0130c §2）：L2 mode="container" 必备字段组
 	 *  （guiContainer/slotClass/slotCtorDesc/invIface/stackClass/blockClass）。 */
 	public final Map<String, Object> l2ContainerRefs;
+	/** picker 引擎面（5H，design-picker-engine §2.2）：L2 mode="rebuild" 可选键组
+	 *  （engine/screenMc/screenWidth/screenHeight/inputFlag/screenFont/drawHook/clickHook/
+	 *  rectHook/textHook/baseCtor）；engine:true＝doOpen 换道 ShellFactory 薄壳，缺组＝硬叶。 */
+	public final Map<String, Object> l2PickerRefs;
 	/** 可空（0130 r8 勘正批）：CSLOT 点击仲裁宿主＝GuiContainer.doClick（h|a|(III)V，final
 	 *  法体首插守卫，供给槽点击由盘类 infiniteClick 接管——0130 终态机无光标递增支，本窗实证）。 */
 	public final Anchor.MethodRef l2ClickMethod;
@@ -254,6 +258,8 @@ public final class Anchor {
 		l2RebuildRefs = rr instanceof Map ? map(rr) : null;
 		Object cr = l2 == null ? null : l2.get("containerRefs");
 		l2ContainerRefs = cr instanceof Map ? map(cr) : null;
+		Object pk = l2 == null ? null : l2.get("pickerRefs");
+		l2PickerRefs = pk instanceof Map ? map(pk) : null;
 		Object cslot = l2ContainerRefs == null ? null : l2ContainerRefs.get("clickMethod");
 		l2ClickMethod = cslot == null ? null : new MethodRef((String) cslot);
 		l2CarriedField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("carriedField"));

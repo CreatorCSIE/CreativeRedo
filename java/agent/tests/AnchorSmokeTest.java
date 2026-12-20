@@ -590,6 +590,13 @@ public final class AnchorSmokeTest {
 				boolean[] okr = { ok };
 				verifyPickerRefs(jf, a, okr);
 				ok = okr[0];
+				// 5H（design-picker-engine §2.2）：pickerRefs 键组在册即断言（薄壳直链面＝
+				// 抄锚错面在冒烟门拦截，engine 开合只影响运行期换道不影响形状）。
+				if (a.l2PickerRefs != null) {
+					boolean[] okp = { ok };
+					verifyPickerEngine(jf, a, okp);
+					ok = okp[0];
+				}
 				// 5F-0e 勘正批：rebuild 形制 CSLOT 面（0124-1 初代容器 b/s.a(III)V 首插守卫）——
 				// 键在位才断言（其余 rebuild 靶无 clickMethod＝不织零触碰）：宿主法在＋
 				// carriedField 在宿主类字段区（守卫形状件 GETFIELD 的静态对榫面）。
@@ -718,6 +725,13 @@ public final class AnchorSmokeTest {
 						stk + "|<init>|" + (String) rr.get("stackCtorDesc")))) {
 			AnchorSmokeTest.ok_fail(ok, a, "L2 stack class/ctor absent: " + stk);
 		}
+		String blk0 = (String) rr.get("blockClass");
+		// 5H 勘正（1231 代差）：落格 blockCtor 制＝(LBlock;)V 构造必在位（可读源双榫在册）。
+		if ("blockCtor".equals(rr.get("stackWriteMode"))
+				&& (blk0 == null || !methodExists(jf, new Anchor.MethodRef(
+						stk + "|<init>|(L" + blk0 + ";)V")))) {
+			AnchorSmokeTest.ok_fail(ok, a, "L2 stack blockCtor absent: " + stk + "(L" + blk0 + ";)V");
+		}
 		String blk = (String) rr.get("blockClass");
 		String[] bid = splitNameDesc((String) rr.get("blockIdField"));
 		String[] baf = splitNameDesc((String) rr.get("blockArrayField"));
@@ -763,6 +777,42 @@ public final class AnchorSmokeTest {
 	static void ok_fail(boolean[] ok, Anchor a, String msg) {
 		ok[0] = false;
 		fail(a.version, msg);
+	}
+
+	/** 5H picker 引擎靶断言（design-picker-engine §2.2，薄壳直链面＝PickerCore 反射面同形）：
+	 *  基座字段五键（screenMc/screenWidth/screenHeight/inputFlag/screenFont 沿链在位）、
+	 *  draw/click 覆写面（基座声明）、绘图助手静态三元（rectHook/textHook＝声明宿主 owner）、
+	 *  基座无参 ctor（薄壳 super 直链）。 */
+	private static void verifyPickerEngine(JarFile jf, Anchor a, boolean[] ok) throws Exception {
+		Map<String, Object> pr = a.l2PickerRefs;
+		String pb = a.l2PickerBase;
+		String[][] fs = {
+				splitNameDesc((String) pr.get("screenMc")),
+				splitNameDesc((String) pr.get("screenWidth")),
+				splitNameDesc((String) pr.get("screenHeight")),
+				splitNameDesc((String) pr.get("inputFlag")),
+				splitNameDesc((String) pr.get("screenFont")),
+		};
+		String[] fn = { "screenMc", "screenWidth", "screenHeight", "inputFlag", "screenFont" };
+		for (int i = 0; i < fs.length; i++) {
+			if (!fieldExists(jf, pb, fs[i][0], fs[i][1])) {
+				ok_fail(ok, a, "5H picker field absent: " + pb + "." + fs[i][0] + " (" + fn[i] + ")");
+			}
+		}
+		if (!methodExists(jf, mref(pb, (String) pr.get("drawHook")))
+				|| !methodExists(jf, mref(pb, (String) pr.get("clickHook")))) {
+			ok_fail(ok, a, "5H picker hooks absent: " + pb + "." + pr.get("drawHook") + "/"
+					+ pr.get("clickHook"));
+		}
+		if (!methodExists(jf, refOf((String) pr.get("rectHook")))
+				|| !methodExists(jf, refOf((String) pr.get("textHook")))) {
+			ok_fail(ok, a, "5H picker draw helpers absent: " + pr.get("rectHook") + "/"
+					+ pr.get("textHook"));
+		}
+		String bc = pr.get("baseCtor") == null ? "()V" : (String) pr.get("baseCtor");
+		if (!methodExists(jf, new Anchor.MethodRef(pb + "|<init>|" + bc))) {
+			ok_fail(ok, a, "5H picker base ctor absent: " + pb + bc);
+		}
 	}
 
 	/** TARGET 门对：法体内 `instanceof <creative>` 后紧邻 IFNE（@428 形态；@103 系 IFEQ 不算）。 */

@@ -22,8 +22,10 @@ import org.objectweb.asm.Opcodes;
 public final class ShellFactory {
 
 	private static final String CORE = "com/creativeredo/agent/CreativeContainerCore";
+	private static final String PICKER_CORE = "com/creativeredo/agent/PickerCore";
 	private static final String SINK = "com/creativeredo/agent/CreativeClickSink";
 	private static final Map<String, Class<?>[]> CACHE = new ConcurrentHashMap<String, Class<?>[]>();
+	private static final Map<String, Class<?>> PICKER_CACHE = new ConcurrentHashMap<String, Class<?>>();
 	private static Object unsafe;
 	private static Method defineClass;
 
@@ -109,6 +111,77 @@ public final class ShellFactory {
 
 	private static boolean containerShim(Class<?>[] sh) {
 		return sh[1] != null;
+	}
+
+	// ---- 5H picker 引擎（design-picker-engine §2/§2.2）：薄壳 extends pickerBase 覆写
+	// draw/click 转发 PickerCore（盘语义全住 Core＋锚表）；织入终审＝零新种别（覆写面
+	// 非 final 四叶活证），入口换道复用 RETARGET。挂载/缓存制式同容器引擎。 ----
+
+	/** 造 picker 薄壳实例（无参 ctor——基座无参制式实证）；失败返 null＝调用侧落硬叶。 */
+	public static Object openPicker(Object mc, Anchor a) {
+		try {
+			Map<String, Object> pr = a.l2PickerRefs;
+			ClassLoader loader = mc.getClass().getClassLoader();
+			Class<?> cls = PICKER_CACHE.get(a.version);
+			if (cls == null) {
+				String name = "com/creativeredo/agent/CrPicker_" + a.version.replaceAll("[^A-Za-z0-9]", "_");
+				byte[] b = genPickerShell(name, (String) a.l2PickerBase, a.version, pr);
+				cls = define(loader, name, b);
+				PICKER_CACHE.put(a.version, cls);
+			}
+			Object shell = cls.getConstructor().newInstance();
+			System.out.println("[CreativeRedo] " + a.version + ": picker shell " + cls.getName());
+			return shell;
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] picker open FAILED " + a.version + ": " + t);
+			t.printStackTrace(System.out);
+			return null;
+		}
+	}
+
+	/** 薄壳生成：extends pickerBase；ctor＝super()＋PickerCore.init(this, versionKey)；
+	 *  drawHook/clickHook＝覆写转发（名/形从锚表，public/protected 同基座声明面）。
+	 *  自产码直线无分支＝无 StackMapTable 债（织入 1 制式，同容器薄壳）。 */
+	private static byte[] genPickerShell(String name, String sup, String versionKey,
+			Map<String, Object> pr) {
+		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+		cw.visit(50, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, name, null, sup, null);
+		String baseCtor = pr.get("baseCtor") == null ? "()V" : (String) pr.get("baseCtor");
+		MethodVisitor mv;
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitMethodInsn(Opcodes.INVOKESPECIAL, sup, "<init>", baseCtor, false);
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitLdcInsn(versionKey);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, PICKER_CORE, "init",
+				"(Ljava/lang/Object;Ljava/lang/String;)V", false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		String[] draw = split((String) pr.get("drawHook"));
+		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, draw[0], draw[1], null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitVarInsn(Opcodes.ILOAD, 2);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, PICKER_CORE, "onDraw", "(Ljava/lang/Object;II)V", false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		String[] click = split((String) pr.get("clickHook"));
+		mv = cw.visitMethod(Opcodes.ACC_PROTECTED, click[0], click[1], null, null);
+		mv.visitCode();
+		mv.visitVarInsn(Opcodes.ALOAD, 0);
+		mv.visitVarInsn(Opcodes.ILOAD, 1);
+		mv.visitVarInsn(Opcodes.ILOAD, 2);
+		mv.visitVarInsn(Opcodes.ILOAD, 3);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, PICKER_CORE, "onClick", "(Ljava/lang/Object;III)V", false);
+		mv.visitInsn(Opcodes.RETURN);
+		mv.visitMaxs(0, 0);
+		mv.visitEnd();
+		cw.visitEnd();
+		return cw.toByteArray();
 	}
 
 	private static final Map<String, CreativeContainerCore.Resolved> RES = new ConcurrentHashMap<String, CreativeContainerCore.Resolved>();

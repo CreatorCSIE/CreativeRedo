@@ -57,7 +57,19 @@
         "lightOnMethod": "b:()V",
         "lightOffMethod": "a:()V"
       },
-      "notes": "重建（盘类 1231 已删，案卷 §1.6/§3.1；复刻 0.30-c 落格语义）。本窗 javap 2026-12-13 全钉：现靶 c/c.a()V 体内 new b/q→d.a(b/g)V 健在（RETARGET 形状验证点）；基类 b/g public 无参 ctor＋b=mc/c d=宽高/f=allowUserInput(public Z)/g=字体(b/i) 全 protected＋a(II)V public drawScreen／a(III)V protected mouseClicked／a(CI)V protected keyPressed（基类体内建 ESC→d.a(null) 关屏，新屏免覆写）；a(d,int,int) 置 b=mc、g=mc.m、宽高（displayGuiScreen 调用侧实证）；父类 b/j 绘图助手 protected static a(IIIII)V/a(IIIII,I)V drawRect＋public static a(b/i,String,III)V drawString。落格链＝mc.d(World，a.b.e 本窗实跑证伪非玩家类)→World.q(public a.a.c，EntityPlayer 构造期 putfield 实证)→a.a.b.a.I(public)→a.a.b.b.a:[La/d/d;(public)＋b:I(selected，主类热键栏读写实证)；ItemStack a/d/d 有 public (I)V＋(II)V ctor；块 id＝a/b/a/m.aj public final I；名单 j.a public static List。背包键默认 KEY_I（非 B，L1 notes 勘误口径）。5F-0b 制式统一补登 playerClass/inventoryClass 声明主键（冒烟锚键，生成器 group_P 同制）。"
+      "pickerRefs": {
+        "screenMc": "b:Lnet/minecraft/client/d;",
+        "screenWidth": "c:I",
+        "screenHeight": "d:I",
+        "inputFlag": "f:Z",
+        "screenFont": "g:Lnet/minecraft/client/b/i;",
+        "drawHook": "a:(II)V",
+        "clickHook": "a:(III)V",
+        "rectHook": "net/minecraft/client/b/j|a:(IIIIII)V",
+        "textHook": "net/minecraft/client/b/j|a:(Lnet/minecraft/client/b/i;Ljava/lang/String;III)V",
+        "baseCtor": "()V"
+      },
+      "notes": "重建（盘类 1231 已删，案卷 §1.6/§3.1；复刻 0.30-c 落格语义）。本窗 javap 2026-12-13 全钉：现靶 c/c.a()V 体内 new b/q→d.a(b/g)V 健在（RETARGET 形状验证点）；基类 b/g public 无参 ctor＋b=mc/c d=宽高/f=allowUserInput(public Z)/g=字体(b/i) 全 protected＋a(II)V public drawScreen／a(III)V protected mouseClicked／a(CI)V protected keyPressed（基类体内建 ESC→d.a(null) 关屏，新屏免覆写）；a(d,int,int) 置 b=mc、g=mc.m、宽高（displayGuiScreen 调用侧实证）；父类 b/j 绘图助手 protected static a(IIIII)V/a(IIIII,I)V drawRect＋public static a(b/i,String,III)V drawString。落格链＝mc.d(World，a.b.e 本窗实跑证伪非玩家类)→World.q(public a.a.c，EntityPlayer 构造期 putfield 实证)→a.a.b.a.I(public)→a.a.b.b.a:[La/d/d;(public)＋b:I(selected，主类热键栏读写实证)；ItemStack a/d/d 有 public (I)V＋(II)V ctor；块 id＝a/b/a/m.aj public final I；名单 j.a public static List。背包键默认 KEY_I（非 B，L1 notes 勘误口径）。5F-0b 制式统一补登 playerClass/inventoryClass 声明主键（冒烟锚键，生成器 group_P 同制）。 5H（design-picker-engine §2.2）：pickerRefs 键组双路①抄锚（stubs b/g＋父链 b/j javap 对齐面），engine 键待对照窗（引擎盘 vs PickerScreen0110 手盘）复跑后开。"
     },
     "L3": { "available": false, "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）" },
     "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2）" }
