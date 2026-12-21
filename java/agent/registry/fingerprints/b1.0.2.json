@@ -1,0 +1,170 @@
+{
+  "version": "b1.0.2",
+  "indexState": "原始",
+  "jarFile": "b1.0.2.jar",
+  "jarSha1": "76D35CB452E739BD4780E835D17FAF0785D755F9",
+  "era": "beta",
+  "strategy": "reflectDirect",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/Minecraft",
+      "controllerBase": "ji",
+      "creativeClass": "kh",
+      "survivalClass": "ju",
+      "creativeCtor": true,
+      "ctorDesc": "(Lnet/minecraft/client/Minecraft;)V",
+      "mainControllerField": "b:Lji;",
+      "baseMcField": "a:Lnet/minecraft/client/Minecraft;",
+      "flagField": "b:Z",
+      "hurtChain": "rebuild",
+      "hudMethod": "d:()Z",
+      "injectMethods": [
+        "io|a|(Ljh;)V",
+        "lu|c|(I)V"
+      ],
+      "instanceofCreative": {
+        "creative": 4
+      },
+      "manualFields": [],
+      "mpClass": "pv",
+      "hurtMethods": [
+        "eh|a|(Lmm;I)Z",
+        "hp|a|(Lmm;I)Z"
+      ],
+      "entityClasses": {
+        "player": "eh",
+        "entityLiving": "hp",
+        "entity": "mm",
+        "world": "dd"
+      },
+      "entityTargetMethod": "kq|a|(F)V",
+      "clickMethod": "net/minecraft/client/Minecraft|a|(I)V",
+      "leftClickField": "S:I",
+      "notes": "5N 批产线锚（anchor_gen v4 group_R＝Beta 段全键盲推导，金标准 b1.6.6 逐键 FAIL=0 门在册）；三态＝原始（version-index Beta 段已存档行，jar SHA1 对表）。L1 保 CLICK＝beta 早修族制式（b1.6.6 活证：门法体首 getfield 旗标短路）；creativeClass＝原生 Creative/Test 控制器＝特权控制器原生接入点戒律（用户裁定 2026-12-20）reflectDirect 顶替面。hurtChain=rebuild＝免伤链 EP 体首早退。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "container",
+      "entryMethod": "net/minecraft/client/Minecraft|i|()V",
+      "entryGui": "ns",
+      "guiCtorDesc": "(Leh;)V",
+      "entryPlayerField": "g:Lbs;",
+      "containerRefs": {
+        "guiContainer": "fg",
+        "containerClass": "ci",
+        "containerSlotsField": "e:Ljava/util/List;",
+        "containerAddMethod": "a:(Lef;)V",
+        "containerCtorParam": "Lci;",
+        "containerClick": "ci|a|(IILeh;)Lfy;",
+        "containerCanInteract": "ci|b|(Leh;)Z",
+        "slotClass": "ef",
+        "slotCtorDesc": "(Lhs;III)V",
+        "slotFields": {
+          "x": "b:I",
+          "y": "c:I",
+          "slotNumber": "a:I",
+          "inventory": "e:Lhs;"
+        },
+        "slotCanPlace": "a:(Lfy;)Z",
+        "invIface": "hs",
+        "invMethods": {
+          "size": "c:()I",
+          "get": "c:(I)Lfy;",
+          "getDec": "a:(II)Lfy;",
+          "set": "a:(ILfy;)V",
+          "name": "d:()Ljava/lang/String;",
+          "limit": "o_:()I",
+          "changed": "h:()V",
+          "useable": "a_:(Leh;)Z"
+        },
+        "stackClass": "fy",
+        "stackFields": {
+          "count": "a:I",
+          "id": "c:I",
+          "damage": "d:I"
+        },
+        "stackCtorItem": "(Led;)V",
+        "stackCtorBlock": "(Lof;I)V",
+        "stackMaxMethod": "c:()I",
+        "stackCopyMethod": "e:()Lfy;",
+        "blockClass": "of",
+        "itemClass": "ed",
+        "itemListField": "ed|c|[Led;",
+        "playerClass": "eh",
+        "inventoryPlayerClass": "fx",
+        "playerInventoryField": "eh|f|Lfx;",
+        "carriedGet": "fx|i|()Lfy;",
+        "carriedSet": "fx|b|(Lfy;)V",
+        "openContainerField": "eh|h|Lci;",
+        "craftContainerField": "eh|g|Lci;",
+        "guiFields": {
+          "width": "a:I",
+          "height": "h:I",
+          "container": "i:Lci;",
+          "screenW": "c:I",
+          "screenH": "d:I",
+          "mc": "b:Lnet/minecraft/client/Minecraft;",
+          "font": "g:Lmi;",
+          "allowUserInput": "f:Z"
+        },
+        "bgHook": "a:(F)V",
+        "fgHook": "j:()V",
+        "guiCloseHook": "h:()V",
+        "drawScreen": "a:(IIF)V",
+        "dragPoll": "bgHook",
+        "guiTexRect": "np|b|(IIIIII)V",
+        "guiGradient": "np|a|(IIIIII)V",
+        "guiDrawString": "mi|b|(Ljava/lang/String;III)V",
+        "renderEngineField": "n:Lgd;",
+        "mcDisplayWidth": "c:I",
+        "mcDisplayHeight": "d:I",
+        "texGetMethod": "gd|a|(Ljava/lang/String;)I",
+        "screenField": "p:Lbr;",
+        "mouseEventHook": "e:()V",
+        "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
+        "supplyMode": "itemsList",
+        "backfillMethod": "kh|b|(Leh;)V",
+        "backfillPlayerField": "g:Leh;",
+        "engine": true
+      },
+      "pickerBase": "br",
+      "displayMethod": "net/minecraft/client/Minecraft|a|(Lbr;)V",
+      "supplyList": "ed.c:[Led;",
+      "shapeHost": "net/minecraft/client/Minecraft|i|()V",
+      "shapeNew": "ns",
+      "notes": "5N 批（group_R Beta 形，金标准＝b1.6.6.json 逐键 FAIL=0＋老三门/0420 回归在册）；engine:true＝转正批开换道（ShellFactory 引擎唯一路，5H-i 制式，无 newScreen 键）；供源＝itemsList（Item 注册表自遍历 1 起非空，承 b1.6.6 §3 条款 5）；backfill 二键＝install 尾补打原生 9 格回填（5M-k 制式，b1.6.6 手工件早于该键批故未登，本批直登）；b1.0~b1.4 containerDrag 缺位＝代缺位非判据失配（拖拽分选 b1.5+ 进口，宁缺留痕）。"
+    },
+    "L3": {
+      "available": false,
+      "reason": "容器代不入 L3 字段组（承 0130/b1.6.6 制式）——L2 mode=container＋engine 承载"
+    },
+    "placeRefs": {
+      "placeHost": "ji|a|(Leh;Ldd;Lfy;IIII)Z",
+      "callShape": "useItem",
+      "useMethod": "fy|a|(Leh;Ldd;IIII)Z",
+      "stackSizeField": "a:I",
+      "stackDamageField": "d:I"
+    },
+    "wear": {
+      "suppress": true,
+      "anchor": "fy|b|(I)V",
+      "damageField": "d:I",
+      "reason": "damageItem 单点罩全调用面（damage-tag 案 §2 引入窗 (20100130,20100131-2244]，beta 段在位＝b1.6.6 锚同形；案卷 §9.2 必做条款）＝GATE 挂点"
+    },
+    "flyRefs": {
+      "movementInputField": "a:Loc;",
+      "spTick": "bs|k|()V",
+      "superTick": "eh|k|()V",
+      "updateCall": "oc|a|(Leh;)V",
+      "jumpInputField": "d:Z",
+      "sneakInputField": "e:Z",
+      "moveHost": "hp|k|()V",
+      "moveCall": "b:(FF)V",
+      "moveMethod": "hp|b|(FF)V",
+      "motYField": "aK:D",
+      "onGroundField": "aR:Z",
+      "factorCall": "a:(FFF)V"
+    }
+  },
+  "provenance": "5N 批＝anchor_gen v4（group_R Beta 形）产线直出＋b1.6.6 金标准逐键 FAIL=0 门＋0130/0223/0110/0420 回归；draft＝drafts/5n/json/b1.0.2.json；jar＝.betacraft 弹药（原始件）。"
+}

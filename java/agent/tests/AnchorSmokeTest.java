@@ -77,7 +77,15 @@ public final class AnchorSmokeTest {
 				"a1.1.0-101847", "a1.1.0-131933", "a1.1.1", "a1.1.2_01", "a1.2.0-2057",
 				"a1.2.0_01", "a1.2.0_02", "a1.2.1_01", "a1.2.2-1624", "a1.2.2-1938",
 				"a1.2.3", "a1.2.3_01-0956", "a1.2.3_01-0958", "a1.2.3_02", "a1.2.3_04",
-				"a1.2.3_05", "a1.2.4_01", "a1.2.5", "a1.2.6" };
+				"a1.2.3_05", "a1.2.4_01", "a1.2.5", "a1.2.6",
+				// 5N 批＝Beta 段 25 原始靶（anchor_gen group_R Beta 形：金标准 b1.6.6 逐键
+				// FAIL=0 新门＋老三金门/0420 回归在册；L1 保 CLICK＝b1.6.6 制式，b1.2_02-20110517/
+				// b1.3_01-pcg 用户裁定不做）。expect＝INSTALL(2/3)＋HURT＋CLICK＋GATE＋ENTRY＋TARGET
+				// ＋PLACE＋FLY(3)（b1.6.6 同构 12；早代双注入点＝11）。
+				"b1.0", "b1.0_01", "b1.0.2", "b1.1-1245", "b1.1-1255", "b1.1_01", "b1.1_02",
+				"b1.2", "b1.2_01", "b1.2_02", "b1.3-1713", "b1.3-1733", "b1.3-1750", "b1.3_01",
+				"b1.4-1507", "b1.4-1634", "b1.4_01", "b1.5", "b1.5_01", "b1.6", "b1.6.1",
+				"b1.6.2", "b1.6.3", "b1.6.4", "b1.6.5" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
@@ -96,7 +104,10 @@ public final class AnchorSmokeTest {
 				9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10,
 				10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
 				10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-				10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 };
+				10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
+				// 5N＝Beta 段 25 靶（expect 见 ids 注：早代 11×10／b1.3+ 12×15）
+				11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+				12, 12, 12, 12, 12 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -535,11 +546,16 @@ public final class AnchorSmokeTest {
 							ok = false;
 						}
 					} else {
-						// beta 容器代（b1.6.6）＝gc.j 直收容器引用（本窗实证形），字母面在册。
-						String jDesc = "L" + contCls + ";";
-						if (!fieldExists(jf, gc, "a", "I") || !fieldExists(jf, gc, "i", "I")
-								|| !fieldExists(jf, gc, "j", jDesc)) {
-							fail(a.version, "L2 GuiContainer fields absent: " + gc + ".a/i/j:" + jDesc);
+						// beta 容器代（b1.6.6 首靶）＝G 直收容器引用；字母面逐代漂移
+						// （b1.0＝a/h/i 对 b1.6.6＝a/i/j 活证）＝guiFields 锚面直读，不硬编码。
+						Map<String, Object> gwm2 = (Map<String, Object>) cr.get("guiFields");
+						String[] gwf2 = splitNameDesc((String) gwm2.get("width"));
+						String[] ghf2 = splitNameDesc((String) gwm2.get("height"));
+						String[] gcf2 = splitNameDesc((String) gwm2.get("container"));
+						if (!fieldExists(jf, gc, gwf2[0], "I") || !fieldExists(jf, gc, ghf2[0], "I")
+								|| !fieldExists(jf, gc, gcf2[0], gcf2[1])) {
+							fail(a.version, "L2 GuiContainer fields absent: " + gc + "." + gwf2[0] + "/"
+									+ ghf2[0] + "/" + gcf2[0] + ":" + gcf2[1]);
 							ok = false;
 						}
 					}
@@ -563,7 +579,8 @@ public final class AnchorSmokeTest {
 						if (contCls != null) {
 							if (!methodExists(jf, tri(contCls, (String) cr.get("containerClick")))
 									|| !methodExists(jf, tri(contCls, (String) cr.get("containerCanInteract")))
-									|| !methodExists(jf, tri(contCls, (String) cr.get("containerDrag")))
+									|| (cr.get("containerDrag") != null && !methodExists(jf,
+											tri(contCls, (String) cr.get("containerDrag"))))
 									|| !methodExists(jf, tri(contCls, (String) cr.get("containerAddMethod")))) {
 								fail(a.version, "L2 engine container methods absent: " + contCls);
 								ok = false;

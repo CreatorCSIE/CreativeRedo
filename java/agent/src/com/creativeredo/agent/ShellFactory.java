@@ -78,6 +78,13 @@ public final class ShellFactory {
 				}
 				Object iu = r.fPlayerInv.get(arg1);
 				for (int i = 0; i < 9; i++) {
+					// 5N 勘正（b1.0 r02→r05 三窗活证，本窗 javap 全链钉死）：beta ef＝双槽号制——
+					// d（ctor arg2）＝库存局部下标（ef.b()→e.c(d)：fx＝main[36]/armor[4] 两数组映射，
+					// 传 100+i/72+i 皆绕进 armor 支 AIOOBE＝r03/r04 渲染路实锤）；a＝容器槽号
+					// （原生 ci.a(ef)V addSlot 自派＝列表下标，fg.a(III)V 点击路读 ef.a→ji.a（不校验
+					// windowId）→ci.a(slotId)＝e.get 列表语义）。正解＝ctor 传 i（0..8），a 由原生
+					// addSlot 自派 72+i＝supplyClick ≥GRID 透传 super 恰命中热键栏槽。下排失灵的
+					// 真凶＝Slot 壳 canPlace 恒 false（见 genSlot 勘正），非槽号。
 					CreativeContainerCore.addSlot(r, container,
 							CreativeContainerCore.newSlot(r, null, iu, i, 8 + i * 18, 184));
 				}
@@ -344,6 +351,23 @@ public final class ShellFactory {
 		mv.visitInsn(Opcodes.RETURN);
 		mv.visitMaxs(0, 0);
 		mv.visitEnd();
+		// 5N r08：clickBoundsQuirk（锚键值＝"name:(III)V"，全 25 beta 靶扫＝仅 b1.0 在位）＝
+		// 原生 mouseClicked 纵界误读宽字段（Core.onClick 注释在册）→壳整体覆写＝Core 复原路，
+		// **不调 super**（原生判定即病灶）。无键代＝零覆写零回归。
+		String cbq = (String) cr.get("clickBoundsQuirk");
+		if (cbq != null) {
+			String[] cm = split(cbq);
+			mv = cw.visitMethod(Opcodes.ACC_PROTECTED, cm[0], cm[1], null, null);
+			mv.visitCode();
+			mv.visitVarInsn(Opcodes.ALOAD, 0);
+			mv.visitVarInsn(Opcodes.ILOAD, 1);
+			mv.visitVarInsn(Opcodes.ILOAD, 2);
+			mv.visitVarInsn(Opcodes.ILOAD, 3);
+			mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "onClick", "(Ljava/lang/Object;III)V", false);
+			mv.visitInsn(Opcodes.RETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+		}
 		cw.visitEnd();
 		return cw.toByteArray();
 	}
@@ -360,15 +384,37 @@ public final class ShellFactory {
 		mv.visitInsn(Opcodes.RETURN);
 		mv.visitMaxs(0, 0);
 		mv.visitEnd();
-		String[] click = split((String) cr.get("containerClick")); // du|a|(IIZLgq;)Liw;
+		String[] click = split((String) cr.get("containerClick")); // du|a|(IIZLgq;)Liw;｜(IILeh;)Lfy;
+		// 5N 勘正（b1.0 窗 VerifyError 活证）：click 参表逐代漂移＝b1.6+ 带 shift（IIIZ+P）／
+		// b1.0~b1.5 无 Z（II+P）＝按 desc 逐参转发，supplyClick 的 shift 位无参＝恒 0。
+		String cdesc = click[1];
+		java.util.List<Character> ck = new java.util.ArrayList<Character>();
+		for (int ci0 = 1; ci0 < cdesc.length() && cdesc.charAt(ci0) != ')'; ci0++) {
+			char ch0 = cdesc.charAt(ci0);
+			if (ch0 == 'I' || ch0 == 'Z') ck.add(Character.valueOf(ch0));
+			else if (ch0 == 'L') { ck.add(Character.valueOf('L')); ci0 = cdesc.indexOf(';', ci0); }
+		}
+		int pSlot = 1;
+		int playerSlot = -1;
+		int shiftSlot = -1;
+		for (int k = 0; k < ck.size(); k++) {
+			char t = ck.get(k).charValue();
+			if (t == 'L') playerSlot = pSlot;
+			if (t == 'Z') shiftSlot = pSlot;
+			pSlot++;
+		}
 		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, click[0], click[1], null, null);
 		mv.visitCode();
-		// du.a(IIZLgq;)＝(slotId,button,shift,player) 四参（this=0…player=4，本窗 r04 校验器钉）
+		// (slotId,button,shift,player)＝(this=0,1,2,[3Z],player)
 		mv.visitVarInsn(Opcodes.ALOAD, 0);
 		mv.visitVarInsn(Opcodes.ILOAD, 1);
 		mv.visitVarInsn(Opcodes.ILOAD, 2);
-		mv.visitVarInsn(Opcodes.ILOAD, 3);
-		mv.visitVarInsn(Opcodes.ALOAD, 4);
+		if (shiftSlot >= 0) {
+			mv.visitVarInsn(Opcodes.ILOAD, shiftSlot);
+		} else {
+			mv.visitInsn(Opcodes.ICONST_0);
+		}
+		mv.visitVarInsn(Opcodes.ALOAD, playerSlot);
 		mv.visitMethodInsn(Opcodes.INVOKESTATIC, CORE, "supplyClick",
 				"(Ljava/lang/Object;IIZLjava/lang/Object;)Z", false);
 		Label back = new Label();
@@ -377,10 +423,12 @@ public final class ShellFactory {
 		mv.visitInsn(Opcodes.ARETURN);
 		mv.visitLabel(back);
 		mv.visitVarInsn(Opcodes.ALOAD, 0);
-		mv.visitVarInsn(Opcodes.ILOAD, 1);
-		mv.visitVarInsn(Opcodes.ILOAD, 2);
-		mv.visitVarInsn(Opcodes.ILOAD, 3);
-		mv.visitVarInsn(Opcodes.ALOAD, 4);
+		int fs = 1;
+		for (int k = 0; k < ck.size(); k++) {
+			char t = ck.get(k).charValue();
+			mv.visitVarInsn(t == 'L' ? Opcodes.ALOAD : Opcodes.ILOAD, fs);
+			fs++;
+		}
 		mv.visitMethodInsn(Opcodes.INVOKESPECIAL, sup, click[0], click[1], false);
 		mv.visitInsn(Opcodes.ARETURN);
 		mv.visitMaxs(0, 0);
@@ -392,12 +440,17 @@ public final class ShellFactory {
 		mv.visitInsn(Opcodes.IRETURN);
 		mv.visitMaxs(0, 0);
 		mv.visitEnd();
-		String[] dr = split((String) cr.get("containerDrag"));
-		mv = cw.visitMethod(Opcodes.ACC_PROTECTED, dr[0], dr[1], null, null);
-		mv.visitCode();
-		mv.visitInsn(Opcodes.RETURN);
-		mv.visitMaxs(0, 0);
-		mv.visitEnd();
+		String drKey = (String) cr.get("containerDrag");
+		String[] dr = drKey == null ? null : split(drKey);
+		if (dr != null) {
+			// 代缺位制式（5N 实证）：b1.0～b1.5 Container 无拖拽分选法（b1.6+ 进口）＝
+			// 键不登＝不覆写，壳基类天然无此挂点。
+			mv = cw.visitMethod(Opcodes.ACC_PROTECTED, dr[0], dr[1], null, null);
+			mv.visitCode();
+			mv.visitInsn(Opcodes.RETURN);
+			mv.visitMaxs(0, 0);
+			mv.visitEnd();
+		}
 		cw.visitEnd();
 		return cw.toByteArray();
 	}
@@ -419,10 +472,33 @@ public final class ShellFactory {
 		mv.visitInsn(Opcodes.RETURN);
 		mv.visitMaxs(0, 0);
 		mv.visitEnd();
+		// 5N 勘正（b1.0 r02 活证）：canPlace 恒 false＝原生 ci.a 态机「空槽放置」（227→247 ifeq 323）
+		// 与「异 id 交换」（346 ifeq 657→id 不等→return）两支静默＝下排拿不起/替换不了。制式＝按
+		// 容器槽号分流：a≥GRID（72）＝热键栏槽（背源＝真库存）→true 放原生自跑；供给槽（<GRID）
+		// 仍 false（双保险，且 supplyClick 本就先拦）。纯字节码 GETFIELD（slotFields.slotNumber＝a:I，
+		// fg.a(III)V 读 ef.a＋ci.a(ef)V 自派 a 本窗实证）；缺键＝维持恒 false（0130/0223 raw add
+		// 不派 a＝现行为逐字节等价，存量靶零回归）。
 		String[] cp = split((String) cr.get("slotCanPlace"));
+		String numF = null;
+		Object sf = cr.get("slotFields");
+		if (sf instanceof Map && ((Map<String, Object>) sf).get("slotNumber") != null) {
+			numF = Anchor.fieldName((String) ((Map<String, Object>) sf).get("slotNumber"));
+		}
 		mv = cw.visitMethod(Opcodes.ACC_PUBLIC, cp[0], cp[1], null, null);
 		mv.visitCode();
-		mv.visitInsn(Opcodes.ICONST_0);
+		if (numF == null) {
+			mv.visitInsn(Opcodes.ICONST_0);
+		} else {
+			mv.visitVarInsn(Opcodes.ALOAD, 0);
+			mv.visitFieldInsn(Opcodes.GETFIELD, sup, numF, "I");
+			Label supply = new Label();
+			mv.visitIntInsn(Opcodes.SIPUSH, CreativeContainerCore.GRID);
+			mv.visitJumpInsn(Opcodes.IF_ICMPLT, supply);
+			mv.visitInsn(Opcodes.ICONST_1);
+			mv.visitInsn(Opcodes.IRETURN);
+			mv.visitLabel(supply);
+			mv.visitInsn(Opcodes.ICONST_0);
+		}
 		mv.visitInsn(Opcodes.IRETURN);
 		mv.visitMaxs(0, 0);
 		mv.visitEnd();

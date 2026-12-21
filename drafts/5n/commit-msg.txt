@@ -1,0 +1,39 @@
+5N 转正：Beta 25 锚（group_R Beta 形产线）＋b1.0 下排炸点⑧三修——三窗目验全过
+
+产线/金门（anchor_gen group_R Beta 形）：
+- Beta 形漂移实锤扩形：G 无 List 字段（槽表在 Container 类）＋guiContainer=0 cand 换判据
+  （inventorySlots:Container 基类＋恰二 int＋abstract＋有超类）＋carriedGet/Set 方法面判据
+  ＋guiFields 八键＋渲染 helper 四键（guiTexRect/guiGradient/guiDrawString/texGetMethod）
+  ＋openContainerField/craftContainerField＋screenField＋supplyMode=itemsList。
+- 金门：b1.6.6 新门 FAIL=0（47+11 键全等，手工件＝实物终审盲推复现）＋0130/0223/0110
+  双开关最严面 FAIL=0＋0420 draft-vs-draft 零 diff（唯一差＝本批有意 --alpha-backfill 双键）。
+- Slot 自声明字段收紧（b1.4 双候选修）；25/25 复产 ok=25 bad=0；merge 入 registry（era=beta、
+  L1 保 CLICK、engine:true 无 newScreen、backfill 直登）；index 144；build 绿（145 json 入 jar）；
+  SMOKE OK: all anchors（expect 11×10／12×15 零校正）。
+- 冒烟面两代缺位修：SmokeTest beta 分支 guiFields 字母锚面直读（b1.0＝a/h/i 非 a/i/j）
+  ＋containerDrag 不登守卫（SmokeTest＋ShellFactory 同款——b1.0~b1.5 无拖拽法，b1.6+ 进口）。
+
+炸点⑧ b1.0 盘下排热键栏交互失灵（r01→r08b 八轮闭账）：
+- 修一（双槽号制误诊，r03/r04 渲染 AIOOBE＋r02→r05 弯路）：beta ef＝d（ctor arg2）库存局部
+  下标（ef.b()→fx.c(d)：fx＝main[36]/armor[4] 两数组映射，传 72+i 绕进 armor 支）／a 容器槽号
+  （原生 addSlot 自派 72..80，点击路读 ef.a）。ShellFactory.open containerShim 热键栏 ctor
+  改传 i（0..8），a 交原生自派；锚 slotNumber=a 本正确。
+- 修二（真凶＝b1.0 独有原生 quirk）：fg.a(III)V mouseClicked 纵界判定 getfield 序列 c,a,d,h,a,a
+  ——误读宽字段 a 非高字段 h，208 高盘下排 rel≥176 全判 −999 吞点击（r06/r07 实测 38+13 发坐实；
+  全 25 靶扫仅 b1.0 带病，b1.0_01 起 clean）。锚键 clickBoundsQuirk="a:(III)V"（split() 吃冒号
+  格式——竖线曾炸 r08）驱动 genGui 整体覆写（不调 super）→Core.onClick 复原命中测试（rel 对槽
+  b/c ±1 容差＋纵界读 h）＋mContClick 反射直调容器 click（虚分派落壳覆写→supplyClick 仲裁→
+  super 原生态机）。
+- 修三（canPlace 恒 false＝r02 放置/交换静默支）：genSlot 纯字节码键驱动分流（GETFIELD
+  slotFields.slotNumber＋SIPUSH GRID(72)＋IF_ICMPLT：≥GRID＝热键栏 true／供给 false；
+  缺键＝恒 false 零回归）。
+- 闭账后 dbg click 临时诊断已摘除→重 build 绿＋SMOKE OK。
+
+目验（integrations/attic/out/phase5n-*-rNN）：
+- b1.0 r08b：下排拿起/放置/交换合并＋供给取给＋滑轮分页＋9 格回填＋飞行＋放置不消耗＝全过。
+- b1.3_01 r01：backfill fired＋reflectDirect install＋fly armed＋shell/container opened 零异常＝过。
+- b1.6.5 r01：items=197 maxOffset=16 开盘＋拖拽代目验＝过。
+
+宁缺/留痕：
+- containerDrag b1.0~b1.5 不产（拖拽分选 b1.6+ 进口；b1.6.5/b1.6.6 在产实证）。
+- b1.2_02-20110517（未混淆内部构建）／b1.3_01-pcg（PC Gamer demo）＝用户裁定 2026-12-21 不做。

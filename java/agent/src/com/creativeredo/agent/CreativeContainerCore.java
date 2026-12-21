@@ -43,7 +43,7 @@ public final class CreativeContainerCore {
 		Field fStackCount, fStackId, fCarried, fCarriedInv, fSupplyList;
 		Field fSlotX, fSlotY, fSlotNum;
 		Field fCrIdx; // ghostSlot 旁门（5F-0f）：SupplyCell 壳 crIdx 字段（-1＝光标库存）
-		Method mAddSlot, mCarriedGet, mCarriedSet, mStackMax, mStackCopy;
+		Method mAddSlot, mCarriedGet, mCarriedSet, mStackMax, mStackCopy, mContClick;
 		Method mTexRect, mGradient, mDrawString, mGetTexture;
 		Method mInvGet, mInvSet; // ghostSlot 热键栏＝真实库存 IInventory 面直读写（5F-0f）
 		boolean ghostCursor; // containerRefs.carriedBackend=="ghostSlot"（缺省 false＝native 现行为）
@@ -98,6 +98,9 @@ public final class CreativeContainerCore {
 				// 无包装代：槽表宿主＝GuiContainer 本身（0130 h.j／0223 c/a/j.j，本窗 javap 实证）；
 				// mAddSlot 空＝raw List.add（编译盘 this.j.add 同制式）。
 				fContSlots = field(guiCls, Anchor.fieldName((String) cr.get("containerSlotsField")));
+			}
+			if (containerCls != null && cr.get("containerClick") != null) {
+				mContClick = tripleMethod(cr, "containerClick");
 			}
 			fPlayerInv = tripleField(cr, "playerInventoryField");
 			fOpenCont = tripleField(cr, "openContainerField");
@@ -588,6 +591,61 @@ public final class CreativeContainerCore {
 	}
 
 	// ---- 点击/滚轮 ----
+
+	/** 5N r08（b1.0 clickBoundsQuirk 专用覆写路，锚键驱动）：Beta 早代原生 mouseClicked 纵界误读
+	 *  **宽**字段（b1.0 fg.a(III)V 本窗 javap 实锤：越界段 getfield 序列 c,a,d,h,a,a——末项应＝h；
+	 *  全 25 beta 靶扫＝仅此一发，b1.0_01 起即 c,a,d,h,a,h）——208 高盘下排（rel 184..200 ≥176）
+	 *  被误判窗外＝−999 丢弃（r06/r07 实测 38+13 发坐实）。本法＝复原原生命中测试（rel 对 slot
+	 *  b/c ±1 容差，同 a(ef,II)Z 形）＋纵界改读 h＋容器 click 直调（虚分派落壳覆写＝supplyClick
+	 *  仲裁→super 原生态机，无递归）。button 仅 0/1（原生同门）；窗外−999 交原生丢弃支。 */
+	static void onClick(Object gui, int x, int y, int button) {
+		State s = state(gui);
+		if (s == null || (button != 0 && button != 1)) {
+			return;
+		}
+		try {
+			Resolved r = s.r;
+			int w = r.fGuiWidth.getInt(gui);
+			int h = r.fGuiHeight.getInt(gui);
+			int rx = x - (r.fGuiScreenW.getInt(gui) - w) / 2;
+			int ry = y - (r.fGuiScreenH.getInt(gui) - h) / 2;
+			Object hit = null;
+			java.util.List<?> slots = s.container == null ? null
+					: (java.util.List<?>) r.fContSlots.get(s.container);
+			if (slots != null) {
+				for (Object slot : slots) {
+					int sx = r.fSlotX.getInt(slot);
+					int sy = r.fSlotY.getInt(slot);
+					if (rx >= sx - 1 && rx < sx + 17 && ry >= sy - 1 && ry < sy + 17) {
+						hit = slot;
+						break;
+					}
+				}
+			}
+			int slotId = hit == null ? -1 : r.fSlotNum.getInt(hit);
+			if (rx < 0 || ry < 0 || rx >= w || ry >= h) {
+				slotId = -999;
+			}
+			if (slotId == -1 || r.mContClick == null) {
+				return;
+			}
+			Class<?>[] pt = r.mContClick.getParameterTypes();
+			Object[] args = new Object[pt.length];
+			int ii = 0;
+			for (int k = 0; k < pt.length; k++) {
+				if (pt[k] == int.class) {
+					args[k] = Integer.valueOf(ii++ == 0 ? slotId : button);
+				} else if (pt[k] == boolean.class) {
+					args[k] = Boolean.FALSE; // quirk 代＝无 Z 形；防御性恒 false
+				} else {
+					args[k] = s.player;
+				}
+			}
+			r.mContClick.invoke(s.container, args);
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] engine onClick FAILED: " + t);
+		}
+	}
 
 	/** Container 壳 doClick 供给仲裁（beta 代四参面 slotId,button,shift,player——r04 校验器钉）：
 	 *  接管返 true（生成体 ACONST_NULL/ARETURN），热键栏/外区返 false 透传 super（b1.8 GCC L59 同构）。 */

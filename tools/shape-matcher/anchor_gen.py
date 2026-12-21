@@ -8,7 +8,10 @@
       ＋ L2 盘键组 rebuild 形（5F-0b group_P：pickerBase/display/retarget/库存链/图标链/
         供源/光照/纹理通道全键盲推导；newScreen 壳族指认＝转正批手工，L3 容器面不产）
       ＋ L2 盘键组 container 形（5I group_Q：Indev 0124+ 容器代 containerRefs 键组盲推导，
-        判据母本＝0130/0223 金标准逐键对账；group_P 未产 L2 方跑，核心链任一环歧义＝整层不登）。
+        判据母本＝0130/0223 金标准逐键对账；group_P 未产 L2 方跑，核心链任一环歧义＝整层不登）
+      ＋ L2 盘键组 Beta 容器形（5N group_R：--beta-shape 开关制，b1.0～b1.6.5 段 containerRefs
+        键组盲推导，判据母本＝b1.6.6 金标准逐键对账；G 无 List＋Container 基类面＋carried
+        方法面＋guiFields 八键＋渲染 helper 族＝形漂移六条全中方可产层）。
 
 验收门＝--gold 对账：对已登记 11 金标准靶逐键 diff，
   MISSING（金有gen无）/DIFF（值不等）＝FAIL（修判据）；
@@ -1521,6 +1524,46 @@ class Gen:
                 return True
         return False
 
+    def _backfill_keys(self, crefs, K):
+        """5M-k 创造 9 格回填（a1.2.6 活证，用户在册 2026-12-20；5N 抽段共用）：
+        L1.creativeClass 自带 (LX;)V 回填法＝bipush 9 循环＋new K＋[LK; 数组写＋
+        Minecraft 玩家字段读（jt.b(eb)：ea.a 谱块写前 9 格，非空槽 count=1）。原生调用点＝
+        进世界/重生路（install 在 le.c 尾赶不上）⇒ 产 backfillMethod/backfillPlayerField，
+        install 尾反射打一次。非恰一＝不产（宁缺；infdev init()V 无参形天然不匹配＝零 diff 门保护）。"""
+        mc = self.main_cls
+        if not (getattr(self, "alpha_bf", False) and self.creative and self.creative in self.C):
+            return
+        bfs = []
+        for mk in self.C[self.creative]["methods"]:
+            if not re.match(r"[\w$]+\(L[\w./$]+\;\)V$", mk):
+                continue
+            b = self.C[self.creative]["methods"][mk]
+            if (("bipush        9" in b or "iconst_9" in b)
+                    and re.search(r"new\s+#\d+\s+// class %s\b" % re.escape(slash(K)), b)
+                    and ("[L%s;" % slash(K)) in b
+                    and re.search(r"// Field %s\.\w+:L" % re.escape(slash(mc)), b)):
+                bfs.append(mk)
+        if len(bfs) != 1:
+            return
+        mk = bfs[0]
+        nm, desc = mk[:mk.index("(")], mk[mk.index("("):]
+        # 真调用门（5M-k 收紧，0420/a1.0.1_01 误产案）：主类体必含经控制器基座
+        # （或创造类自身）虚分派的同名法＝原生进世界/重生路真打此法（a1.2.6 iv.b:(Leb;)V
+        # 双调用点实锤）；形似无人调＝不产（0420 d/c.a 无主类调用点＝拒，零 diff 门自洽）。
+        owners = [o for o in (self.base, self.creative) if o]
+        mcb = "\n".join(self.methods(mc).values())
+        called = any(re.search(r"invokevirtual\s+#\d+\s+// Method %s\.%s:%s"
+                               % (re.escape(slash(o)), re.escape(nm), re.escape(desc)),
+                               mcb) for o in owners)
+        if not called:
+            return
+        pm = re.search(r"// Field %s\.(\w+):L" % re.escape(slash(mc)),
+                       self.C[self.creative]["methods"][mk])
+        if pm:
+            crefs["backfillMethod"] = "%s|%s|%s" % (slash(self.creative), nm, desc)
+            crefs["backfillPlayerField"] = "%s:L%s;" % (pm.group(1),
+                re.search(r"\(L([\w./$]+);\)V", mk).group(1))
+
     def group_Q(self):
         """container 形盘键组盲推导（代际盘语义戒律：0124 起＝container 语义；仅 group_P 未产
         L2 时跑）。核心链全有或全无（任一环歧义＝整层不登，宁缺勿错）：pair→K；invIface＝
@@ -2028,40 +2071,9 @@ class Gen:
                 iw = rbody.find("getEventDWheel")
                 if 0 <= ip < iw:
                     crefs["mouseEventHook"] = "%s:()V" % mev
-        # 5M-k 创造 9 格回填（a1.2.6 活证，用户在册 2026-12-20）：Alpha 原生创造控制器
-        # （L1.creativeClass＝jt）自带 (LX;)V 回填法＝bipush 9 循环＋new K＋[LK; 数组写＋
-        # Minecraft 玩家字段读（jt.b(eb)：ea.a 谱块写前 9 格，非空槽 count=1）。原生调用点＝
-        # 进世界/重生路（install 在 le.c 尾赶不上）⇒ 产 backfillMethod/backfillPlayerField，
-        # install 尾反射打一次。非恰一＝不产（宁缺；infdev init()V 无参形天然不匹配＝零 diff 门保护）。
-        if getattr(self, "alpha_bf", False) and self.creative and self.creative in self.C:
-            bfs = []
-            for mk in self.C[self.creative]["methods"]:
-                if not re.match(r"[\w$]+\(L[\w./$]+\;\)V$", mk):
-                    continue
-                b = self.C[self.creative]["methods"][mk]
-                if (("bipush        9" in b or "iconst_9" in b)
-                        and re.search(r"new\s+#\d+\s+// class %s\b" % re.escape(slash(K)), b)
-                        and ("[L%s;" % slash(K)) in b
-                        and re.search(r"// Field %s\.\w+:L" % re.escape(slash(mc)), b)):
-                    bfs.append(mk)
-            if len(bfs) == 1:
-                mk = bfs[0]
-                nm, desc = mk[:mk.index("(")], mk[mk.index("("):]
-                # 真调用门（5M-k 收紧，0420/a1.0.1_01 误产案）：主类体必含经控制器基座
-                # （或创造类自身）虚分派的同名法＝原生进世界/重生路真打此法（a1.2.6 iv.b:(Leb;)V
-                # 双调用点实锤）；形似无人调＝不产（0420 d/c.a 无主类调用点＝拒，零 diff 门自洽）。
-                owners = [o for o in (self.base, self.creative) if o]
-                mcb = "\n".join(self.methods(mc).values())
-                called = any(re.search(r"invokevirtual\s+#\d+\s+// Method %s\.%s:%s"
-                                       % (re.escape(slash(o)), re.escape(nm), re.escape(desc)),
-                                       mcb) for o in owners)
-                if called:
-                    pm = re.search(r"// Field %s\.(\w+):L" % re.escape(slash(mc)),
-                                   self.C[self.creative]["methods"][mk])
-                    if pm:
-                        crefs["backfillMethod"] = "%s|%s|%s" % (slash(self.creative), nm, desc)
-                        crefs["backfillPlayerField"] = "%s:L%s;" % (pm.group(1),
-                            re.search(r"\(L([\w./$]+);\)V", mk).group(1))
+        # 5M-k 创造 9 格回填（a1.2.6 活证，用户在册 2026-12-20）：判据抽段＝_backfill_keys
+        # （5N 与 group_R Beta 面共用；逐行等价迁移＝老金门零 diff 保护）。
+        self._backfill_keys(crefs, K)
         # 5J 基岩门键＝placeHost（clickMouse）体恰一对 GETSTATIC B.f + IF_ACMPEQ
         # （25 靶实证每靶恰一；运行时审计 23 靶全中＝该字段即 registry[7]，0627/0629 同族代）。
         # 0420 代无原生 gameMode 门（0630 系 ARM 路），b1.8 基座瞬破含基岩＝引擎 PLACE 织
@@ -2165,6 +2177,584 @@ class Gen:
                      "engine 开关非 jar 事实＝转正批手工加；rebuildRefs 缺键＝本代不触/歧义不登。",
         }
 
+    # ---- R 组：Beta 段容器代 L2 containerRefs 键组（5N 盲推导，金标准＝b1.6.6） ----
+    def _beta_stack(self):
+        """Beta 代 K/B/IT 三元形（5N，实物对榫＝b1.6.6 iw／b1.0 fy）：K＝非 interface＋2~4 枚
+        非 static int＋<init>(III)V（stackFields iload 源）＋恰一 ()LK;（copy）。
+        IT（Item）＝<init>(LI;)V 参型：恰一 static 自型数组＋<init>(I)V 体 sipush 256 注册表
+        偏移＋K 恰一 ()LI; 取型法；B（Block）＝<init>(LB;I)V 参型：恰一 static 自型数组＋
+        子类族≥5＋ctor 体恰读 B 一 int 字段＋B≠IT（b1.6.6 活证＝gk 亦满足 Block 形，
+        (Lgk;I)V 委托 ctor 混入＝须先钉 IT 再排除）。Indev 制 _pair_cands 对 Beta 不适用＝
+        活证：b1.6.6 iw 无 <init>(I)V。返回 [(K, B, IT, barr, iarr)]。"""
+        hits = []
+        for nm, c in self.C.items():
+            if nm.startswith("java.") or c.get("iface"):
+                continue
+            ints = [f for t, f, st in c["fields"] if t == "int" and not st]
+            if not (2 <= len(ints) <= 4) or "<init>(III)V" not in c["methods"]:
+                continue
+            ms = c["methods"]
+            its = []
+            for k in ms:
+                m = re.match(r"<init>\(L([\w./$]+);\)V$", k)
+                if not m:
+                    continue
+                IT = m.group(1).replace("/", ".")
+                if IT not in self.C or IT == nm or IT.startswith("java."):
+                    continue
+                iarr = [f for t, f, st in self.C[IT]["fields"] if st and t == "%s[]" % IT]
+                if len(iarr) != 1 or len([k2 for k2 in ms
+                                          if k2 == "<init>(L%s;)V" % slash(IT)]) != 1:
+                    continue
+                if not re.search(r"sipush\s+256\b",
+                                 self.C[IT]["methods"].get("<init>(I)V", "")):
+                    continue
+                if len([k2 for k2 in ms
+                        if k2[k2.index("("):] == "()L%s;" % slash(IT)]) != 1:
+                    continue
+                its.append((IT, iarr[0]))
+            bs = []
+            icand = tuple(i for i, _ in its)
+            for k, body in ms.items():
+                m = re.match(r"<init>\(L([\w./$]+);I\)V$", k)
+                if not m or not body:
+                    continue
+                B = m.group(1).replace("/", ".")
+                if B not in self.C or B == nm or B in icand or len(self.subs_of(B)) < 5:
+                    continue
+                barr = [f for t, f, st in self.C[B]["fields"] if st and t == "%s[]" % B]
+                ids = sorted({x for x in re.findall(
+                    r"// Field %s\.([\w$]+):I" % re.escape(m.group(1)), body)})
+                if len(barr) == 1 and len(ids) == 1:
+                    bs.append((B, barr[0]))
+            if len(bs) == 1 and len(its) == 1 and \
+               len([k for k in ms if k[k.index("("):] == "()L%s;" % slash(nm)]) == 1:
+                hits.append((nm, bs[0][0], its[0][0], bs[0][1], its[0][1]))
+        return hits
+
+    def group_R(self):
+        """Beta 段 L2 container 形盲推导（5N，金标准＝b1.6.6 逐键对账 FAIL=0 门在册；仅
+        --beta-shape 且 group_P/group_Q 未产 L2 时跑）。形漂移六条（考古仓 src-minecraft-beta-1.1
+        GuiContainer.java 实证，PROGRESS §本窗）：①G 无 List（槽表在 Container 类＝addSlot 体
+        gn.a=e.size() 双钉）；②G＝abstract＋有超类＋恰二 int（ctor sipush 176/166 PUTFIELD 序）
+        ＋恰一 Container 基类型字段；③光标栈在 InventoryPlayer 方法面（carriedGet＝()LK; 体直读
+        :LK; 字段支，数组元读支自灭）；④mouseClicked (III)V 体＝转调控制器（无 K 字段直引＝
+        Indev click 判据必零中）；⑤entryGui ctor＝(Lplayer;)V 单参；⑥backfill 二键承 alpha_bf
+        门（_backfill_keys 共用段）。核心链全有或全无（歧义＝整层不登，宁缺勿错）；逐键独立
+        面＝containerDrag（b1.0~b1.4 代缺位＝键不产）。"""
+        if not getattr(self, "beta_shape", False):
+            return
+        if self.picker is not None or getattr(self, "container", None) is not None:
+            return
+        mc = self.main_cls
+        fonts = set()
+        for nm, c in self.C.items():
+            if nm.startswith("java.") or c.get("iface"):
+                continue
+            ms = c["methods"]
+            if any(k.endswith("(Ljava/lang/String;III)V") for k in ms) and \
+               any(k.endswith("(Ljava/lang/String;)I") for k in ms):
+                fonts.add(nm)
+
+        def dsc(k):
+            return k[k.index("("):]
+
+        def mkey(k):
+            return "%s:%s" % (k[:k.index("(")], k[k.index("("):])
+
+        # 1) K/B/IT 三元
+        stk = self._beta_stack()
+        if len(stk) != 1:
+            self.ev.append("beta: stack cand=%d (miss)" % len(stk))
+            return
+        K, B, IT, barr, iarr = stk[0]
+        Ks, Bs, ITs = slash(K), slash(B), slash(IT)
+        # 2) invIface＝interface 八法形（按返回型＋参型判，d_/y_/a_ 长名代字母无关）
+        invs = []
+        for nm, c in self.C.items():
+            if not c.get("iface"):
+                continue
+            ms = list(c["methods"])
+            if (len([k for k in ms if dsc(k) == "(I)L%s;" % Ks]) == 1
+                    and len([k for k in ms if dsc(k) == "(II)L%s;" % Ks]) == 1
+                    and len([k for k in ms if dsc(k) == "(IL%s;)V" % Ks]) == 1
+                    and len([k for k in ms if dsc(k) == "()Ljava/lang/String;"]) == 1
+                    and len([k for k in ms if dsc(k) == "()I"]) == 2
+                    and len([k for k in ms if dsc(k) == "()V"]) == 1
+                    and len([k for k in ms
+                             if re.match(r"^[\w$]+\(L[\w./$]+\;\)Z$", k)]) == 1):
+                invs.append(nm)
+        if len(invs) != 1:
+            self.ev.append("beta: invIface=%d cand (miss)" % len(invs))
+            return
+        I = invs[0]
+        Is = slash(I)
+        # 3) Slot＝ctor (LI;III)V 恰一＋自声明 I 型库存字段（真基座 Slot 四件套自声明；
+        #    转发子类 ctor 同形零字段＝b1.4 双候选活证 rs extends fi，收形剔之）
+        sck = "<init>(L%s;III)V" % Is
+        slots = [nm for nm, c in self.C.items()
+                 if not c.get("iface") and sck in c["methods"]
+                 and len([1 for t, f, st in c["fields"] if t == I and not st]) == 1]
+        if len(slots) != 1:
+            self.ev.append("beta: slot=%d cand (miss)" % len(slots))
+            return
+        sl = slots[0]
+        # 4) Container 基类＝click (II?ZLP;)LK; 恰一＋add (LS;)V 恰一＋canInteract (LP;)Z 恰一
+        # ＋≥1 List 字段（槽表在容器＝Beta 代特征）；控制器基座 nx 同含 click 形＝add 判据自灭。
+        Cc = []
+        for nm, c in self.C.items():
+            if nm.startswith("java.") or c.get("iface"):
+                continue
+            ms = c["methods"]
+            if not [f for t, f, st in c["fields"] if t == "java.util.List" and not st]:
+                continue
+            clk = [k for k in ms
+                   if re.match(r"^[\w$]+\(II(?:Z)?L([\w./$]+);\)L%s;$" % re.escape(Ks), k)]
+            if len(clk) != 1:
+                continue
+            P = re.match(r"^[\w$]+\(II(?:Z)?L([\w./$]+);\)L%s;$" % re.escape(Ks), clk[0]).group(1)
+            P = P.replace("/", ".")
+            add = [k for k in ms if dsc(k) == "(L%s;)V" % slash(sl)]
+            can = [k for k in ms if dsc(k) == "(L%s;)Z" % slash(P)]
+            if len(add) == 1 and len(can) == 1:
+                Cc.append((nm, clk[0], P, add[0], can[0]))
+        if len(Cc) != 1:
+            self.ev.append("beta: containerClass=%d cand (miss)" % len(Cc))
+            return
+        Ccls, cclick, P, cadd, ccan = Cc[0]
+        Ps, Cs = slash(P), slash(Ccls)
+        if P not in self.C:
+            self.ev.append("beta: playerClass unresolvable (miss)")
+            return
+        drg = [k for k in self.methods(Ccls) if dsc(k) == "(L%s;IIZ)V" % Ks]
+        # 5) G＝abstract＋有超类＋恰二 int＋恰一 Container 字段＋draw (IIF)V 体 getfield 双 int
+        # ＋mouseClicked＝(III)V 体转调控制器返栈法（b1.6.6 nx.a(IIIZLgq;)Liw;／b1.0
+        # ji.a(IIILeh;)Lfy;＝代形差皆中；mouseMovedOrUp 空桩自灭）
+        Gc = []
+        for nm, c in self.C.items():
+            if nm.startswith("java.") or c.get("iface") or not c.get("abstract") \
+                    or not c.get("super"):
+                continue
+            ms = c["methods"]
+            nf = [(t, f) for t, f, st in c["fields"] if not st]
+            ints = [f for t, f in nf if t == "int"]
+            cfs = [f for t, f in nf if t == Ccls]
+            if not (len(ints) == 2 and len(cfs) == 1):
+                continue
+            draws = [k for k in ms
+                     if dsc(k) == "(IIF)V"
+                     and all(re.search(r"// Field (?:[\w./$]+\.)?%s:I\b" % re.escape(f), ms[k])
+                             for f in ints)]
+            clicks = [k for k in ms
+                      if dsc(k) == "(III)V"
+                      and re.search(r"invokevirtual\s+#\d+\s+// Method (?:[\w./$]+\.)?[\w$]+:"
+                                    r"\([IZL\w./$;]*L%s;\)L%s;" % (re.escape(Ps), re.escape(Ks)),
+                                    ms[k])]
+            if len(draws) == 1 and len(clicks) == 1:
+                Gc.append((nm, clicks[0], draws[0], cfs[0]))
+        if len(Gc) != 1:
+            self.ev.append("beta: guiContainer=%d cand (miss)" % len(Gc))
+            return
+        G, gclick, gdraw, gcf = Gc[0]
+        gc = self.C[G]
+        gints = [f for t, f, st in gc["fields"] if not st and t == "int"]
+        # 宽高序＝ctor 常量 PUTFIELD 序（176→width，166→height）
+        ctor = next((k for k in gc["methods"] if k.startswith("<init>")), "")
+        cmap, last = {}, None
+        for l in gc["methods"].get(ctor, "").splitlines():
+            m = re.search(r"\b(?:bipush|sipush)\s+(\d+)\b", l)
+            if m:
+                last = int(m.group(1))
+                continue
+            m = re.search(r"putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):I\b", l)
+            if m and last is not None and m.group(1) in gints:
+                cmap[last] = m.group(1)
+                last = None
+        if cmap.get(176) is None or cmap.get(166) is None or cmap[176] == cmap[166]:
+            self.ev.append("beta: gui wh ctor consts fail %s (miss)" % sorted(cmap.items()))
+            return
+        S = gc["super"]
+        sc = self.C.get(S)
+        if not sc:
+            self.ev.append("beta: screenBase absent (miss)")
+            return
+        nstat = [(t, f) for t, f, st in sc["fields"] if not st]
+        mcf = [f for t, f in nstat if t == mc]
+        intf = [f for t, f in nstat if t == "int"]
+        blf = [f for t, f in nstat if t == "boolean"]
+        fnt = [(f, t) for t, f in nstat if t in fonts]
+        if not (len(mcf) == 1 and len(intf) == 2 and len(blf) == 1 and len(fnt) == 1):
+            self.ev.append("beta: screenBase fail mc=%d int=%d bool=%d font=%d (miss)"
+                           % (len(mcf), len(intf), len(blf), len(fnt)))
+            return
+        font = fnt[0][1]
+        # 6) 槽表双钉＝addSlot 体「getfield List → List.size → putfield 槽 int」序（du.e＋gn.a；
+        # 三 List 字段代＝d/g 不入此序）
+        abody = self.body(Ccls, cadd)
+        lastl, slotsf, slotnum = None, None, None
+        for l in abody.splitlines():
+            m = re.search(r"getfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):Ljava/util/List;", l)
+            if m:
+                lastl = m.group(1)
+                continue
+            m = re.search(r"putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):I\b", l)
+            if m and lastl is not None and slotnum is None:
+                slotsf, slotnum = lastl, m.group(1)
+        lint = [f for t, f, st in self.C[Ccls]["fields"] if t == "java.util.List" and not st]
+        sint = [f for t, f, st in self.C[sl]["fields"] if t == "int" and not st]
+        if slotsf not in lint or slotnum not in sint:
+            self.ev.append("beta: slotsField/slotNumber pin fail %s/%s (miss)" % (slotsf, slotnum))
+            return
+        # 7) Slot ctor iload 形：x=iload3、y=iload4、inventory=aload1→putfield :LI;
+        imap, invf, lasta = {}, None, None
+        for l in self.body(sl, sck).splitlines():
+            m = re.search(r"\b(?:iload|aload)(?:_(\d)|\s+(\d+))\b", l)
+            if m:
+                lasta = int(m.group(1) if m.group(1) is not None else m.group(2))
+                continue
+            m = re.search(r"putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):(I|L%s;)\s*$"
+                          % re.escape(Is), l)
+            if m and lasta is not None:
+                if m.group(2) == "I":
+                    imap.setdefault(lasta, m.group(1))
+                else:
+                    invf = m.group(1)
+                lasta = None
+        if 3 not in imap or 4 not in imap or imap[3] == imap[4] or not invf:
+            self.ev.append("beta: slotFields iload map fail %s inv=%s (miss)"
+                           % (sorted(imap.items()), invf))
+            return
+        canp = None
+        kc = [k for k in self.methods(sl) if dsc(k) == "(L%s;)Z" % Ks]
+        if len(kc) == 1:
+            canp = mkey(kc[0])
+        else:
+            kc = [k for k in self.methods(sl) if dsc(k) == "()Z"]
+            if len(kc) == 1:
+                canp = mkey(kc[0])
+        if canp is None:
+            self.ev.append("beta: slotCanPlace fail (miss)")
+            return
+        # 8) stackFields＝<init>(III)V iload1→id／iload2→count／iload3→damage
+        kmap, lastl2 = {}, None
+        for l in self.body(K, "<init>(III)V").splitlines():
+            m = re.search(r"\biload(?:_(\d)|\s+(\d+))\b", l)
+            if m:
+                lastl2 = int(m.group(1) if m.group(1) is not None else m.group(2))
+                continue
+            m = re.search(r"putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):I\b", l)
+            if m and lastl2 in (1, 2, 3):
+                kmap.setdefault(lastl2, m.group(1))
+                lastl2 = None
+        if not all(s in kmap for s in (1, 2, 3)) or len({kmap[s] for s in (1, 2, 3)}) != 3:
+            self.ev.append("beta: stackFields iload map fail %s (miss)" % sorted(kmap.items()))
+            return
+        getter = next((k for k in self.methods(K) if dsc(k) == "()L%s;" % ITs), "")
+        mx = [k for k in self.methods(K)
+              if dsc(k) == "()I"
+              and re.search(r"invokevirtual\s+#\d+\s+// Method (?:%s\.)?%s:\(\)L%s;"
+                            % (re.escape(Ks), re.escape(getter[:getter.index("(")]),
+                               re.escape(ITs)), self.body(K, k))
+              and re.search(r"invokevirtual\s+#\d+\s+// Method %s\.[\w$]+:\(\)I"
+                            % re.escape(ITs), self.body(K, k))]
+        if len(mx) != 1:
+            self.ev.append("beta: stackMaxMethod=%d cand (miss)" % len(mx))
+            return
+        cpy = [k for k in self.methods(K) if dsc(k) == "()L%s;" % Ks]
+        if len(cpy) != 1:
+            self.ev.append("beta: stackCopyMethod=%d cand (miss)" % len(cpy))
+            return
+        # 9) 光标方法面＝InventoryPlayer（P 上恰一 I 实现类型字段）＋carriedGet/Set
+        Uset = {nm for nm, c in self.C.items()
+                if not c.get("iface") and I in (c.get("ifaces") or [])}
+        ipf = [(f, t) for t, f, st in self.C[P]["fields"] if not st and t in Uset]
+        if len(ipf) != 1:
+            self.ev.append("beta: inventoryPlayer=%d cand (miss)" % len(ipf))
+            return
+        invf2, U = ipf[0]
+        cget = [k for k in self.methods(U)
+                if dsc(k) == "()L%s;" % Ks
+                and re.search(r"getfield\s+#\d+\s+// Field (?:[\w./$]+\.)?[\w$]+:L%s;"
+                              % re.escape(Ks), self.body(U, k))]
+        cset = [k for k in self.methods(U) if dsc(k) == "(L%s;)V" % Ks]
+        if len(cget) != 1 or len(cset) != 1:
+            self.ev.append("beta: carried get=%d set=%d (miss)" % (len(cget), len(cset)))
+            return
+        # 10) 盘体钩子族：initGui＝()V 体 putfield :LC;（开写位＝openContainerField 定源）；
+        # bg＝G 恰一 (F)V；fg＝drawScreen 体自调 ()V；close＝余下 ()V 中体含控制器族
+        # (…LP;)V 调用（updateScreen 的 da.r:()V 等非控制器 owner 自灭）。
+        cfields = [f for t, f, st in self.C[P]["fields"] if not st and t == Ccls]
+        initg, openf = None, None
+        for k, body in gc["methods"].items():
+            if dsc(k) != "()V" or not body:
+                continue
+            m = re.search(r"putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):L%s;"
+                          % re.escape(Cs), body)
+            if m:
+                if initg is not None:
+                    initg = "AMBIG"
+                    break
+                initg, openf = k, m.group(1)
+        bgs = [k for k in gc["methods"] if dsc(k) == "(F)V"]
+        fgs = []
+        for kind, owner, name, desc in inv_sites(self.body(G, gdraw), G):
+            if desc == "()V" and (not owner or owner.replace("/", ".") == G) \
+                    and name + desc in gc["methods"]:
+                fgs.append(name + desc)
+        fgs = sorted(set(fgs))
+        ctrl_fam = {o for o in ([self.base] + (self.subs_of(self.base) if self.base else [])) if o}
+        closes = []
+        for k, body in gc["methods"].items():
+            if dsc(k) != "()V" or not body or k == initg or k in fgs:
+                continue
+            for kind, owner, name, desc in inv_sites(body, G):
+                if kind == "virtual" and owner and owner.replace("/", ".") in ctrl_fam \
+                        and re.search(r"L%s;\)V$" % re.escape(Ps), desc):
+                    closes.append(k)
+                    break
+        if initg == "AMBIG" or len(bgs) != 1 or len(fgs) != 1 or len(closes) != 1:
+            self.ev.append("beta: hooks init=%s bg=%d fg=%s close=%d (miss)"
+                           % (initg, len(bgs), fgs, len(closes)))
+            return
+        if openf not in cfields or len(cfields) != 2:
+            self.ev.append("beta: containerFields=%d open=%s (miss)" % (len(cfields), openf))
+            return
+        craftf = [f for f in cfields if f != openf][0]
+        # 11) 渲染 helper：H＝S 祖先链上恰二 (IIIIII)V（rect＝体含 ldc 0.00390625f、gradient＝
+        # 体含 iand 双色分解）；guiDrawString＝font 无阴影腿（委托 (String,IIIZ)V 前压 iconst_0）
+        H = rect = grad = None
+        x = sc.get("super")
+        seen = set()
+        while x and x in self.C and x not in seen:
+            seen.add(x)
+            six = [k for k in self.methods(x) if dsc(k) == "(IIIIII)V"]
+            if len(six) == 2:
+                r = [k for k in six if "float 0.00390625f" in self.body(x, k)]
+                g = [k for k in six if re.search(r"\biand\b", self.body(x, k))]
+                if len(r) == 1 and len(g) == 1 and r[0] != g[0]:
+                    if H is not None:
+                        H = "AMBIG"
+                        break
+                    H, rect, grad = x, r[0], g[0]
+            x = self.C[x].get("super")
+        if H is None or H == "AMBIG":
+            self.ev.append("beta: guiTex H=%s (miss)" % H)
+            return
+        gs = [k for k in self.methods(font) if dsc(k) == "(Ljava/lang/String;III)V"]
+        gs2 = [k for k in gs
+               if re.search(r"iconst_0\s*\n\s*\d+:\s*invoke(?:virtual|special)\s+#\d+\s+"
+                            r"// Method (?:%s\.)?[\w$]+:\(Ljava/lang/String;IIIZ\)V"
+                            % re.escape(slash(font)), self.body(font, k))]
+        if len(gs2) != 1:
+            self.ev.append("beta: guiDrawString=%d cand (miss)" % len(gs2))
+            return
+        tms = self._tm_cands(G)
+        if len(tms) != 1:
+            self.ev.append("beta: renderEngine=%d cand (miss)" % len(tms))
+            return
+        tmf, tmd, Tm = tms[0]
+        tg = [k for k in self.methods(Tm) if k.endswith("(Ljava/lang/String;)I")]
+        if len(tg) != 1:
+            self.ev.append("beta: texGetMethod=%d cand (miss)" % len(tg))
+            return
+        # 12) 主类面：display/screenField/屏宽高/mouseEventHook
+        dkeys = [k for k in self.methods(mc) if dsc(k) == "(L%s;)V" % slash(S)]
+        if len(dkeys) != 1:
+            self.ev.append("beta: display=%d cand (miss)" % len(dkeys))
+            return
+        dkey = dkeys[0]
+        scr = [f for t, f, st in self.C[mc]["fields"] if not st and t == S]
+        if len(scr) != 1:
+            self.ev.append("beta: screenField=%d cand (miss)" % len(scr))
+            return
+
+        def _disp_field(getter):
+            hit = set()
+            for k, body in self.methods(mc).items():
+                if not body:
+                    continue
+                for mm in re.finditer(r"(?:invokestatic\s+#\d+\s+// Method org/lwjgl/opengl/"
+                                      r"Display\.%s|invokevirtual\s+#\d+\s+// Method org/lwjgl/"
+                                      r"opengl/DisplayMode\.%s):\(\)I" % (getter, getter), body):
+                    fm = re.search(r"putfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):I\b",
+                                   body[mm.end():mm.end() + 260])
+                    if fm:
+                        hit.add(fm.group(1))
+            return hit
+        dw, dh = _disp_field("getWidth"), _disp_field("getHeight")
+        mints = [f for t, f, st in self.C[mc]["fields"] if t == "int" and not st]
+        if (len(dw) != 1 or len(dh) != 1 or dw == dh
+                or not (dw <= set(mints) and dh <= set(mints))):
+            self.ev.append("beta: mcDisplay wh fail dw=%s dh=%s (miss)"
+                           % (sorted(dw), sorted(dh)))
+            return
+        mev = [k for k, body in self.C[S]["methods"].items()
+               if dsc(k) == "()V" and body and "Mouse.getEvent" in body]
+        if len(mev) != 1:
+            self.ev.append("beta: mouseEventHook=%d cand (miss)" % len(mev))
+            return
+        # 13) ENTRY＝主类 NEW eg→DUP→ALOAD0 GETFIELD→INVOKESPECIAL (LP;)V→INVOKEVIRTUAL display
+        # 指令序（beta 单参形＝喂玩家；支内 GETFIELD＝entryPlayerField 定源，T 须可派生为 P）
+        egs = {}
+        for s in [G] + self.subs_of(G):
+            for ck in self.C[s]["methods"]:
+                if re.match(r"<init>\(L%s;\)V$" % re.escape(Ps), ck):
+                    egs[s] = "(L%s;)V" % Ps
+        dn, dd = dkey[:dkey.index("(")], dkey[dkey.index("("):]
+        hits = []
+        for mk, body in self.methods(mc).items():
+            if not body:
+                continue
+            for eg in egs:
+                st, gf = 0, None
+                for l in body.splitlines():
+                    if st == 0:
+                        m = RE_NEW.search(l)
+                        if m and m.group(1).replace("/", ".") == eg:
+                            st = 1
+                    elif st == 1:
+                        if re.search(r"\bdup\b", l):
+                            st = 2
+                    elif st == 2:
+                        if re.search(r"\baload_0\b", l):
+                            st = 3
+                    elif st == 3:
+                        m = re.search(r"getfield\s+#\d+\s+// Field (?:[\w./$]+\.)?([\w$]+):"
+                                      r"L([\w./$]+);", l)
+                        if m:
+                            gf = (m.group(1), m.group(2).replace("/", "."))
+                            st = 4
+                    elif st == 4:
+                        if re.search(r"invokespecial\s+#\d+\s+// Method %s\.\"<init>\":\(L%s;\)V"
+                                     % (re.escape(slash(eg)), re.escape(Ps)), l):
+                            st = 5
+                    elif st == 5:
+                        if re.search(r"invokevirtual\s+#\d+\s+// Method (?:%s\.)?%s:%s"
+                                     % (re.escape(slash(mc)), re.escape(dn), re.escape(dd)), l):
+                            hits.append((mk, eg, gf))
+                            st = 0
+        okhits = []
+        for mk, eg, gf in hits:
+            if not gf:
+                continue
+            T = gf[1]
+            x, seen2 = T, set()
+            assignable = False
+            while x and x in self.C and x not in seen2:
+                seen2.add(x)
+                if x == P:
+                    assignable = True
+                    break
+                x = self.C[x].get("super")
+            if assignable:
+                okhits.append((mk, eg, gf))
+        if (not okhits or len({(m, e) for m, e, _ in okhits}) != 1
+                or len({gf for _, _, gf in okhits}) != 1):
+            self.ev.append("beta: entry seq=%s cand (miss)"
+                           % sorted({e for _, e, _ in okhits}))
+            return
+        emethod, eg, (pf_name, pf_type) = okhits[0]
+        # 14) 供源＝itemsList（IT 注册表 static 自型数组）
+        ia2 = [f for t, f, st in self.C[IT]["fields"] if st and t == "%s[]" % IT]
+        if len(ia2) != 1:
+            self.ev.append("beta: itemListField=%d cand (miss)" % len(ia2))
+            return
+        ms = list(self.C[I]["methods"])
+        i2 = [k for k in ms if dsc(k) == "()I"]
+        useable = [k for k in ms if dsc(k) == "(L%s;)Z" % Ps]
+        if len(useable) != 1:
+            self.ev.append("beta: invUseable=%d cand (miss)" % len(useable))
+            return
+        crefs = {
+            "guiContainer": slash(G),
+            "containerClass": slash(Ccls),
+            "containerSlotsField": "%s:Ljava/util/List;" % slotsf,
+            "containerAddMethod": mkey(cadd),
+            "containerCtorParam": "L%s;" % Cs,
+            "containerClick": fmtm(Ccls, cclick),
+            "containerCanInteract": fmtm(Ccls, ccan),
+            "slotClass": slash(sl),
+            "slotCtorDesc": sck[len("<init>"):],
+            "slotFields": {"x": "%s:I" % imap[3], "y": "%s:I" % imap[4],
+                           "slotNumber": "%s:I" % slotnum, "inventory": "%s:L%s;" % (invf, Is)},
+            "slotCanPlace": canp,
+            "invIface": slash(I),
+            "invMethods": {"size": mkey(i2[0]),
+                           "get": mkey(next(k for k in ms if dsc(k) == "(I)L%s;" % Ks)),
+                           "getDec": mkey(next(k for k in ms if dsc(k) == "(II)L%s;" % Ks)),
+                           "set": mkey(next(k for k in ms if dsc(k) == "(IL%s;)V" % Ks)),
+                           "name": mkey(next(k for k in ms
+                                            if dsc(k) == "()Ljava/lang/String;")),
+                           "limit": mkey(i2[1]),
+                           "changed": mkey(next(k for k in ms if dsc(k) == "()V")),
+                           "useable": mkey(useable[0])},
+            "stackClass": slash(K),
+            "stackFields": {"count": "%s:I" % kmap[2], "id": "%s:I" % kmap[1],
+                            "damage": "%s:I" % kmap[3]},
+            "stackCtorItem": "(L%s;)V" % ITs,
+            "stackCtorBlock": "(L%s;I)V" % Bs,
+            "stackMaxMethod": mkey(mx[0]),
+            "stackCopyMethod": mkey(cpy[0]),
+            "blockClass": slash(B),
+            "itemClass": slash(IT),
+            "itemListField": "%s|%s|[L%s;" % (ITs, ia2[0], ITs),
+            "playerClass": slash(P),
+            "inventoryPlayerClass": slash(U),
+            "playerInventoryField": "%s|%s|L%s;" % (Ps, invf2, slash(U)),
+            "carriedGet": fmtm(U, cget[0]),
+            "carriedSet": fmtm(U, cset[0]),
+            "openContainerField": "%s|%s|L%s;" % (Ps, openf, Cs),
+            "craftContainerField": "%s|%s|L%s;" % (Ps, craftf, Cs),
+            "guiFields": {
+                "width": "%s:I" % cmap[176],
+                "height": "%s:I" % cmap[166],
+                "container": "%s:L%s;" % (gcf, Cs),
+                "screenW": "%s:I" % intf[0],
+                "screenH": "%s:I" % intf[1],
+                "mc": "%s:L%s;" % (mcf[0], slash(mc)),
+                "font": "%s:L%s;" % (fnt[0][0], slash(font)),
+                "allowUserInput": "%s:Z" % blf[0],
+            },
+            "bgHook": mkey(bgs[0]),
+            "fgHook": mkey(fgs[0]),
+            "guiCloseHook": mkey(closes[0]),
+            "drawScreen": mkey(gdraw),
+            "dragPoll": "bgHook",
+            "guiTexRect": fmtm(H, rect),
+            "guiGradient": fmtm(H, grad),
+            "guiDrawString": fmtm(font, gs2[0]),
+            "renderEngineField": "%s:L%s;" % (tmf, slash(Tm)),
+            "mcDisplayWidth": "%s:I" % next(iter(dw)),
+            "mcDisplayHeight": "%s:I" % next(iter(dh)),
+            "texGetMethod": fmtm(Tm, tg[0]),
+            "screenField": "%s:L%s;" % (scr[0], slash(S)),
+            "mouseEventHook": mkey(mev[0]),
+            "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
+            "supplyMode": "itemsList",
+        }
+        if len(drg) == 1:
+            crefs["containerDrag"] = fmtm(Ccls, drg[0])
+        else:
+            self.ev.append("beta: containerDrag=%d cand (key miss＝b1.0~b1.4 代缺位)" % len(drg))
+        self._backfill_keys(crefs, K)
+        self.container = {
+            "available": True,
+            "mode": "container",
+            "entryMethod": fmtm(mc, emethod),
+            "entryGui": slash(eg),
+            "guiCtorDesc": egs[eg],
+            "entryPlayerField": "%s:L%s;" % (pf_name, slash(pf_type)),
+            "containerRefs": crefs,
+            "pickerBase": slash(S),
+            "displayMethod": fmtm(mc, dkey),
+            "supplyList": "%s.%s:[L%s;" % (slash(IT), ia2[0], slash(IT)),
+            "shapeHost": fmtm(mc, emethod),
+            "shapeNew": slash(eg),
+            "notes": "group_R Beta 容器代盲推导（5N，金标准＝b1.6.6 逐键对账 FAIL=0 门在册）；"
+                     "engine 开关/newScreen 壳键非 jar 事实＝转正批手工加；"
+                     "containerDrag 缺位代（b1.0~b1.4）＝键不登（宁缺）。",
+        }
+
     # ---- 汇总 ----
     def run(self):
         self.group_A()
@@ -2175,6 +2765,7 @@ class Gen:
         self.group_E()
         self.group_P()
         self.group_Q()
+        self.group_R()
         if self.world is None and self.place:
             at = re.findall(r"L([\w./$]+);", self.place["useMethod"].split("|", 2)[-1])
             if len(at) >= 2:
@@ -2267,13 +2858,28 @@ CMP_L2_PICKER = ["screenMc", "screenWidth", "screenHeight", "inputFlag", "screen
                  "drawHook", "clickHook", "rectHook", "textHook", "baseCtor"]
 # 5I containerRefs 键组对账面（group_Q）——键集＝0130/0223 两金标准 containerRefs 键并集；
 # engine 金标准侧有 gen 不产＝WHITELIST_GOLD_ONLY；drawScreen 仅 a(IIF)V 代产（0130 缺省不登＝两侧皆缺跳）
-CMP_L2_CONTAINER = ["engine", "guiContainer", "containerSlotsField", "slotClass", "slotCtorDesc",
+# 5I containerRefs 键组对账面（group_Q）——键集＝0130/0223 两金标准 containerRefs 键并集；
+# engine 金标准侧有 gen 不产＝WHITELIST_GOLD_ONLY；drawScreen 仅 a(IIF)V 代产（0130 缺省不登＝两侧皆缺跳）。
+# 5N 注：Beta 新键入面必择 group_Q 恒不产者——backfillMethod/backfillPlayerField/mouseEventHook
+# 系 group_Q 亦产（alpha_bf 开关/5M-j 泵键）＝入面会把 HEAD 既有「产而不对账」面翻成
+# EXTRA-FAIL（0130 --alpha-backfill 活证）＝Beta 面全键对账走 drafts/5n/gold_beta.py 新金门。
+CMP_L2_CONTAINER = ["engine", "guiContainer", "containerClass", "containerSlotsField",
+                    "containerAddMethod", "containerCtorParam", "containerClick",
+                    "containerCanInteract", "containerDrag",
+                    "slotClass", "slotCtorDesc",
                     "slotFields", "slotCanPlace", "invIface", "invMethods", "stackClass",
-                    "stackFields", "stackCtorBlock", "stackCtorId", "blockClass", "clickMethod",
-                    "carriedField", "screenField", "wheelCall", "wheelHost", "bgHook", "fgHook", "drawScreen",
+                    "stackFields", "stackCtorBlock", "stackCtorId", "stackCtorItem",
+                    "stackMaxMethod", "stackCopyMethod",
+                    "blockClass", "clickMethod",
+                    "carriedField", "carriedGet", "carriedSet",
+                    "playerClass", "inventoryPlayerClass",
+                    "openContainerField", "craftContainerField",
+                    "screenField", "wheelCall", "wheelHost", "bgHook", "fgHook", "guiCloseHook",
+                    "drawScreen",
                     "guiFields", "guiTexRect", "guiGradient", "guiDrawString", "mcDisplayWidth",
                     "mcDisplayHeight", "dragPoll", "supplyMode", "supplyArray",
-                    "itemClass", "supplyItemArray", "bedrockField"]
+                    "itemClass", "supplyItemArray", "itemListField", "bedrockField",
+                    "renderEngineField", "texGetMethod"]
 
 # 白名单：gen 侧多产但金标准按裁定不登（零织入/时代豁免）——逐靶在册理由
 WHITELIST_EXTRA = {
@@ -2469,6 +3075,9 @@ def main():
     ap.add_argument("--alpha-backfill", action="store_true",
                     help="5M-k：产 Alpha 创造控制器 9 格回填键（batch 制＝默认关，"
                          "0420/金面零 diff 门自洽；gen_all.sh 在册）")
+    ap.add_argument("--beta-shape", action="store_true",
+                    help="5N：Beta 段 L2 container 形（group_R）盲推导（batch 制＝默认关，"
+                         "非 Beta 靶/已产 L2 靶零行为变化＝老金门零 diff 保护面）")
     a = ap.parse_args()
 
     actual = sha1_of(a.jar)
@@ -2478,6 +3087,7 @@ def main():
 
     gen = Gen(a.jar, a.jdk8, a.family)
     gen.alpha_bf = a.alpha_backfill
+    gen.beta_shape = a.beta_shape
     if a.native_seg:
         out = gen.run_native()
         out["version"] = a.version
