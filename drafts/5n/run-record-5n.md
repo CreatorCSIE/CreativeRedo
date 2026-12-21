@@ -19,10 +19,13 @@
    修＝锚键 `clickBoundsQuirk:"a:(III)V"` 驱动 genGui 整体覆写（不调 super）→ `Core.onClick` 复原
    命中测试（rel 对槽 b/c ±1 容差＋纵界读 h）＋`mContClick` 反射直调容器 click（虚分派落壳覆写→
    supplyClick 仲裁→super 原生态机）。
-3. **canPlace 恒 false（r02 放置失灵另一半）**＝原生态机空槽放置（227→247）／异 id 交换（346→657）
-   两支要求 canPlace=true，壳写死 false＝静默。修＝`genSlot` 纯字节码键驱动分流（GETFIELD
-   slotFields.slotNumber＋SIPUSH GRID(72)＋IF_ICMPLT：≥GRID＝热键栏 true／供给 false；缺键＝恒 false
-   零回归）。
+3. **canPlace 分流＝no-op 勘正（本窗 a1.2.6 四件实证后改口）**：原判「壳 canPlace 恒 false＝放置/交换
+   静默支」建立在**槽＝壳实例**的错误前提——事实＝`sh[2]` Slot 壳全代零实例化（`newSlot` 走原生
+   `slotCtor`，面板槽＝原生实例），原生 canPlace 默认恒 true（b1.0 `ef.a(fy)`／a1.2.6 `dz.a(fp)`
+   javap `iconst_1` 双证）＝原生态机 @157/@253 闸从未被我方关过。故炸点⑧真凶**唯修二 quirk 一条**；
+   r05「canPlace 修后仍 −999」即自证。`genSlot` GRID 分流保留＝设计预留死码（注释已勘正）。
+   连带结论：**Indev/Infdev/Alpha 无包装代 89 靶下排零隐患**——a1.2.6 窗拿起/放置/异 id 交换/
+   同 id 合并四件实测全过＝机制自洽（静态曾误判「静默支」，实证翻案）。
 4. **r08 格式坑留痕**＝锚键值走 `split()` 助手吃冒号格式（`a:(III)V`），竖线曾炸 r08＝已修。
 5. 临时诊断（dbg click 打印）闭账后已摘除→重 build 绿＋SMOKE OK。
 

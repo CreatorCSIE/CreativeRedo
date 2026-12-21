@@ -84,7 +84,11 @@ public final class ShellFactory {
 					// （原生 ci.a(ef)V addSlot 自派＝列表下标，fg.a(III)V 点击路读 ef.a→ji.a（不校验
 					// windowId）→ci.a(slotId)＝e.get 列表语义）。正解＝ctor 传 i（0..8），a 由原生
 					// addSlot 自派 72+i＝supplyClick ≥GRID 透传 super 恰命中热键栏槽。下排失灵的
-					// 真凶＝Slot 壳 canPlace 恒 false（见 genSlot 勘正），非槽号。
+					// 真凶＝原生 mouseClicked 纵界 quirk（clickBoundsQuirk 覆写路，见 genGui 5N r08）。
+					// 勘正（2026-12-21 a1.2.6 四件实证窗）：本注释旧版「真凶＝Slot 壳 canPlace 恒
+					// false」作废——Slot 壳（sh[2]）全库零实例化（newSlot 走原生 slotCtor），面板槽
+					// ＝原生实例 canPlace 默认 true，genSlot 覆写＝死代码面（r05「canPlace 修后仍
+					// −999」即自证）。
 					CreativeContainerCore.addSlot(r, container,
 							CreativeContainerCore.newSlot(r, null, iu, i, 8 + i * 18, 184));
 				}
@@ -455,7 +459,10 @@ public final class ShellFactory {
 		return cw.toByteArray();
 	}
 
-	/** Slot 壳：ctor＝slotCtorDesc 原参表→super；canPlace→false（供给双保险）。 */
+	/** Slot 壳：ctor＝slotCtorDesc 原参表→super；canPlace 分流。
+	 *  勘正（2026-12-21）：本壳类**当前全代零实例化**——open/newSlot 一律走原生 slotCtor
+	 *  （面板槽＝原生实例，canPlace 默认 true＝原生态机闸自开），genSlot 产物＝设计预留死码；
+	 *  保留待未来若需壳槽语义（如供给 canPlace 双保险真正生效）再接线。 */
 	private static byte[] genSlot(String name, String sup, Map<String, Object> cr) {
 		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
 		cw.visit(50, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, name, null, sup, null);
@@ -472,12 +479,11 @@ public final class ShellFactory {
 		mv.visitInsn(Opcodes.RETURN);
 		mv.visitMaxs(0, 0);
 		mv.visitEnd();
-		// 5N 勘正（b1.0 r02 活证）：canPlace 恒 false＝原生 ci.a 态机「空槽放置」（227→247 ifeq 323）
-		// 与「异 id 交换」（346 ifeq 657→id 不等→return）两支静默＝下排拿不起/替换不了。制式＝按
-		// 容器槽号分流：a≥GRID（72）＝热键栏槽（背源＝真库存）→true 放原生自跑；供给槽（<GRID）
-		// 仍 false（双保险，且 supplyClick 本就先拦）。纯字节码 GETFIELD（slotFields.slotNumber＝a:I，
-		// fg.a(III)V 读 ef.a＋ci.a(ef)V 自派 a 本窗实证）；缺键＝维持恒 false（0130/0223 raw add
-		// 不派 a＝现行为逐字节等价，存量靶零回归）。
+		// 5N 分流制式（在册语义，壳若接线即生效）：原生 ci.a 态机「空槽放置」（227→247 ifeq 323）
+		// 与「异 id 交换」（346 ifeq 657）两支要求 canPlace=true；制式＝按容器槽号分流：a≥GRID（72）
+		// ＝热键栏槽→true；供给槽（<GRID）false（双保险，supplyClick 本就先拦）；缺键＝恒 false。
+		// 注意（2026-12-21 a1.2.6 实证窗勘正）：本覆写**从未参与运行**（壳零实例化，见方法注释）
+		// ＝b1.0 炸点⑧真凶唯 clickBoundsQuirk 一条，旧「canPlace 恒 false 亦是静默支」措辞作废。
 		String[] cp = split((String) cr.get("slotCanPlace"));
 		String numF = null;
 		Object sf = cr.get("slotFields");
