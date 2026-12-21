@@ -1,0 +1,170 @@
+{
+  "version": "a1.1.0-101840",
+  "indexState": "高仿",
+  "jarFile": "a1.1.0-101840.jar",
+  "jarSha1": "98F80791D28EEEB4BF9D17D59CCF27879BECE565",
+  "era": "alpha",
+  "strategy": "reflectNewInstance+putfield",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/Minecraft",
+      "controllerBase": "hq",
+      "creativeClass": "il",
+      "survivalClass": "ia",
+      "creativeCtor": true,
+      "ctorDesc": "(Lnet/minecraft/client/Minecraft;)V",
+      "mainControllerField": "b:Lhq;",
+      "baseMcField": "a:Lnet/minecraft/client/Minecraft;",
+      "flagField": "b:Z",
+      "hurtChain": "rebuild",
+      "hudMethod": "d:()Z",
+      "injectMethods": [
+        "gy|a|(Lhp;)V",
+        "jq|c|(I)V"
+      ],
+      "instanceofCreative": {
+        "creative": 4
+      },
+      "manualFields": [],
+      "mpClass": "ni",
+      "hurtMethods": [
+        "dm|a|(Lkh;I)Z",
+        "ge|a|(Lkh;I)Z"
+      ],
+      "entityClasses": {
+        "player": "dm",
+        "entityLiving": "ge",
+        "entity": "kh",
+        "world": "cn"
+      },
+      "entityTargetMethod": "iq|a|(F)V",
+      "clickMethod": "net/minecraft/client/Minecraft|a|(I)V",
+      "leftClickField": "P:I",
+      "notes": "5O 批产线锚（anchor_gen group_Q 代形盲推导，金门 b1.6.6/0130/0223/0110/0420 回归在册）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。hurtChain/回填/免伤＝各代在册制式同谱。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "container",
+      "entryMethod": "net/minecraft/client/Minecraft|i|()V",
+      "entryGui": "lo",
+      "guiCtorDesc": "(Lgh;[Lev;)V",
+      "entryPlayerField": "g:Lbi;",
+      "entryInventoryField": "bi|b:Leu;",
+      "entryStacksField": "eu|c:[Lev;",
+      "containerRefs": {
+        "guiContainer": "ee",
+        "containerSlotsField": "i:Ljava/util/List;",
+        "slotClass": "mm",
+        "slotCtorDesc": "(Lee;Lgh;III)V",
+        "slotFields": {
+          "slotNumber": "a:I",
+          "x": "e:I",
+          "y": "f:I"
+        },
+        "slotCanPlace": "a:(Lev;)Z",
+        "invIface": "gh",
+        "invMethods": {
+          "size": "c:()I",
+          "get": "c:(I)Lev;",
+          "set": "a:(ILev;)V",
+          "name": "d:()Ljava/lang/String;",
+          "limit": "e:()I",
+          "getDec": "a:(II)Lev;",
+          "changed": "j_:()V"
+        },
+        "stackClass": "ev",
+        "stackFields": {
+          "count": "a:I",
+          "id": "c:I"
+        },
+        "stackCtorBlock": "(Lly;I)V",
+        "stackCtorId": "(I)V",
+        "blockClass": "ly",
+        "clickMethod": "ee|a|(III)V",
+        "screenField": "p:Lbh;",
+        "wheelCall": "org/lwjgl/input/Mouse|getEventDWheel|()I",
+        "bgHook": "a:(F)V",
+        "fgHook": "j:()V",
+        "guiFields": {
+          "width": "a:I",
+          "height": "h:I",
+          "screenW": "c:I",
+          "screenH": "d:I",
+          "mc": "b:Lnet/minecraft/client/Minecraft;",
+          "font": "g:Lkd;",
+          "allowUserInput": "f:Z"
+        },
+        "guiTexRect": "lm|b:(IIIIII)V",
+        "guiGradient": "lm|a:(IIIIII)V",
+        "guiDrawString": "kd|b:(Ljava/lang/String;III)V",
+        "mcDisplayWidth": "c:I",
+        "mcDisplayHeight": "d:I",
+        "dragPoll": "bgHook",
+        "supplyMode": "blockList",
+        "carriedInvField": "eu|e:Lev;",
+        "playerInventoryField": "bi|b|Leu;",
+        "supplyArray": "ly.n:[Lly;",
+        "itemClass": "di",
+        "supplyItemArray": "di.c:[Ldi;",
+        "mouseEventHook": "e:()V",
+        "backfillMethod": "il|b|(Ldm;)V",
+        "backfillPlayerField": "g:Ldm;",
+        "drawScreen": "a:(IIF)V",
+        "engine": true
+      },
+      "pickerBase": "bh",
+      "displayMethod": "net/minecraft/client/Minecraft|a|(Lbh;)V",
+      "supplyList": "dl.a:Ljava/util/List;",
+      "shapeHost": "net/minecraft/client/Minecraft|i|()V",
+      "shapeNew": "lo",
+      "rebuildRefs": {
+        "stackClass": "ev",
+        "stackCtorDesc": "(I)V",
+        "blockClass": "ly",
+        "blockIdField": "bc:I",
+        "blockArrayField": "n:[Lly;",
+        "inventoryField": "b:Leu;",
+        "playerClass": "bi",
+        "inventoryClass": "eu",
+        "selectedField": "d:I",
+        "tmField": "n:Ley;",
+        "tmLoadMethod": "a:(Ljava/lang/String;)I",
+        "terrainPath": "/terrain.png",
+        "renderHelperClass": "i",
+        "lightOnMethod": "b:()V",
+        "lightOffMethod": "a:()V"
+      },
+      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。"
+    },
+    "L3": {
+      "available": false,
+      "reason": "容器代不入 L3 字段组（承 0130/b1.6.6 制式）——L2 mode=container＋engine 承载"
+    },
+    "placeRefs": {
+      "placeHost": "hq|a|(Ldm;Lcn;Lev;IIII)Z",
+      "callShape": "useItem",
+      "useMethod": "ev|a|(Ldm;Lcn;IIII)Z",
+      "stackSizeField": "a:I",
+      "stackDamageField": "d:I"
+    },
+    "flyRefs": {
+      "movementInputField": "a:Llv;",
+      "spTick": "bi|j|()V",
+      "superTick": "dm|j|()V",
+      "updateCall": "lv|a|(Ldm;)V",
+      "jumpInputField": "d:Z",
+      "moveHost": "ge|j|()V",
+      "moveCall": "b:(FF)V",
+      "moveMethod": "ge|b|(FF)V",
+      "motYField": "ao:D",
+      "onGroundField": "av:Z",
+      "factorCall": "a:(FFF)V"
+    },
+    "wear": {
+      "suppress": true,
+      "anchor": "ev|b|(I)V",
+      "damageField": "d:I"
+    }
+  },
+  "provenance": "5O 批＝anchor_gen v4（group_Q 代形）产线直出＋金门回归；draft＝drafts/5o/json/a1.1.0-101840.json；jar＝本地弹药（高仿还原件）。实跑窗留待后续口令（本批＝静态产线裁定 2026-12-21）。"
+}

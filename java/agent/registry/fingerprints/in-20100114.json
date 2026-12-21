@@ -1,0 +1,120 @@
+{
+  "version": "in-20100114",
+  "indexState": "高仿",
+  "jarFile": "in-20100114.jar",
+  "jarSha1": "95E9A2826C7DE7E5671AE3DC8F46383F72A608E0",
+  "era": "indev",
+  "strategy": "allocateInstance+manualFields",
+  "layers": {
+    "L1": {
+      "mainClass": "net/minecraft/client/d",
+      "controllerBase": "net/minecraft/client/c/a",
+      "creativeClass": "net/minecraft/client/c/c",
+      "survivalClass": "net/minecraft/client/c/b",
+      "creativeCtor": false,
+      "ctorDesc": "(Lnet/minecraft/client/d;)V",
+      "mainControllerField": "a:Lnet/minecraft/client/c/a;",
+      "baseMcField": "a:Lnet/minecraft/client/d;",
+      "flagField": "b:Z",
+      "hurtChain": "survivalWorld",
+      "hudMethod": "e:()Z",
+      "injectMethods": [
+        "net/minecraft/client/d|<init>|(Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V"
+      ],
+      "instanceofCreative": {
+        "creative": 4
+      },
+      "manualFields": [
+        "c:Lnet/minecraft/a/b/a;=null"
+      ],
+      "dmgBypassMethod": "net/minecraft/a/a/d|a|(Lnet/minecraft/a/a/c;I)V",
+      "dmgWorldField": "b:Lnet/minecraft/a/b/e;",
+      "dmgGateField": "r:Z",
+      "dmgPlayerField": "net/minecraft/a/b/e|q:Lnet/minecraft/a/a/c;",
+      "entityTargetMethod": "net/minecraft/client/a/e|a|(F)V",
+      "notes": "5O 批产线锚（anchor_gen group_Q 代形盲推导，金门 b1.6.6/0130/0223/0110/0420 回归在册）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。hurtChain/回填/免伤＝各代在册制式同谱。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "rebuild",
+      "pickerBase": "net/minecraft/client/b/g",
+      "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/b/g;)V",
+      "retargetMethod": "net/minecraft/client/c/c|a|()V",
+      "shapeHost": "net/minecraft/client/c/c|a|()V",
+      "shapeNew": "net/minecraft/client/b/q",
+      "supplyList": "net/minecraft/client/j.a:Ljava/util/List;",
+      "rebuildRefs": {
+        "worldField": "d:Lnet/minecraft/a/b/e;",
+        "playerField": "q:Lnet/minecraft/a/a/c;",
+        "playerClass": "net/minecraft/a/a/b/a",
+        "inventoryClass": "net/minecraft/a/a/b/b",
+        "inventoryField": "I:Lnet/minecraft/a/a/b/b;",
+        "stackArrayField": "a:[Lnet/minecraft/a/d/d;",
+        "selectedField": "b:I",
+        "stackClass": "net/minecraft/a/d/d",
+        "stackCtorDesc": "(I)V",
+        "blockClass": "net/minecraft/a/b/a/m",
+        "blockIdField": "aj:I",
+        "blockArrayField": "d:[Lnet/minecraft/a/b/a/m;",
+        "renderBlocksClass": "net/minecraft/client/a/f",
+        "iconsClass": "net/minecraft/client/a/c",
+        "iconsField": "a:Lnet/minecraft/client/a/c;",
+        "iconDrawMethod": "a:(Lnet/minecraft/a/b/a/m;)V",
+        "tmField": "l:Lnet/minecraft/client/a/j;",
+        "tmLoadMethod": "a:(Ljava/lang/String;)I",
+        "terrainPath": "/terrain.png",
+        "renderHelperClass": "net/minecraft/client/c",
+        "lightOnMethod": "b:()V",
+        "lightOffMethod": "a:()V"
+      },
+      "pickerRefs": {
+        "screenMc": "b:Lnet/minecraft/client/d;",
+        "screenWidth": "c:I",
+        "screenHeight": "d:I",
+        "inputFlag": "f:Z",
+        "screenFont": "g:Lnet/minecraft/client/b/i;",
+        "drawHook": "a:(II)V",
+        "clickHook": "a:(III)V",
+        "rectHook": "net/minecraft/client/b/j|a:(IIIIII)V",
+        "textHook": "net/minecraft/client/b/j|a:(Lnet/minecraft/client/b/i;Ljava/lang/String;III)V",
+        "baseCtor": "()V",
+        "engine": true
+      },
+      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。"
+    },
+    "L3": {
+      "available": false,
+      "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）"
+    },
+    "placeRefs": {
+      "placeHost": "net/minecraft/client/d|a|(I)V",
+      "callShape": "onItemUseV",
+      "useMethod": "net/minecraft/a/d/c|a|(Lnet/minecraft/a/d/d;Lnet/minecraft/a/b/e;IIII)V",
+      "stackSizeField": "a:I",
+      "stackDamageField": null,
+      "swingMcField": "p:Lnet/minecraft/client/a/e;",
+      "swingIrField": "a:Lnet/minecraft/client/a/h;",
+      "swingMethod": "net/minecraft/client/a/h|b|()V"
+    },
+    "flyRefs": {
+      "movementInputField": "a:Lnet/minecraft/client/g/b;",
+      "spTick": "net/minecraft/client/g/a|c|()V",
+      "superTick": "net/minecraft/a/a/b/a|c|()V",
+      "updateCall": "net/minecraft/client/g/b|a|()V",
+      "jumpInputField": "c:Z",
+      "moveMethod": "net/minecraft/a/a/b|a|(Lnet/minecraft/a/b/e;Lnet/minecraft/a/a/d;)V",
+      "factorCall": "d:(FFF)V",
+      "factorOwner": "net/minecraft/a/a/d",
+      "factorRecvSlot": 3,
+      "endFix": true,
+      "motYField": "j:F",
+      "onGroundField": "q:Z"
+    },
+    "wear": {
+      "suppress": false,
+      "anchor": null,
+      "damageField": null
+    }
+  },
+  "provenance": "5O 批＝anchor_gen v4（group_Q 代形）产线直出＋金门回归；draft＝drafts/5o/json/in-20100114.json；jar＝本地弹药（高仿还原件）。实跑窗留待后续口令（本批＝静态产线裁定 2026-12-21）。"
+}

@@ -1,0 +1,22 @@
+5O 静态批：Indev/Infdev/Alpha 缺口 47 锚转正（1 原始＋46 高仿，用户裁定 2026-12-21 扩；窗留后续口令）
+
+母表对账（version-index 三段 67 缺口分层）：
+- 1 原始＝in-20100104-2258（已存档行＋本地原始 jar）；46 高仿＝丢失版但本地有 mod 还原 jar
+  （Indev 32／Infdev 4／Alpha 10，2026-12-19 裁定：高仿可转正验收，三态入 notes）；
+  20 无 jar＝零实物不可产锚，永不入表（真源准入红线）。
+
+产线（5M 制式＝group_Q 自动代形＋--alpha-backfill，无 --beta-shape）：
+- gen 47/47 ok=47 bad=0；代形分布＝container 30／picker 14／L2 零产 3
+  （0040/2154/2258 早 0.31 盘判据对 0110 金标准谱 miss＝盘面宁缺只登 L1，draft 留痕；
+  若要盘面需先扩 picker 早代判据＝新裁定位题，本批未动判据）。
+- merge 47 入 registry（144→191）＋index 重建＋build 192 json 入 jar。
+- 制式勘正：高仿 inf/alpha 件供源实判＝blockList（还原件注册表形状≠原始件 blockScan，
+  生成器按实物判＝「有真源方可引」正解，merge 不硬套代际预期）。
+- 冒烟 SMOKE OK: all anchors（191）——47 新靶 expect 实况采集轮校正（早 0.31＝3／
+  picker 4~7／container 6~9／infdev 高仿＝9／alpha 高仿 9~11）；含 L2/L3 形状门。
+- 金门回归：b1.6.6 FAIL=0 复跑（drafts/5o/json/b1.6.6-gold.json 对账在册）；
+  0130/0223/0110/0420＝anchor_gen.py 本批零改动＝5N 门状态承接。
+- 坑留痕：targets.tsv 写盘须 LF（CRLF 曾致 47 全挂 OSError 22）。
+
+范围：本批＝静态门（用户裁定 2026-12-21「只做静态功夫」）；实跑窗／run-record／目验
+收口留待后续口令（优先＝in-20100104-2258 原始件首测；高仿抽查建议三代各 1 扇）。
