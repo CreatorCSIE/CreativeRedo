@@ -18,9 +18,9 @@
       "flagField": "b:Z",
       "hurtChain": "survivalWorld",
       "hudMethod": "b:()Z",
-      "injectMethods": [],
+      "injectMethods": ["com/mojang/minecraft/l|<init>|(Ljava/awt/Canvas;Lcom/mojang/minecraft/MinecraftApplet;IIZ)V"],
       "instanceofCreative": { "creative": 5, "survival": 1 },
-      "notes": "-c 原生创造：主类 <init> 即 new d/a→putfield a，官方构造点存活，agent 零织入（基线验证锚）。案卷记名 l/d/a 为 com/mojang/minecraft/ 下缩写路径（本窗 jar tf 实证）。"
+      "notes": "-c 原生创造：主类 <init> 即 new d/a→putfield a，官方构造点存活。5P 勘正（0.30-c 飞行窗 FAIL 案）：旧「零织入基线」＝transformer 整面不注册（CreativeRedo 早退支）⇒flyRefs 织入与 creativeActive 门（doInstall isInstance→mark 支）全悬空——补 injectMethods install 侦测钩一枚：官方构造存活⇒doInstall 走 isInstance 短路＝只 mark 零覆写（5M 语义载体＝原生实例，合规）；L1 注入面仍零行为改动。"
     },
     "L2": {
       "available": true,
@@ -50,5 +50,5 @@
     },
     "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2 引入窗）" }
   },
-  "provenance": "案卷 §2.4 时间线／§8 取证清单 L?（SHA1 钉值）；本窗 javap 复核 2026-12-12：d/a ctor 活、d/b a/b 谱、d/c 无 ctor、主类 l.a 字段、instanceof d/a×5＋d/c×1。flyRefs（5P 飞行批 2026-12-22 本窗 javap 实证，与 -s 件同谱逐点核）：Player.aiStep 内 INVOKEVIRTUAL player/a.a()V＋INVOKESPECIAL Mob.aiStep()V（aiStep 仅 AI.tick，物理住 Mob.travel(FF)V＝BasicAI.update 调用位活证）；player/a c:Z＝跳跃旗标；Entity.yd:F/onGround:Z；Mob.travel 三处 moveRelative(FFF)V owner＝Mob＋0.02f 字面量（FLYFACTOR 换发 0.05）；Mob.tick 尾零 yd 写＝endFix 安全；无 sneak＝键缺省。"
+  "provenance": "案卷 §2.4 时间线／§8 取证清单 L?（SHA1 钉值）；本窗 javap 复核 2026-12-12：d/a ctor 活、d/b a/b 谱、d/c 无 ctor、主类 l.a 字段、instanceof d/a×5＋d/c×1。flyRefs（5P 飞行批 2026-12-22 本窗 javap 实证，与 -s 件同谱逐点核）：Player.aiStep 内 INVOKEVIRTUAL player/a.a()V＋INVOKESPECIAL Mob.aiStep()V（aiStep 仅 AI.tick，物理住 Mob.travel(FF)V＝BasicAI.update 调用位活证）；player/a c:Z＝跳跃旗标；Entity.yd:F/onGround:Z；Mob.travel 三处 moveRelative(FFF)V owner＝Mob＋0.02f 字面量（FLYFACTOR 换发 0.05）；Mob.tick 尾零 yd 写＝endFix 安全；无 sneak＝键缺省。窗 r01（phase5p-c30c-r01）＝**FAIL 案**：日志坐实「zero-weave baseline (directCtor), no transformer」＝transformer 整面未注册，飞行未织入且 active 门无 mark——据案补 install 侦测钩（isInstance 短路只 mark）。窗 r02（2026-12-22，integrations/attic/out/phase5p-c30c-r02）＝**PASS 闭账**：transformer registered→WROTE l/Player/Mob→fly backport armed 四证齐，用户实测双击跳/悬停/升降/退飞全过。"
 }
