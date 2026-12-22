@@ -1372,6 +1372,10 @@ class Gen:
                            % (len(mcf), len(intf), len(blf), len(fnt), bool(rect), bool(text)))
         else:
             self.picker["pickerRefs"] = {
+                # 5P 换道（用户裁定 2026-12-22）：picker 供源默认＝注册表全扫描
+                # （container blockScan 5J 同制，数据源 rebuildRefs.blockArrayField）；
+                # 旧精选名单路＝键改 "blockList" 或删除即回。
+                "supplyMode": "blockScan",
                 "screenMc": "%s:L%s;" % (mcf[0][0], slash(mc)),
                 "screenWidth": "%s:I" % intf[0],
                 "screenHeight": "%s:I" % intf[1],

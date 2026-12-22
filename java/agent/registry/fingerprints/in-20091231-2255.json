@@ -64,6 +64,7 @@
     "lightOffMethod": "a:()V"
    },
    "pickerRefs": {
+        "supplyMode": "blockScan",
     "engine": true,
     "screenMc": "c:Lnet/minecraft/client/e;",
     "screenWidth": "d:I",

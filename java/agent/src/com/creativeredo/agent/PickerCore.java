@@ -76,7 +76,7 @@ public final class PickerCore {
 			}
 			State s = new State();
 			s.r = resolved(versionKey, a, screen.getClass());
-			s.ids = loadIds();
+			s.ids = loadIds(a);
 			String flag = Anchor.fieldName((String) a.l2PickerRefs.get("inputFlag"));
 			fieldOf(screen.getClass(), flag).setBoolean(screen, true);
 			SCREENS.put(screen, s);
@@ -133,7 +133,26 @@ public final class PickerCore {
 
 	// ---- 内部 ----
 
-	private static int[] loadIds() throws Exception {
+	private static int[] loadIds(Anchor a) throws Exception {
+		// 5P 换道（用户裁定 2026-12-22：存量换道＋代表窗）：pickerRefs.supplyMode=="blockScan"
+		// ⇒ 方块注册表 ID 序全扫描（非空⇒供源＝container blockScan 5J 同制，rebuildRefs.
+		// blockArrayField 在册源＝图标路同源）；键缺省＝旧 Session 精选名单路（supplyList）零回归。
+		if (a.l2PickerRefs != null && "blockScan".equals(a.l2PickerRefs.get("supplyMode"))) {
+			Object[] reg = PickerHooks.blockArray();
+			int[] tmp = new int[reg.length];
+			int n = 0;
+			for (Object blk : reg) {
+				if (blk != null) {
+					int id = PickerHooks.blockId(blk);
+					if (id >= 0) {
+						tmp[n++] = id;
+					}
+				}
+			}
+			int[] ids = new int[n];
+			System.arraycopy(tmp, 0, ids, 0, n);
+			return ids;
+		}
 		List<Object> blocks = PickerHooks.supply();
 		int[] ids = new int[blocks.size()];
 		for (int k = 0; k < ids.length; k++) {

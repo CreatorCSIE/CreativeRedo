@@ -265,6 +265,16 @@ public final class PickerHooks {
 		return (id >= 0 && id < reg.length) ? reg[id] : null;
 	}
 
+	/** 方块注册表数组（5P picker blockScan 供源＝惰性装载与 blockById 同源；装载借道 blockById）。 */
+	static Object[] blockArray() throws Exception {
+		Object[] reg = blockRegistry;
+		if (reg == null) {
+			blockById(-1); // 仅触发惰性装载（-1＝越界返 null 不触碰元素）
+			reg = blockRegistry;
+		}
+		return reg;
+	}
+
 	/** mc.l.a("/terrain.png")→GL 纹理号（TextureManager public final，GuiInventory 同径）。 */
 	static int terrainTex(Object mc) throws Exception {
 		return texture(mc, (String) ref("terrainPath"));
