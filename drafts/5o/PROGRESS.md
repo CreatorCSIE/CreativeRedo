@@ -29,8 +29,8 @@
 - [x] 金门回归：b1.6.6 门复跑 FAIL=0；0130/0223/0110/0420＝判据未动（anchor_gen.py 本批零改动）
       ＝5N 门状态自动承接
 - [x] 实跑窗（2026-12-22 口令启动，抽查轮四窗全 PASS 闭账：2258 原始 r02＋0128-2200/0325-1545/a1.0.8 高仿代表窗；详见「实跑窗记录」节＋run-record-5o.md）
-- [ ] run-record-5o＋commit（--author "CreatorCSIE <wscbak@126.com>" -F drafts/5o/commit-msg.txt；
-      **本批静态收口＝暂不 commit，待窗口令一并落**）
+- [x] run-record-5o＋commit（c54ef9a＝判据扩形＋四窗闭账＋锚 notes 终态＋run-record 入册；
+      --author "CreatorCSIE <wscbak@126.com>"；**5O 批全收口**）
 
 ## 判据扩形（2026-12-22，2258 实跑窗案）
 - 用户目验纠偏：2258 E 键出原生库存＝**我方 picker 未注入**（该版属 0.27~0124 picker 语义段，
