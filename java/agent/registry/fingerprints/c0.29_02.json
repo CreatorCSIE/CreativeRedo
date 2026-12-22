@@ -1,0 +1,54 @@
+{
+  "version": "c0.29_02",
+  "indexState": "原始",
+  "jarFile": "c0.29_02.jar",
+  "jarSha1": "6A6F92B691F9D6B7CA991A6DB8A1CFC6E319815B",
+  "era": "classic",
+  "strategy": "directCtor",
+  "layers": {
+    "L1": {
+      "mainClass": "com/mojang/minecraft/l",
+      "controllerBase": "com/mojang/minecraft/d/b",
+      "creativeClass": "com/mojang/minecraft/d/a",
+      "survivalClass": "com/mojang/minecraft/d/c",
+      "creativeCtor": true,
+      "ctorDesc": "(Lcom/mojang/minecraft/l;)V",
+      "mainControllerField": "a:Lcom/mojang/minecraft/d/b;",
+      "baseMcField": "a:Lcom/mojang/minecraft/l;",
+      "flagField": "b:Z",
+      "hurtChain": "survivalWorld",
+      "hudMethod": "b:()Z",
+      "injectMethods": ["com/mojang/minecraft/l|<init>|(Ljava/awt/Canvas;Lcom/mojang/minecraft/MinecraftApplet;IIZ)V"],
+      "instanceofCreative": { "creative": 5 },
+      "notes": "5P 飞行批（盘复活段，0.29 系三枚）：原生创造默认——主类 l <init> 即 new d/a→putfield a（本窗 javap 实证，c0.28_01/0.30-c 同谱）。install 侦测钩一枚＝0.30-c 勘正同制（isInstance 短路只 mark 零覆写）。instanceof d/a 全 jar＝5（0.29 为 3＝代内递进留痕）。弹药＝.betacraft/versions（用户在册 2026-12-22），SHA1 本窗 certutil 实测。"
+    },
+    "L2": {
+      "available": true,
+      "mode": "native",
+      "pickerScreen": "com/mojang/minecraft/e/d",
+      "supplyList": "com/mojang/minecraft/a.a:Ljava/util/List;",
+      "entryMethod": "com/mojang/minecraft/d/b|a|()V",
+      "displayMethod": "com/mojang/minecraft/l|a|(Lcom/mojang/minecraft/e/o;)V",
+      "slotWrite": "com/mojang/minecraft/player/Inventory|replaceSlot|(I)V",
+      "shapeHost": "com/mojang/minecraft/d/a|a|()V",
+      "shapeNew": "com/mojang/minecraft/e/d",
+      "notes": "原生复用零织入（同 0.28_01/0.30 制）：e/d extends e/o＋\"Select block\" 串×1、com/mojang/minecraft/a.a static List 42 add、Inventory.replaceSlot(I)V（本窗 javap 全实证）。"
+    },
+    "L3": { "available": false, "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）" },
+    "flyRefs": {
+      "movementInputField": "input:Lcom/mojang/minecraft/player/a;",
+      "spTick": "com/mojang/minecraft/player/Player|aiStep|()V",
+      "superTick": "com/mojang/minecraft/mob/Mob|aiStep|()V",
+      "updateCall": "com/mojang/minecraft/player/a|a|()V",
+      "jumpInputField": "c:Z",
+      "moveMethod": "com/mojang/minecraft/mob/Mob|travel|(FF)V",
+      "factorCall": "moveRelative:(FFF)V",
+      "factorRecvSlot": 0,
+      "endFix": true,
+      "motYField": "yd:F",
+      "onGroundField": "onGround:Z"
+    },
+    "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2）" }
+  },
+  "provenance": "飞行面（5P 2026-12-22 本窗 javap 实证，与 0.28_01/0.30 逐点同谱）：Player.aiStep 内 INVOKEVIRTUAL player/a.a()V＋INVOKESPECIAL Mob.aiStep()V；player/a c:Z；Entity.yd:F/onGround:Z；Mob.travel 三处 moveRelative(FFF)V owner＝Mob＋0.02f×3；无 sneak＝键缺省。窗留后续口令。"
+}

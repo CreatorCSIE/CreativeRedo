@@ -29,7 +29,7 @@ public final class AnchorSmokeTest {
 	public static void main(String[] args) throws Exception {
 		String dir = args.length > 0 ? args[0]
 				: System.getenv("APPDATA") + File.separator + ".betacraft" + File.separator + "versions";
-		String[] ids = { "c0.30-c", "c0.30-s", "c0.28_01", "in-20091223-1459", "in-20100110", "in-20100130",
+		String[] ids = { "c0.30-c", "c0.30-s", "c0.28_01", "c0.29", "c0.29_01", "c0.29_02", "in-20091223-1459", "in-20100110", "in-20100130",
 				"in-20100223", "inf-20100630-1340", "inf-20100630-1835", "a1.1.2", "b1.7.3", "b1.6.6",
 				// 5F-0b 盘键组转正批（5G 窗四靶，mod 件＝用户裁定 2026-12-19）＋5F-0c 补腿
 				// ＋5F-0d 盘类实装（PickerScreen0122/1231 入 jar＋doOpen l2NewScreen 反射制式
@@ -111,7 +111,7 @@ public final class AnchorSmokeTest {
 		// directCtor 原生创造靶补 install 侦测钩一枚（isInstance 短路只 mark）⇒expect ＋INSTALL：
 		// -c 3、-s 3、c0.28_01 3。
 		int[] expect = {
-				3, 3, 3, 0, 5, 7, 8, 11, 11, 12, 12, 12, 4,
+				3, 3, 3, 3, 3, 3, 0, 5, 7, 8, 11, 11, 12, 12, 12, 4,
 				5, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 1,
 				1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 8, 8,
 				8, 8, 8, 8, 8, 8, 8, 5, 5, 5, 5, 8,
