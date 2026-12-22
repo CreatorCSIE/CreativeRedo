@@ -36,7 +36,20 @@
       "notes": "纯切模式＝L1 allocate d/a 覆写 l.a 后，picker 随类体零织入（spec §3 条款 2）。本窗 javap：d/a.a()V 体内 new e/d→l.a(e/o)V 健在；B 键路同锚 1（主类事件环基类多态 d/b.a()V）。"
     },
     "L3": { "available": false, "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）" },
+    "flyRefs": {
+      "movementInputField": "input:Lcom/mojang/minecraft/player/a;",
+      "spTick": "com/mojang/minecraft/player/Player|aiStep|()V",
+      "superTick": "com/mojang/minecraft/mob/Mob|aiStep|()V",
+      "updateCall": "com/mojang/minecraft/player/a|a|()V",
+      "jumpInputField": "c:Z",
+      "moveMethod": "com/mojang/minecraft/mob/Mob|travel|(FF)V",
+      "factorCall": "moveRelative:(FFF)V",
+      "factorRecvSlot": 0,
+      "endFix": true,
+      "motYField": "yd:F",
+      "onGroundField": "onGround:Z"
+    },
     "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2）" }
   },
-  "provenance": "案卷 §6 对偶件 SHA1 钉值＝本窗实测一致（619EA74C…39AB）；javap 复核 2026-12-13：d/a 无 init＋四方法形、d/b ctor(l)V＋a protected final/b Z 谱、d/c ctor 活＋私有字段群、主类 <init> new d/c、l.a public d.b 字段、d/a.a()V new e/d→l.a(e/o)V。"
+  "provenance": "案卷 §6 对偶件 SHA1 钉值＝本窗实测一致（619EA74C…39AB）；javap 复核 2026-12-13：d/a 无 init＋四方法形、d/b ctor(l)V＋a protected final/b Z 谱、d/c ctor 活＋私有字段群、主类 <init> new d/c、l.a public d.b 字段、d/a.a()V new e/d→l.a(e/o)V。flyRefs（5P 飞行批 2026-12-22 本窗 javap 实证）：Player.aiStep 体内 INVOKEVIRTUAL player/a.a()V（输入刷新）＋INVOKESPECIAL Mob.aiStep()V（重力/move 全在 super 内＝endFix 写回位安全，Mob.tick 尾零 yd 写活证）；player/a 字段面 a:F/b:F/c:Z（c＝跳跃，player/b.a()V 由 d[4] 折算）；Entity.yd:F/onGround:Z 可读源名；Mob.aiStep 仅 AI.tick（物理全住 Mob.travel(FF)V＝BasicAI.update 调用位活证，三处 moveRelative(FFF)V 调用 owner＝Mob＋0.02f 字面量＝FLYFACTOR 换发 0.05 真源同 5C-r02 勘正，recvSlot 0）；Classic 无 sneak＝键缺省。窗 r01（2026-12-22，integrations/attic/out/phase5p-c30s-r01）＝**PASS 闭账**：WROTE Player/aiStep（FLYTICK）＋WROTE Mob/travel（FLYFACTOR）＋fly backport armed 日志坐实，用户实测双击跳/悬停/升降/退飞/落地退飞全过。"
 }
