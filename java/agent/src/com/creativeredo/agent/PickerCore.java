@@ -97,7 +97,13 @@ public final class PickerCore {
 			int h = r.height.getInt(screen);
 			int gx0 = w / 2 + OX;
 			int gy0 = h / 2 + OY;
-			rect(r, w / 2 - PANEL_HALF, PANEL_TOP, w / 2 + PANEL_HALF, PANEL_BOT, PANEL_C1, PANEL_C2);
+			// 5P 面板底自适应（0110 代表窗活证：blockScan 全量 54 枚＝6 行溢出定高面板）——
+			// 真源制式自洽：PANEL_BOT(180) 恰＝5 行界（gy0 60＋5×24），故 n≤42 时 max 取 180
+			// ＝真源原形零变化；超量随行扩（扫描语义的布局推论，非进口制式——picker 无分页，
+			// container 分页面禁抄）。
+			int rows = (s.ids.length + COLS - 1) / COLS;
+			int panelBot = Math.max(PANEL_BOT, gy0 + rows * CELL);
+			rect(r, w / 2 - PANEL_HALF, PANEL_TOP, w / 2 + PANEL_HALF, panelBot, PANEL_C1, PANEL_C2);
 			int hover = hit(s.ids.length, gx0, gy0, mouseX, mouseY);
 			if (hover >= 0) {
 				int hx = gx0 + (hover % COLS) * CELL;
