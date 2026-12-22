@@ -50,5 +50,5 @@
     },
     "wear": { "suppress": false, "anchor": null, "reason": "0131 前无耐久机制（damage-tag 案 §2）" }
   },
-  "provenance": "jar＝本地弹药原始件（version-index §2.6 L142 已存档行；SHA1 本窗 certutil 实测钉值）。飞行面（5P 2026-12-22 本窗 javap 实证，与 c0.30 逐点同谱）：Player.aiStep 内 INVOKEVIRTUAL player/a.a()V＋INVOKESPECIAL Mob.aiStep()V；player/a c:Z＝跳跃旗标；Entity.yd:F/onGround:Z；Mob.travel(FF)V 三处 moveRelative(FFF)V owner＝Mob＋0.02f 字面量（FLYFACTOR 换发 0.05）；无 sneak＝键缺省。窗留后续口令。"
+  "provenance": "jar＝本地弹药原始件（version-index §2.6 L142 已存档行；SHA1 本窗 certutil 实测钉值）。飞行面（5P 2026-12-22 本窗 javap 实证，与 c0.30 逐点同谱）：Player.aiStep 内 INVOKEVIRTUAL player/a.a()V＋INVOKESPECIAL Mob.aiStep()V；player/a c:Z＝跳跃旗标；Entity.yd:F/onGround:Z；Mob.travel(FF)V 三处 moveRelative(FFF)V owner＝Mob＋0.02f 字面量（FLYFACTOR 换发 0.05）；无 sneak＝键缺省。窗 r01（phase5p-c028-r01）＝FAIL 案（新锚漏登 index.json→MATCH 失败 agent inert，补登制式入项目记忆）；窗 r02（2026-12-22，integrations/attic/out/phase5p-c028-r02）＝**PASS 闭账**：MATCH→transformer registered→WROTE l/Player/Mob→fly backport armed 四证齐，用户实测双击跳/悬停/升降/退飞/落地退飞全过。"
 }
