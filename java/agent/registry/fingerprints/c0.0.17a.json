@@ -1,0 +1,45 @@
+{
+ "version": "c0.0.17a",
+ "indexState": "原始",
+ "era": "classic",
+ "strategy": "flagOnly",
+ "layers": {
+  "L1": {
+   "mainClass": "com/mojang/minecraft/d",
+   "injectMethods": [
+    "com/mojang/minecraft/d|<init>|(Ljava/awt/Canvas;IIZ)V"
+   ],
+   "hurtChain": "none",
+   "notes": "5Q flagOnly：本代游戏本体即创造（无 GameMode/PlayerController，案卷 §1.7 0.24 前无模式二分）＝装创退化为纯旗标制（mark＝creativeActive 闸）＋blockScan 扩列；无控制器可顶＝5M「Test 都缺」支的早期终形。免伤/瞬破/盘织入面皆零（用户裁定 2026-12-22：先做 blockScan＋飞行腿）。"
+  },
+  "L2": {
+   "available": false,
+   "reason": "第零形态无盘（案卷 §1.7：0.0.19a 前 creativeTiles＝可视化游标，盘＝时代错置进口；本靶串扫/类面负证 screen=False supply=False tarr=True）"
+  },
+  "L3": {
+   "available": false,
+   "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）"
+  },
+  "flyRefs": {
+   "movementInputField": "input:Lcom/mojang/minecraft/player/a;",
+   "spTick": "com/mojang/minecraft/player/Player|tick|()V",
+   "updateCall": "com/mojang/minecraft/player/a|a|()V",
+   "jumpInputField": "d:Z",
+   "moveMethod": "com/mojang/minecraft/player/Player|tick|()V",
+   "factorCall": "moveRelative:(FFF)V",
+   "factorRecvSlot": 0,
+   "endFix": true,
+   "motYField": "yd:F",
+   "onGroundField": "onGround:Z",
+   "notes": "5Q 尾缀制式（superTick 键缺位＝FlyHooks flyTick 落 updateCall 后、flyPost 落法体 RETURN 前；重力线皆在其前＝endFix 尾写回）；jump＝泵写键态（r01 FAIL 案勘正：tick 体写的 c:Z＝跳闸锁存非键态，两点间值恒等边沿死）；无 sneak 面＝缺件在册；FLYFACTOR＝Player.tick 三处 moveRelative(FFF)V 换发 0.05（水/岩浆支同点位＝0.30 在册微差同轨）。"
+  },
+  "wear": {
+   "suppress": false,
+   "anchor": null,
+   "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+  }
+ },
+ "jarSha1": "CA840460A6589552C9D1978CA121BF3E7C16A010",
+ "jarFile": "c0.0.17a",
+ "provenance": "jar＝本地弹药原始件（version-index 已存档行）。5Q 批 B 面同族靶（仅飞行腿，用户裁定 2026-12-22）＝**代表窗覆盖**（c0.0.15a-05311904 窗 r01 PASS 闭账，2026-12-22；本靶锚形与代表靶同制＝flagOnly＋flyRefs 泵写键态 d:Z，L2/L3 皆无）＝免逐版窗。"
+}

@@ -149,7 +149,11 @@ public final class AnchorTransformer implements ClassFileTransformer {
 		// 3C-r07（用户裁定）：0630 基岩门＝原生 gi.X:B gameMode（全 jar 唯一引用在 aw.a(I)V
 		// 瞬破支）。r09 改 ARM 织入＝dd 构造器尾插 armPlayer——换世界玩家重建自动再武装，
 		// 替代守护线程重试（无 120s 超时窗）。a1.1.2/b1.7.3 无原生 gameMode＝不登 playerCtor。
-		if (anchor.l3Available && anchor.l3PlayerCtor != null) {
+		// 5Q 勘正：注册条件放宽为纯键驱动（playerCtor 在位即织，不再要求 l3Available）——
+		// 早期段 0.0.20a～0.0.23a 无 L3 容器面但 userType≥100 原生豁免闸在位（本窗 javap
+		// `getstatic unbreakable+if_acmpne+getfield userType:B+bipush 100+if_icmplt` 实证）；
+		// 存量锚 playerCtor 皆随 l3Available 登＝零回归。
+		if (anchor.l3PlayerCtor != null) {
 			Anchor.MethodRef pc = anchor.l3PlayerCtor;
 			key(pc.owner, pc.name, pc.desc, "ARM");
 		}
@@ -178,6 +182,14 @@ public final class AnchorTransformer implements ClassFileTransformer {
 		if (anchor.flyMoveMethod != null && anchor.flyFactorCall != null) {
 			Anchor.MethodRef fmm = anchor.flyMoveMethod;
 			key(fmm.owner, fmm.name, fmm.desc, "FLYFACTOR");
+		}
+		// 5Q PANEL（21a_01 溢出案，用户裁定 2026-12-22）：原生盘面板底自适应——盘 render 法内
+		// `sipush floor` 前缀的 fillGradient 调用点 ALOAD_0＋换发 PickerHooks.panelFill（rows 推导，
+		// 5P 同制）；hover 等调用点无前缀＝不动。三键（host/fill/height）不齐＝不织。
+		if (anchor.l2PanelHost != null && anchor.l2PanelFill != null
+				&& anchor.l2PanelRefs != null && anchor.l2PanelRefs.get("height") != null) {
+			Anchor.MethodRef pn = anchor.l2PanelHost;
+			key(pn.owner, pn.name, pn.desc, "PANEL");
 		}
 	}
 
@@ -319,6 +331,8 @@ public final class AnchorTransformer implements ClassFileTransformer {
 							mvv = flyMoveWrap(km, mvv);
 						} else if ("FLYFACTOR".equals(t)) {
 							mvv = flyFactorWrap(km, mvv);
+						} else if ("PANEL".equals(t)) {
+							mvv = panelAdapt(km, mvv);
 						} else {
 							mvv = installTail(km, mvv);
 						}
@@ -1249,6 +1263,10 @@ public final class AnchorTransformer implements ClassFileTransformer {
 				private MethodVisitor flyTickWrap(final String km, MethodVisitor base) {
 					final Anchor.MethodRef up = anchor.flyUpdateCall;
 					final Anchor.MethodRef sup = anchor.flySuperTick;
+					// 5Q 早期代形（0.0.15a～0.0.23a，案卷 §1.7＋本窗 javap）：物理内联 Player.tick
+					// （无 EP/SP 罩层、super.tick 不含移动泵）＝superTick 键缺位 ⇒ 尾缀制式——
+					// flyTick 落 updateCall 调用点后（泵已刷 jump 旗标）、flyPost 落法体每个 RETURN 前
+					// （重力/阻尼线皆在其前＝endFix 尾写回生效位）。存量锚 superTick 在位＝零行为变。
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						private boolean hitUp;
 						private boolean hitSup;
@@ -1273,6 +1291,18 @@ public final class AnchorTransformer implements ClassFileTransformer {
 								flyHook("flyPost");
 								hitSup = true;
 							}
+							if (isUp && sup == null) {
+								flyHook("flyTick");
+							}
+						}
+
+						@Override
+						public void visitInsn(int opcode) {
+							if (sup == null && opcode == Opcodes.RETURN) {
+								flyHook("flyPost");
+								hitSup = true;
+							}
+							super.visitInsn(opcode);
 						}
 
 						@Override
@@ -1371,11 +1401,53 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					};
 				}
 
+				/** 5Q PANEL：见构造器注——sipush floor 臂标→紧邻 fillGradient 换发（尾追 ALOAD 0）。 */
+				private MethodVisitor panelAdapt(final String km, MethodVisitor base) {
+					final String fname = anchor.l2PanelFill.name;
+					final String fdesc = anchor.l2PanelFill.desc;
+					final int floor = Anchor.intRef(anchor.l2PanelRefs, "floor", 180);
+					return new MethodVisitor(Opcodes.ASM9, base) {
+						private boolean pending;
+						private boolean hit;
+
+						@Override
+						public void visitIntInsn(int opcode, int operand) {
+							if (opcode == Opcodes.SIPUSH && operand == floor) {
+								pending = true;
+							}
+							super.visitIntInsn(opcode, operand);
+						}
+
+						@Override
+						public void visitMethodInsn(int op, String owner, String n, String d,
+								boolean itf) {
+							if (op == Opcodes.INVOKESTATIC && fname.equals(n) && fdesc.equals(d)
+									&& pending) {
+								mv.visitVarInsn(Opcodes.ALOAD, 0);
+								super.visitMethodInsn(Opcodes.INVOKESTATIC, PICKER, "panelFill",
+										"(IIIIIILjava/lang/Object;)V", false);
+								pending = false;
+								hit = true;
+							} else {
+								super.visitMethodInsn(op, owner, n, d, itf);
+							}
+						}
+
+						@Override
+						public void visitEnd() {
+							if (hit) {
+								shapeOk.add(km);
+							}
+							super.visitEnd();
+						}
+					};
+				}
+
 				private MethodVisitor installTail(final String mid, MethodVisitor base) {
 					return new MethodVisitor(Opcodes.ASM9, base) {
 						@Override
 						public void visitTypeInsn(int opcode, String type) {
-							if (opcode == Opcodes.NEW && anchor.creativeClass.equals(type)) {
+							if (opcode == Opcodes.NEW && type.equals(anchor.creativeClass)) {
 								shapeOk.add(mid);
 							}
 							super.visitTypeInsn(opcode, type);
@@ -1383,11 +1455,22 @@ public final class AnchorTransformer implements ClassFileTransformer {
 
 						@Override
 						public void visitFieldInsn(int opcode, String owner, String fname, String fdesc) {
-							if (opcode == Opcodes.PUTFIELD && anchor.mainClass.equals(owner)
+							if (opcode == Opcodes.PUTFIELD && mcFieldName != null
+									&& anchor.mainClass.equals(owner)
 									&& mcFieldName.equals(fname) && mcFieldDesc.equals(fdesc)) {
 								shapeOk.add(mid);
 							}
 							super.visitFieldInsn(opcode, owner, fname, fdesc);
+						}
+
+						@Override
+						public void visitCode() {
+							// 5Q flagOnly（早期段无控制器面）：creativeClass/主类控制器字段双缺＝
+							// 形状判据退化为「宿主法在位」（visitMethod 按 name|desc 命中才会到这里）。
+							if (anchor.creativeClass == null && mcFieldName == null) {
+								shapeOk.add(mid);
+							}
+							super.visitCode();
 						}
 
 						@Override

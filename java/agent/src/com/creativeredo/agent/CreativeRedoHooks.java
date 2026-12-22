@@ -41,6 +41,19 @@ public final class CreativeRedoHooks {
 			return;
 		}
 		ClassLoader loader = mc.getClass().getClassLoader();
+		// 5Q（0.0.15a～0.0.23a 早期段，用户裁定 2026-12-22）：flagOnly＝无控制器架构靶的最小
+		// 装创——本代游戏本体即创造（无 GameMode/PlayerController，案卷 §1.7），创造语义载体＝
+		// agent 闸（creativeActive）＋原生盘供源扩列（blockScan）＋飞行腿织入面；无控制器可顶、
+		// 无字段可换发＝搓控制器实例零消费者（5M 戒律的「Test 都缺」支在本代退化为纯旗标制）。
+		if ("flagOnly".equals(a.strategy)) {
+			mark(mc);
+			extendCreativeTiles(a, loader);
+			PickerHooks.armPanel(a); // 5Q 面板底自适应（21a_01 溢出案；panelRefs 缺＝无操作）
+			armNow(a, mc); // 5Q 基岩门＝原生 userType≥100 豁免（0630 gi.X 同族，3C-r09 制式：
+			// install 时玩家未建＝armNow 扑空属常态，ARM 织入玩家构造器尾 armPlayer 为真挂点）
+			System.out.println("[CreativeRedo] " + a.version + ": flagOnly install (creative gate armed)");
+			return;
+		}
 		Class<?> creative = Class.forName(a.creativeClass.replace('/', '.'), false, loader);
 		Field ctrl = fieldOf(mc.getClass(), Anchor.fieldName(a.mainControllerField));
 		Object cur = ctrl.get(mc);
@@ -66,6 +79,54 @@ public final class CreativeRedoHooks {
 		System.out.println("[CreativeRedo] " + a.version + ": Creative installed via "
 				+ self.getClass().getName() + " (" + a.strategy + ")");
 		watchDrift(a, mc, ctrl, creative);
+	}
+
+	/** 5Q 早期盘 blockScan（flagOnly 支）：注册表数组非空枚追加进静态供源名单（PickerHooks.supply
+	 *  同解析式）——原生 InventoryScreen 渲染名单全量＝全谱出盘；追加制保头 9 枚＝Inventory 灌槽
+	 *  零行为差；已在名单者跳＝幂等。任何异常只记日志不阻断装创。 */
+	@SuppressWarnings("unchecked")
+	private static void extendCreativeTiles(Anchor a, ClassLoader loader) {
+		if (!a.l2BlockScan || a.l2SupplyList == null || a.l2TileArray == null) {
+			return;
+		}
+		try {
+			String ref = a.l2SupplyList; // owner.name:Ljava/util/List;
+			int colon = ref.indexOf(':');
+			String left = ref.substring(0, colon);
+			int dot = left.lastIndexOf('.');
+			Class<?> userCls = Class.forName(left.substring(0, dot).replace('/', '.'), false, loader);
+			Field lf = userCls.getDeclaredField(left.substring(dot + 1));
+			lf.setAccessible(true);
+			Object list = lf.get(null);
+			if (!(list instanceof java.util.List)) {
+				System.out.println("[CreativeRedo] " + a.version + ": blockScan FAILED (supplyList not a List)");
+				return;
+			}
+			java.util.List<Object> tiles = (java.util.List<Object>) list;
+			String ar = a.l2TileArray; // owner.name:[Lowner;
+			colon = ar.indexOf(':');
+			left = ar.substring(0, colon);
+			dot = left.lastIndexOf('.');
+			Class<?> regCls = Class.forName(left.substring(0, dot).replace('/', '.'), false, loader);
+			Field af = regCls.getDeclaredField(left.substring(dot + 1));
+			af.setAccessible(true);
+			Object arr = af.get(null);
+			if (!(arr instanceof Object[])) {
+				System.out.println("[CreativeRedo] " + a.version + ": blockScan FAILED (tileArray not an array)");
+				return;
+			}
+			int added = 0;
+			for (Object t : (Object[]) arr) {
+				if (t != null && !tiles.contains(t)) {
+					tiles.add(t);
+					added++;
+				}
+			}
+			System.out.println("[CreativeRedo] " + a.version + ": blockScan supply extended +" + added
+					+ " (total " + tiles.size() + ")");
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] " + a.version + ": blockScan FAILED: " + t);
+		}
 	}
 
 	/** 5M-k（a1.2.6 活证，用户在册 2026-12-20）：Alpha 原生创造控制器 9 格回填法

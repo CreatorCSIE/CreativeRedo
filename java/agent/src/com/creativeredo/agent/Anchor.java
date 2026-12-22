@@ -46,6 +46,13 @@ public final class Anchor {
 	public final String l2PickerScreen;
 	public final String l2PickerBase;
 	public final String l2SupplyList;
+	/** 5Q 早期盘 blockScan（0.0.20a～0.0.23a，案卷 §1.7 早期段）：L2 mode="native" 可选键组——
+	 *  blockScan:true ⇒ install 尾把方块注册表数组（tileArray `owner.field:[Lowner;`，
+	 *  0.0.20a＝level/a/a.a）非空枚追加进 supplyList（User.creativeTiles 静态表），原生盘
+	 *  （InventoryScreen 渲染 creativeTiles.size() 全量）自动出全谱。追加制＝名单头 9 枚
+	 *  不动＝Inventory 灌槽零行为差；过滤面延后＝5K 议题同轨。缺组＝不扩（0.28/0.30 零回归）。 */
+	public final boolean l2BlockScan;
+	public final String l2TileArray;
 	public final Anchor.MethodRef l2EntryMethod;
 	public final Anchor.MethodRef l2DisplayMethod;
 	public final String l2SlotWrite;
@@ -93,6 +100,13 @@ public final class Anchor {
 	 *  placeRefs.bedrockField——Indev picker 代同形门（`a(I)V` 体 `getstatic 基岩+if_acmpeq`
 	 *  瞬破跳过位，无原生 gameMode 豁免＝须织），owner 直取键值 desc 段。 */
 	public final String l2BedrockField;
+	/** 5Q PANEL 面板底自适应面（flagOnly 原生盘溢出案，21a_01 窗）：L2.panelRefs＝
+	 *  {"host":"o|n|d"（盘 render 法）、"fill":"o|n|d"（Screen.fillGradient 静态法）、
+	 *  "height":"x:I"（Screen 高度字段）、cols/pitch/gyOff/floor/margin 布局常数}；
+	 *  缺组＝不织（存量锚零回归）。 */
+	public final Anchor.MethodRef l2PanelHost;
+	public final Anchor.MethodRef l2PanelFill;
+	public final Map<String, Object> l2PanelRefs;
 	/** wear 耐久抑制面（Phase 3 spec §3 条款 4；suppress=false 或缺层＝不织 GATE）。 */
 	public final boolean wearSuppress;
 	public final Anchor.MethodRef wearAnchor;
@@ -259,6 +273,8 @@ public final class Anchor {
 		l2PickerScreen = l2 == null ? null : str(l2.get("pickerScreen"));
 		l2PickerBase = l2 == null ? null : str(l2.get("pickerBase"));
 		l2SupplyList = l2 == null ? null : str(l2.get("supplyList"));
+		l2BlockScan = l2 != null && Boolean.TRUE.equals(l2.get("blockScan"));
+		l2TileArray = l2 == null ? null : str(l2.get("tileArray"));
 		l2SlotWrite = l2 == null ? null : str(l2.get("slotWrite"));
 		l2EntryMethod = l2 == null || l2.get("entryMethod") == null ? null : new MethodRef((String) l2.get("entryMethod"));
 		l2DisplayMethod = l2 == null || l2.get("displayMethod") == null ? null : new MethodRef((String) l2.get("displayMethod"));
@@ -277,6 +293,12 @@ public final class Anchor {
 		l2ContainerRefs = cr instanceof Map ? map(cr) : null;
 		Object pk = l2 == null ? null : l2.get("pickerRefs");
 		l2PickerRefs = pk instanceof Map ? map(pk) : null;
+		Object pn = l2 == null ? null : l2.get("panelRefs");
+		l2PanelRefs = pn instanceof Map ? map(pn) : null;
+		l2PanelHost = l2PanelRefs == null || l2PanelRefs.get("host") == null ? null
+				: new MethodRef((String) l2PanelRefs.get("host"));
+		l2PanelFill = l2PanelRefs == null || l2PanelRefs.get("fill") == null ? null
+				: new MethodRef((String) l2PanelRefs.get("fill"));
 		Object cslot = l2ContainerRefs == null ? null : l2ContainerRefs.get("clickMethod");
 		l2ClickMethod = cslot == null ? null : new MethodRef((String) cslot);
 		l2CarriedField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("carriedField"));
@@ -389,6 +411,12 @@ public final class Anchor {
 	}
 
 	/** `name:desc` → name。 */
+	/** 5Q PANEL 布局常数读键（缺键＝回退默认，非负裁定面）。 */
+	public static int intRef(Map<String, Object> m, String k, int def) {
+		Object o = m == null ? null : m.get(k);
+		return o instanceof Number ? ((Number) o).intValue() : def;
+	}
+
 	public static String fieldName(String nameDesc) {
 		int c = nameDesc.indexOf(':');
 		return c < 0 ? nameDesc : nameDesc.substring(0, c);

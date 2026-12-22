@@ -2791,6 +2791,204 @@ class Gen:
         }
 
     # ---- 汇总 ----
+    # ---- 5Q 早期段组（0.0.15a～0.0.23a，--classic-early 批制开关） ----
+    # 判据母本＝案卷 §1.7 早期段＋本窗 javap（0.0.15a-05311904/0.0.20a_01/0.0.23a_01 三件全同谱）：
+    # 物理内联 player/Player.tick()V（无 EP/SP/控制器架构，Entity 可读名 yd/onGround/moveRelative
+    # 在位）＝flyRefs 尾缀制式（无 superTick 键）；0.0.20a 起原生盘＝gui 类含 "Select block" 串＋
+    # User 静态 List（<clinit> add）＋level 包自指静态数组（Tile.tiles 注册表）＝L2 native＋
+    # blockScan 扩列键；主类＝com.mojang.minecraft 直属包装类持 Player 字段（Runnable 局）。
+    def run_classic_early(self):
+        ent = "com.mojang.minecraft.Entity"
+        plr = "com.mojang.minecraft.player.Player"
+        C = self.C
+        if ent not in C or plr not in C:
+            raise SystemExit("NOT EARLY CLASSIC (Entity/Player absent)")
+        ef = {f: t for t, f, st in C[ent]["fields"]}
+        if ef.get("yd") != "float" or ef.get("onGround") != "boolean" \
+                or "moveRelative(FFF)V" not in C[ent]["methods"]:
+            raise SystemExit("ENTITY PHYS SHAPE MISS")
+        tick = C[plr]["methods"].get("tick()V", "")
+        if not tick or "float 0.42" not in tick:
+            raise SystemExit("PLAYER TICK SHAPE MISS")
+        # MI＝tick 内被调 ()V 的 player 包字段类（inventory 无 tick 调用＝天然排除）
+        mi = inf = upn = None
+        for t, f, st in C[plr]["fields"]:
+            if st or not t.startswith("com.mojang.minecraft."):
+                continue
+            for kind, o, n, d in inv_sites(tick, plr):
+                if kind == "virtual" and o.replace("/", ".") == t and d == "()V":
+                    mi, inf, upn = t, f, n
+                    break
+            if mi:
+                break
+        if not mi:
+            raise SystemExit("MOVEMENT INPUT MISS")
+        # jump 键态判据（5Q r01 FAIL 案勘正）＝泵法族 putfield 的 MI Z 字段——本代泵只写
+        # jumpHeld（d:Z）；tick 体内写的 c:Z＝跳闸锁存（flyPre/flyTick 两点间无人写＝边沿
+        # 永不成立＝双击永不进飞）。泵真身在 MI 子类（MovementInputFromOptions，基类 a()V
+        # 空形＝字段写回父链）＝沿 MI 子类链并扫。首写＝jump，次写若存在＝sneak（group_E 同制）。
+        zf = []
+        chain = [mi] + self.subs_of(mi)
+        miz = {f for t, f, st in C[mi]["fields"] if t == "boolean" and not st}
+        chain_slash = {slash(x) for x in chain}
+        for src in chain:
+            pb = self.body(src, upn + "()V")
+            for op, o, fl, d in field_sites(pb):
+                if op == "putfield" and d == "Z" and fl in miz \
+                   and (o or slash(src)) in chain_slash and fl not in zf:
+                    zf.append(fl)
+        if not zf:
+            raise SystemExit("JUMP FLAG MISS")
+        # 主类＝com.mojang.minecraft 直属类持 Player 字段
+        main = mctor = None
+        for nm, c in C.items():
+            if not nm.startswith("com.mojang.minecraft.") \
+               or "." in nm[len("com.mojang.minecraft."):]:
+                continue
+            if any(t == plr for t, f, st in c["fields"]):
+                k = next((k for k in c["methods"] if k.startswith("<init>")), None)
+                if k:
+                    main, mctor = nm, k[len("<init>"):]
+        if not main:
+            raise SystemExit("MAIN CLASS MISS")
+        # 原生盘（A 面）：含 "Select block" 串类＋User 静态 List＋level 自指注册表数组
+        screen = cur = None
+        for line in self.code_txt.splitlines():
+            hm = re.match(r"^\S.*\b(?:class|interface) ([\w.$]+)", line)
+            if hm:
+                cur = hm.group(1)
+            elif cur and "// String Select block" in line:
+                screen = cur
+        supply = None
+        for nm, c in C.items():
+            for t, f, st in c["fields"]:
+                if st and t == "java.util.List" \
+                   and "List.add" in c["methods"].get("<clinit>()V", ""):
+                    supply = "%s.%s:Ljava/util/List;" % (slash(nm), f)
+        # 注册表数组＝自指静态数组候选中「自有型静态枚举字段最多＋含 int 字段（id）」者＝Tile
+        # （Liquid/SoundType 自指数组枚数 4～5＝天然落选；Tile≈30＋id:I 双件在位）。
+        tarr = None
+        best = (0, None, None)
+        for nm, c in C.items():
+            if not nm.startswith("com.mojang.minecraft.level"):
+                continue
+            own = sum(1 for t, f, st in c["fields"] if st and t == nm)
+            has_int = any(t == "int" for t, f, st in c["fields"])
+            for t, f, st in c["fields"]:
+                if st and t == nm + "[]" and has_int and own > best[0]:
+                    best = (own, nm, f)
+        if best[1]:
+            tarr = "%s.%s:[L%s;" % (slash(best[1]), best[2], slash(best[1]))
+        fly = {
+            "movementInputField": "%s:L%s;" % (inf, slash(mi)),
+            "spTick": "%s|tick|()V" % slash(plr),
+            "updateCall": "%s|%s|()V" % (slash(mi), upn),
+            "jumpInputField": "%s:Z" % zf[0],
+            "moveMethod": "%s|tick|()V" % slash(plr),
+            "factorCall": "moveRelative:(FFF)V",
+            # owner 实况＝Player（javac 记静态接收型＝this 类；javap 省前缀活证）＝缺省回退
+            # flyMoveMethod.owner 同值，不显式登（0.30 Mob.travel 同制式先例）。
+            "factorRecvSlot": 0,
+            "endFix": True,
+            "motYField": "yd:F",
+            "onGroundField": "onGround:Z",
+            "notes": "5Q 尾缀制式（superTick 键缺位＝FlyHooks flyTick 落 updateCall 后、"
+                     "flyPost 落法体 RETURN 前；重力线皆在其前＝endFix 尾写回）；jump＝泵写键态"
+                     "（r01 FAIL 案勘正：tick 体写的 c:Z＝跳闸锁存非键态，两点间值恒等边沿死）；"
+                     "无 sneak 面＝缺件在册；FLYFACTOR＝Player.tick 三处 moveRelative(FFF)V "
+                     "换发 0.05（水/岩浆支同点位＝0.30 在册微差同轨）。",
+        }
+        if screen and supply and tarr:
+            L2 = {"available": True, "mode": "native",
+                  "pickerScreen": slash(screen), "supplyList": supply,
+                  "blockScan": True, "tileArray": tarr,
+                  "notes": "5Q 原生盘复用＋install 扩列：B 键原生开屏（主类 runTick getEventKey"
+                           "==48 无门直开）；盘渲染 supplyList 全量＝blockScan 追加注册表非空枚"
+                           "（追加制保头 9 枚＝Inventory 灌槽零行为差）；内部块过滤＝5K 议题延后。"}
+            # 5Q PANEL 面板底自适应（21a_01 溢出案，用户裁定 2026-12-22）：盘 render 法＝屏类含
+            # `sipush 180`＋fillGradient(IIIIII)V 调用＋8 列/24 距算式者；fill＝该调用 owner/name；
+            # height＝fill owner 类第二 int 字段（声明序 width,height＝可读源 Screen.java L15-16）。
+            for mk, body in C[screen]["methods"].items():
+                if "sipush        180" not in body or "(IIIIII)V" not in body:
+                    continue
+                cm = re.search(
+                    r"invokestatic\s+#\d+\s+// Method (?:([\w/$]+)\.)?(\w+):\(IIIIII\)V", body)
+                if not (cm and "bipush        8" in body and "bipush        24" in body):
+                    continue
+                # 老 javac 继承静态调用省 owner（记当前类）＝fill 声明宿主沿父链找。
+                cc = cm.group(1).replace("/", ".") if cm.group(1) else screen
+                ints = []
+                while cc in C and len(ints) < 2:
+                    ints += [f for t, f, st in C[cc]["fields"] if t == "int" and not st]
+                    cc = C[cc]["super"]
+                if len(ints) < 2:
+                    continue
+                nm = mk.split("(")[0]
+                # fill 声明主＝沿父链首个含 (IIIIII)V 同名法者（老 javac 调用点省 owner 记当前类，
+                # 真声明＝Screen 基座；transformer 匹配 name+desc、hook 反射沿链，皆不受影响）。
+                fowner = None
+                cc2 = screen
+                while cc2 in C:
+                    if any(k == cm.group(2) + "(IIIIII)V" for k in C[cc2]["methods"]):
+                        fowner = slash(cc2)
+                        break
+                    cc2 = C[cc2]["super"]
+                if not fowner:
+                    continue
+                L2["panelRefs"] = {
+                    "host": "%s|%s|%s" % (slash(screen), nm, mk[len(nm):]),
+                    "fill": "%s|%s|(IIIIII)V" % (fowner, cm.group(2)),
+                    "height": ints[1] + ":I",
+                    "cols": 8, "pitch": 24, "gyOff": -48, "floor": 180, "margin": 0,
+                    "notes": "5Q 面板底自适应（21a_01 溢出案）：原生布局 8 列×24px、面板底 180"
+                             "＝4 行容量（精选 32 枚＝原生形零变化）；blockScan 41 枚溢出＝rows 推"
+                             "底扩（5P 同制＝扫描语义布局推论）；面板底与末行下缘齐平（margin 0＝"
+                             "0110 引擎同制，r02 窗用户勘正 +12 余量观感偏深）。"}
+                break
+        else:
+            L2 = {"available": False,
+                  "reason": "第零形态无盘（案卷 §1.7：0.0.19a 前 creativeTiles＝可视化游标，"
+                            "盘＝时代错置进口；本靶串扫/类面负证 screen=%s supply=%s tarr=%s）"
+                            % (bool(screen), bool(supply), bool(tarr))}
+        L1 = {
+            "mainClass": slash(main),
+            "injectMethods": ["%s|<init>|%s" % (slash(main), mctor)],
+            "hurtChain": "none",
+            "notes": "5Q flagOnly：本代游戏本体即创造（无 GameMode/PlayerController，案卷 §1.7"
+                     " 0.24 前无模式二分）＝装创退化为纯旗标制（mark＝creativeActive 闸）＋"
+                     "blockScan 扩列；无控制器可顶＝5M「Test 都缺」支的早期终形。免伤/瞬破/盘"
+                     "织入面皆零（用户裁定 2026-12-22：先做 blockScan＋飞行腿）。",
+        }
+        # 5Q 基岩门＝原生豁免形（0.0.20a 起，本窗 20a/23a javap 实证）：主类破坏路
+        # `getstatic unbreakable+if_acmpne+getfield Player.userType:B+bipush 100+if_icmplt`
+        # ＝0630 gi.X:B 同族（3C-r09 ARM 制式＝玩家 ctor 尾 armPlayer 写 100，零换发）。
+        # B 面（0.0.15a～0.0.19a）Player 无 byte 字段且破坏路无闸＝原生可破（时代事实）＝不登。
+        L3 = {"available": False,
+              "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）"}
+        gm = next((f + ":B" for t, f, st in C[plr]["fields"] if t == "byte" and not st), None)
+        mbody = "\n".join(C[main]["methods"].values())
+        pk = next((k for k in C[plr]["methods"] if k.startswith("<init>")), None)
+        pf = next((f for t, f, st in C[main]["fields"] if t == plr), None)
+        if gm and pk and pf and gm[:-2] in mbody and "bipush        100" in mbody:
+            L3["gameModeField"] = gm
+            L3["playerCtor"] = "%s|<init>|%s" % (slash(plr), pk[len("<init>"):])
+            L3["playerClass"] = slash(ent)  # ARM 形状见证＝Player.<init> 体内 super ctor owner
+            L3["entryPlayerField"] = "%s:L%s;" % (pf, slash(plr))
+            L3["notes"] = ("5Q 基岩门原生豁免＝ARM userType=100（3C-r09 同制）；联机登录包会按"
+                           "服务端值覆写 userType＝豁免仅单人面（时代语义，案卷注）。")
+        out = {
+            "version": None, "indexState": "原始", "era": "classic",
+            "strategy": "flagOnly",
+            "layers": {
+                "L1": L1, "L2": L2,
+                "L3": L3,
+                "flyRefs": fly,
+                "wear": {"suppress": False, "anchor": None,
+                         "reason": "0131 前无耐久机制（damage-tag 案 §2）"},
+            },
+        }
+        return out
+
     def run(self):
         self.group_A()
         self.group_B()
@@ -3113,6 +3311,9 @@ def main():
     ap.add_argument("--beta-shape", action="store_true",
                     help="5N：Beta 段 L2 container 形（group_R）盲推导（batch 制＝默认关，"
                          "非 Beta 靶/已产 L2 靶零行为变化＝老金门零 diff 保护面）")
+    ap.add_argument("--classic-early", action="store_true",
+                    help="5Q：早期段 0.0.15a～0.0.23a 一体产锚（run_classic_early＝flagOnly L1"
+                         "＋尾缀 flyRefs＋A 面 native/blockScan；批制＝不走 group_A 控制器判据）")
     a = ap.parse_args()
 
     actual = sha1_of(a.jar)
@@ -3123,6 +3324,24 @@ def main():
     gen = Gen(a.jar, a.jdk8, a.family)
     gen.alpha_bf = a.alpha_backfill
     gen.beta_shape = a.beta_shape
+    if a.classic_early:
+        out = gen.run_classic_early()
+        out["version"] = a.version or os.path.basename(a.jar)[:-4]
+        out["jarSha1"] = a.sha1.upper()
+        out["jarFile"] = os.path.basename(a.jar).replace(".jar", "")
+        lines = ["# anchor_gen v2 classic-early draft — %s" % out["version"], "```json",
+                 json.dumps(out, indent=1, ensure_ascii=False), "```"]
+        if gen.ev:
+            lines += ["", "## 推导留痕（miss/豁免）", ""] + ["- %s" % e for e in gen.ev]
+        with open(a.out, "w", encoding="utf-8") as fp:
+            fp.write("\n".join(lines) + "\n")
+        if a.emit:
+            with open(a.emit, "w", encoding="utf-8") as fp:
+                json.dump(out, fp, indent=1, ensure_ascii=False)
+                fp.write("\n")
+        print("%s CLASSIC-EARLY L2=%s -> %s" % (out["version"],
+              out["layers"]["L2"]["available"], a.out))
+        sys.exit(0)
     if a.native_seg:
         out = gen.run_native()
         out["version"] = a.version

@@ -17,6 +17,113 @@ public final class PickerHooks {
 
 	private static volatile Anchor anchor;
 
+	// ---- 5Q PANEL 原生盘面板底自适应（flagOnly 盘面，21a_01 溢出案，用户裁定 2026-12-22） ----
+	private static volatile Anchor panelAnchor;
+	private static volatile PanelResolved panelRes;
+
+	static final class PanelResolved {
+		Field height;
+		Field list;
+		Method fill;
+		int cols = 8;
+		int pitch = 24;
+		int gyOff = -48;
+		int margin = 12;
+		int floor = 180;
+	}
+
+	/** install 侧登记（CreativeRedoHooks flagOnly 支）：panelRefs 缺位＝无操作。 */
+	public static void armPanel(Anchor a) {
+		panelAnchor = a;
+		panelRes = null;
+	}
+
+	/** PANEL 换发挂点：原 fillGradient(x1,y1,x2,y2,c1,c2) 调用尾追加 ALOAD this 换发本法——
+	 *  面板底＝max(floor, h/2 + rows*pitch + gyOff + margin)（rows＝ceil(供源数/cols)，5P 同制＝
+	 *  扫描语义的布局推论；≤4 行＝floor 原形零变化）。任何缺件＝原 y2 直通，绝不炸游戏。 */
+	public static void panelFill(int x1, int y1, int x2, int y2, int c1, int c2, Object screen) {
+		try {
+			PanelResolved p = panelRes;
+			if (p == null) {
+				p = resolvePanel(screen.getClass());
+				panelRes = p;
+			}
+			if (p.fill == null) {
+				return;
+			}
+			int n = 0;
+			if (p.list != null && p.height != null) {
+				Object l = p.list.get(null);
+				n = l instanceof List ? ((List<?>) l).size() : 0;
+			}
+			if (n > 0) {
+				int h = p.height.getInt(screen);
+				int bot = h / 2 + ((n + p.cols - 1) / p.cols) * p.pitch + p.gyOff + p.margin;
+				if (bot > p.floor) {
+					y2 = Math.max(y2, bot);
+				}
+			}
+			if (java.lang.reflect.Modifier.isStatic(p.fill.getModifiers())) {
+				p.fill.invoke(null, x1, y1, x2, y2, c1, c2);
+			} else {
+				p.fill.invoke(screen, x1, y1, x2, y2, c1, c2);
+			}
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] panelFill FAILED: " + t);
+		}
+	}
+
+	private static PanelResolved resolvePanel(Class<?> cls) {
+		PanelResolved p = new PanelResolved();
+		Anchor a = panelAnchor;
+		try {
+			if (a == null || a.l2PanelRefs == null || a.l2PanelFill == null) {
+				return p;
+			}
+			p.cols = Anchor.intRef(a.l2PanelRefs, "cols", p.cols);
+			p.pitch = Anchor.intRef(a.l2PanelRefs, "pitch", p.pitch);
+			p.gyOff = Anchor.intRef(a.l2PanelRefs, "gyOff", p.gyOff);
+			p.margin = Anchor.intRef(a.l2PanelRefs, "margin", p.margin);
+			p.floor = Anchor.intRef(a.l2PanelRefs, "floor", p.floor);
+			String hf = Anchor.fieldName((String) a.l2PanelRefs.get("height"));
+			String fn = a.l2PanelFill.name;
+			for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
+				if (p.height == null && hf != null) {
+					try {
+						Field f = c.getDeclaredField(hf);
+						if (f.getType() == int.class) {
+							f.setAccessible(true);
+							p.height = f;
+						}
+					} catch (NoSuchFieldException ignored) {
+					}
+				}
+				if (p.fill == null) {
+					try {
+						Method m = c.getDeclaredMethod(fn, Integer.TYPE, Integer.TYPE, Integer.TYPE,
+								Integer.TYPE, Integer.TYPE, Integer.TYPE);
+						m.setAccessible(true);
+						p.fill = m;
+					} catch (NoSuchMethodException ignored) {
+					}
+				}
+			}
+			String sl = a.l2SupplyList;
+			if (sl != null) {
+				String cf = sl.substring(0, sl.indexOf(':'));
+				int d = cf.lastIndexOf('.');
+				Class<?> lc = Class.forName(cf.substring(0, d).replace('/', '.'), false,
+						cls.getClassLoader());
+				Field f = lc.getDeclaredField(cf.substring(d + 1));
+				f.setAccessible(true);
+				p.list = f;
+			}
+		} catch (Throwable t) {
+			System.out.println("[CreativeRedo] panel resolve FAILED: " + t);
+		}
+		return p;
+	}
+
 	private PickerHooks() {
 	}
 

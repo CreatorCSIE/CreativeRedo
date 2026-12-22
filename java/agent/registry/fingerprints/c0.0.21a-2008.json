@@ -1,0 +1,66 @@
+{
+ "version": "c0.0.21a-2008",
+ "indexState": "原始",
+ "era": "classic",
+ "strategy": "flagOnly",
+ "layers": {
+  "L1": {
+   "mainClass": "com/mojang/minecraft/d",
+   "injectMethods": [
+    "com/mojang/minecraft/d|<init>|(Ljava/awt/Canvas;IIZ)V"
+   ],
+   "hurtChain": "none",
+   "notes": "5Q flagOnly：本代游戏本体即创造（无 GameMode/PlayerController，案卷 §1.7 0.24 前无模式二分）＝装创退化为纯旗标制（mark＝creativeActive 闸）＋blockScan 扩列；无控制器可顶＝5M「Test 都缺」支的早期终形。免伤/瞬破/盘织入面皆零（用户裁定 2026-12-22：先做 blockScan＋飞行腿）。"
+  },
+  "L2": {
+   "available": true,
+   "mode": "native",
+   "pickerScreen": "com/mojang/minecraft/b/d",
+   "supplyList": "com/mojang/minecraft/a.a:Ljava/util/List;",
+   "blockScan": true,
+   "tileArray": "com/mojang/minecraft/level/a/a.a:[Lcom/mojang/minecraft/level/a/a;",
+   "notes": "5Q 原生盘复用＋install 扩列：B 键原生开屏（主类 runTick getEventKey==48 无门直开）；盘渲染 supplyList 全量＝blockScan 追加注册表非空枚（追加制保头 9 枚＝Inventory 灌槽零行为差）；内部块过滤＝5K 议题延后。",
+   "panelRefs": {
+    "host": "com/mojang/minecraft/b/d|a|(II)V",
+    "fill": "com/mojang/minecraft/b/f|a|(IIIIII)V",
+    "height": "c:I",
+    "cols": 8,
+    "pitch": 24,
+    "gyOff": -48,
+    "floor": 180,
+    "margin": 0,
+    "notes": "5Q 面板底自适应（21a_01 溢出案）：原生布局 8 列×24px、面板底 180＝4 行容量（精选 32 枚＝原生形零变化）；blockScan 41 枚溢出＝rows 推底扩（5P 同制＝扫描语义布局推论）；面板底与末行下缘齐平（margin 0＝0110 引擎同制，r02 窗用户勘正 +12 余量观感偏深）。"
+   }
+  },
+  "L3": {
+   "available": false,
+   "reason": "GuiContainer 未出生（<0124-2，案卷 §1.7）",
+   "gameModeField": "userType:B",
+   "playerCtor": "com/mojang/minecraft/player/Player|<init>|(Lcom/mojang/minecraft/level/Level;Lcom/mojang/minecraft/player/a;)V",
+   "playerClass": "com/mojang/minecraft/Entity",
+   "entryPlayerField": "d:Lcom/mojang/minecraft/player/Player;",
+   "notes": "5Q 基岩门原生豁免＝ARM userType=100（3C-r09 同制）；联机登录包会按服务端值覆写 userType＝豁免仅单人面（时代语义，案卷注）。"
+  },
+  "flyRefs": {
+   "movementInputField": "input:Lcom/mojang/minecraft/player/a;",
+   "spTick": "com/mojang/minecraft/player/Player|tick|()V",
+   "updateCall": "com/mojang/minecraft/player/a|a|()V",
+   "jumpInputField": "d:Z",
+   "moveMethod": "com/mojang/minecraft/player/Player|tick|()V",
+   "factorCall": "moveRelative:(FFF)V",
+   "factorRecvSlot": 0,
+   "endFix": true,
+   "motYField": "yd:F",
+   "onGroundField": "onGround:Z",
+   "notes": "5Q 尾缀制式（superTick 键缺位＝FlyHooks flyTick 落 updateCall 后、flyPost 落法体 RETURN 前；重力线皆在其前＝endFix 尾写回）；jump＝泵写键态（r01 FAIL 案勘正：tick 体写的 c:Z＝跳闸锁存非键态，两点间值恒等边沿死）；无 sneak 面＝缺件在册；FLYFACTOR＝Player.tick 三处 moveRelative(FFF)V 换发 0.05（水/岩浆支同点位＝0.30 在册微差同轨）。"
+  },
+  "wear": {
+   "suppress": false,
+   "anchor": null,
+   "reason": "0131 前无耐久机制（damage-tag 案 §2）"
+  }
+ },
+ "jarSha1": "83B6483FEB88136B6B4662B553D8F80F5F88EFA5",
+ "jarFile": "c0.0.21a-2008",
+ "provenance": "jar＝本地弹药原始件（version-index 已存档行）。5Q 批 A 面同族靶＝**代表窗覆盖**（c0.0.21a_01 窗 r03 PASS 闭账，2026-12-22：飞行＋PANEL margin 0 贴行＋基岩可破；本靶锚形与代表靶全同＝主类 d/盘 b/d/panelRefs 同制，同 jar 物理谱族）＝免逐版窗。"
+}

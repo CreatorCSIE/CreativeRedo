@@ -98,7 +98,14 @@ public final class AnchorSmokeTest {
 				"in-20100206-1437", "in-20100206-2034", "in-20100207-1647", "in-20100211-2327",
 				"in-20100218-0011", "inf-20100227-1414", "inf-20100325-1545", "inf-20100330-1203",
 				"inf-20100616-2210", "a1.0.1", "a1.0.2", "a1.0.5-2133", "a1.0.6_02", "a1.0.8",
-				"a1.0.17", "a1.0.17_01", "a1.1.0-101840", "a1.2.1", "a1.2.2-1617" };
+				"a1.0.17", "a1.0.17_01", "a1.1.0-101840", "a1.2.1", "a1.2.2-1617",
+				// 5Q 批＝早期段 12 原始靶（用户裁定 2026-12-22：0.0.20a～0.0.23a blockScan＋飞行腿、
+				// 0.0.15a～0.0.19a 飞行腿；anchor_gen --classic-early 产线直出，案卷 §1.7 四段表
+				// 三态自洽门＝A 面 6 枚 L2 native＋B 面 6 枚 L2 负）。expect＝INSTALL＋FLYTICK＋
+				// FLYFACTOR 各 3（flagOnly 无控制器面；尾缀制式无 superTick/FLYMOVE）。
+				"c0.0.20a_01", "c0.0.20a_02", "c0.0.21a-2008", "c0.0.21a_01", "c0.0.22a_05",
+				"c0.0.23a_01", "c0.0.15a-05311904", "c0.0.16a_02-081047", "c0.0.17a",
+				"c0.0.18a_02", "c0.0.19a_04", "c0.0.19a_06-0137" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
@@ -127,7 +134,9 @@ public final class AnchorSmokeTest {
 				// 5O＝47 靶实况校正（采集轮 2026-12-21）：早 0.31 L2 零产＝3；picker 代 4~7；
 				// 0124 后 container 代 6~9；infdev 高仿＝9；alpha 高仿＝9~11（代际键面漂移实况）。
 				3, 7, 7, 7, 7, 4, 4, 4, 4, 4, 5, 5, 7, 7, 7, 7, 6, 6, 6, 5, 9, 9, 9, 9, 6, 5,
-				8, 8, 8, 9, 9, 9, 8, 9, 9, 9, 9, 9, 9, 11, 11, 10, 11, 11, 11, 10, 11 };
+				8, 8, 8, 9, 9, 9, 8, 9, 9, 9, 9, 9, 9, 11, 11, 10, 11, 11, 11, 10, 11,
+				// 5Q＝早期段 12 靶（flagOnly＋FLY×2＝各 3）。
+				3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -207,11 +216,16 @@ public final class AnchorSmokeTest {
 	private static int verify(Anchor a, File jar) throws Exception {
 		JarFile jf = new JarFile(jar);
 		try {
-			// 类在位（5F-1 native 段锚无 L1 面＝mainClass null，跳检只走 GATE 断言）。
+			// 类在位（5F-1 native 段锚无 L1 面＝mainClass null，跳检只走 GATE 断言；
+			// 5Q flagOnly 早期段＝controllerBase/creativeClass 双缺，逐件跳检）。
 			if (a.mainClass != null) {
 				entry(jf, a.mainClass);
-				entry(jf, a.controllerBase);
-				entry(jf, a.creativeClass);
+				if (a.controllerBase != null) {
+					entry(jf, a.controllerBase);
+				}
+				if (a.creativeClass != null) {
+					entry(jf, a.creativeClass);
+				}
 			}
 			int hits = 0;
 			String mcField = a.mainControllerField;
@@ -382,7 +396,8 @@ public final class AnchorSmokeTest {
 						: a.flyMoveMethod.owner;
 				boolean flyOk = methodExists(jf, a.flySpTick)
 						&& containsInvoke(jf, a.flySpTick, a.flyUpdateCall, Opcodes.INVOKEVIRTUAL)
-						&& containsInvoke(jf, a.flySpTick, a.flySuperTick, Opcodes.INVOKESPECIAL)
+						&& (a.flySuperTick == null || containsInvoke(jf, a.flySpTick,
+								a.flySuperTick, Opcodes.INVOKESPECIAL))
 						&& (a.flyMoveHost == null || (methodExists(jf, a.flyMoveHost)
 								&& containsInvoke(jf, a.flyMoveHost,
 										mref(a.flyMoveHost.owner, a.flyMoveCall), Opcodes.INVOKEVIRTUAL)))
@@ -403,6 +418,16 @@ public final class AnchorSmokeTest {
 					System.out.println("  miss " + a.version + ": FLY " + a.flySpTick.owner + "."
 							+ a.flySpTick.name + "/" + a.flyMoveMethod.name + " sites or fields");
 				}
+			}
+			// 5Q ARM 纯键驱动（L3 available=false 但 playerCtor 在位）＝形状在册
+			// （法存在；hits 计数不变，真门＝transformer armTail shapeOk＋实跑窗）。
+			if (!a.l3Available && a.l3PlayerCtor != null && !methodExists(jf, a.l3PlayerCtor)) {
+				System.out.println("  miss " + a.version + ": ARM playerCtor absent");
+			}
+			// 5Q PANEL 形状在册（法存在；hits 不变，真门＝transformer panelAdapt shapeOk＋窗）。
+			if (a.l2PanelHost != null && (!methodExists(jf, a.l2PanelHost)
+					|| a.l2PanelFill != null && !methodExists(jf, a.l2PanelFill))) {
+				System.out.println("  miss " + a.version + ": PANEL host/fill absent");
 			}
 			return hits;
 		} finally {
@@ -444,6 +469,13 @@ public final class AnchorSmokeTest {
 			if (a.l2SupplyList != null && !hasField(jf, a.l2SupplyList)) {
 				fail(a.version, "L2 supplyList absent: " + a.l2SupplyList);
 				ok = false;
+			}
+			// 5Q 早期盘 blockScan（native＋扩列制）：注册表数组键必备且形状对（静态自指数组）。
+			if (a.l2BlockScan) {
+				if (a.l2TileArray == null || !hasField(jf, a.l2TileArray)) {
+					fail(a.version, "L2 tileArray absent: " + a.l2TileArray);
+					ok = false;
+				}
 			}
 			if (a.l2EntryMethod != null && !methodExists(jf, a.l2EntryMethod)) {
 				fail(a.version, "L2 entryMethod absent: " + a.l2EntryMethod.owner + "."
@@ -1785,15 +1817,25 @@ public final class AnchorSmokeTest {
 					}
 					return new MethodVisitor(Opcodes.ASM9) {
 						@Override
+						public void visitCode() {
+							// 5Q flagOnly（早期段无控制器面）＝形状判据退化为「宿主法在位」
+							// （与 AnchorTransformer.installTail visitCode 同制）。
+							if (a.creativeClass == null && fname == null) {
+								ok[0] = true;
+							}
+							super.visitCode();
+						}
+
+						@Override
 						public void visitTypeInsn(int op, String type) {
-							if (op == Opcodes.NEW && a.creativeClass.equals(type)) {
+							if (op == Opcodes.NEW && type.equals(a.creativeClass)) {
 								ok[0] = true;
 							}
 						}
 
 						@Override
 						public void visitFieldInsn(int op, String owner, String f, String d) {
-							if (op == Opcodes.PUTFIELD && a.mainClass.equals(owner)
+							if (op == Opcodes.PUTFIELD && fname != null && a.mainClass.equals(owner)
 									&& fname.equals(f) && fdesc.equals(d)) {
 								ok[0] = true;
 							}
