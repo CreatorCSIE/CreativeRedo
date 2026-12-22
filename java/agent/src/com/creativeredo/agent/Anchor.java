@@ -89,7 +89,9 @@ public final class Anchor {
 	public final Anchor.MethodRef l2WheelHost;
 	/** 5J 基岩门（0420-r02 案族）：containerRefs.bedrockField＝"name:Lowner;"——PLACE 宿主
 	 *  clickMouse 体内 `block==基岩⇒跳过 clickBlock` 之基岩静态字段名；缺＝不织（0630 代
-	 *  走原生 gameMode ARM 路；Indev 金面未登＝5K 另批）。 */
+	 *  走原生 gameMode ARM 路）。5K 回退（用户裁定 2026-12-22）：containerRefs 缺位时读
+	 *  placeRefs.bedrockField——Indev picker 代同形门（`a(I)V` 体 `getstatic 基岩+if_acmpeq`
+	 *  瞬破跳过位，无原生 gameMode 豁免＝须织），owner 直取键值 desc 段。 */
 	public final String l2BedrockField;
 	/** wear 耐久抑制面（Phase 3 spec §3 条款 4；suppress=false 或缺层＝不织 GATE）。 */
 	public final boolean wearSuppress;
@@ -284,7 +286,7 @@ public final class Anchor {
 		l2WheelCall = wc == null ? null : new MethodRef((String) wc);
 		Object wh = l2ContainerRefs == null ? null : l2ContainerRefs.get("wheelHost");
 		l2WheelHost = wh == null ? null : new MethodRef((String) wh);
-		l2BedrockField = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("bedrockField"));
+
 		Object wo = map(root.get("layers")).get("wear");
 		Map<String, Object> wear = wo instanceof Map ? map(wo) : null;
 		wearSuppress = wear != null && Boolean.TRUE.equals(wear.get("suppress"));
@@ -332,6 +334,12 @@ public final class Anchor {
 		l3ControllerCtorArg = l3 == null ? null : str(l3.get("controllerCtorArg"));
 		Object plo = map(root.get("layers")).get("placeRefs");
 		Map<String, Object> place = plo instanceof Map ? map(plo) : null;
+		// 5K：bedrockField 双源——containerRefs 优先（5J 容器代），缺位回退 placeRefs（Indev picker 代）。
+		String bedrock = l2ContainerRefs == null ? null : str(l2ContainerRefs.get("bedrockField"));
+		if (bedrock == null && place != null) {
+			bedrock = str(place.get("bedrockField"));
+		}
+		l2BedrockField = bedrock;
 		placeHost = place == null || place.get("placeHost") == null ? null
 				: new MethodRef((String) place.get("placeHost"));
 		placeShape = place == null ? null : str(place.get("callShape"));

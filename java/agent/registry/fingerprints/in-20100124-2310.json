@@ -131,6 +131,7 @@
     },
     "placeRefs": {
       "placeHost": "net/minecraft/client/d|a|(I)V",
+      "bedrockField": "p:Lnet/minecraft/a/a/a/p;",
       "callShape": "onItemUseV",
       "useMethod": "net/minecraft/a/d/d|a|(Lnet/minecraft/a/d/e;Lnet/minecraft/a/a/f;IIII)V",
       "stackSizeField": "a:I",

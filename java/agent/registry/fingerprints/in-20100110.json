@@ -76,7 +76,7 @@
     "textHook": "net/minecraft/client/b/j|a:(Lnet/minecraft/client/b/i;Ljava/lang/String;III)V",
     "baseCtor": "()V"
    },
-   "notes": "重建（盘类 1231 已删，案卷 §1.6/§3.1；复刻 0.30-c 落格语义）。本窗 javap 2026-12-13 全钉：现靶 c/c.a()V 体内 new b/q→d.a(b/g)V 健在（RETARGET 形状验证点）；基类 b/g public 无参 ctor＋b=mc/c d=宽高/f=allowUserInput(public Z)/g=字体(b/i) 全 protected＋a(II)V public drawScreen／a(III)V protected mouseClicked／a(CI)V protected keyPressed（基类体内建 ESC→d.a(null) 关屏，新屏免覆写）；a(d,int,int) 置 b=mc、g=mc.m、宽高（displayGuiScreen 调用侧实证）；父类 b/j 绘图助手 protected static a(IIIII)V/a(IIIII,I)V drawRect＋public static a(b/i,String,III)V drawString。落格链＝mc.d(World，a.b.e 本窗实跑证伪非玩家类)→World.q(public a.a.c，EntityPlayer 构造期 putfield 实证)→a.a.b.a.I(public)→a.a.b.b.a:[La/d/d;(public)＋b:I(selected，主类热键栏读写实证)；ItemStack a/d/d 有 public (I)V＋(II)V ctor；块 id＝a/b/a/m.aj public final I；名单 j.a public static List。背包键默认 KEY_I（非 B，L1 notes 勘误口径）。5F-0b 制式统一补登 playerClass/inventoryClass 声明主键（冒烟锚键，生成器 group_P 同制）。 5H（design-picker-engine §2.2）：pickerRefs 键组双路①抄锚（stubs b/g＋父链 b/j javap 对齐面），engine:true＝本批复跑对照窗开换道。 5P 代表窗（out/phase5p-0110-scan-r02，2026-12-22）：blockScan 换道 PASS——r01 活证全量 54 枚＝6 行溢出定高面板（PANEL_BOT=180 恰＝5 行界），PickerCore.onDraw 改面板底自适应 max(180, gy0+rows*24)（n≤42＝真源原形零变化）后 r02 PASS（图标阵无溢出＋点击取给含多出块＋id 升序）；遗留新问题另案＝创造态破不了放置的基岩（破坏路取证中）。"
+   "notes": "重建（盘类 1231 已删，案卷 §1.6/§3.1；复刻 0.30-c 落格语义）。本窗 javap 2026-12-13 全钉：现靶 c/c.a()V 体内 new b/q→d.a(b/g)V 健在（RETARGET 形状验证点）；基类 b/g public 无参 ctor＋b=mc/c d=宽高/f=allowUserInput(public Z)/g=字体(b/i) 全 protected＋a(II)V public drawScreen／a(III)V protected mouseClicked／a(CI)V protected keyPressed（基类体内建 ESC→d.a(null) 关屏，新屏免覆写）；a(d,int,int) 置 b=mc、g=mc.m、宽高（displayGuiScreen 调用侧实证）；父类 b/j 绘图助手 protected static a(IIIII)V/a(IIIII,I)V drawRect＋public static a(b/i,String,III)V drawString。落格链＝mc.d(World，a.b.e 本窗实跑证伪非玩家类)→World.q(public a.a.c，EntityPlayer 构造期 putfield 实证)→a.a.b.a.I(public)→a.a.b.b.a:[La/d/d;(public)＋b:I(selected，主类热键栏读写实证)；ItemStack a/d/d 有 public (I)V＋(II)V ctor；块 id＝a/b/a/m.aj public final I；名单 j.a public static List。背包键默认 KEY_I（非 B，L1 notes 勘误口径）。5F-0b 制式统一补登 playerClass/inventoryClass 声明主键（冒烟锚键，生成器 group_P 同制）。 5H（design-picker-engine §2.2）：pickerRefs 键组双路①抄锚（stubs b/g＋父链 b/j javap 对齐面），engine:true＝本批复跑对照窗开换道。 5P 代表窗（out/phase5p-0110-scan-r02，2026-12-22）：blockScan 换道 PASS——r01 活证全量 54 枚＝6 行溢出定高面板（PANEL_BOT=180 恰＝5 行界），PickerCore.onDraw 改面板底自适应 max(180, gy0+rows*24)（n≤42＝真源原形零变化）后 r02 PASS（图标阵无溢出＋点击取给含多出块＋id 升序）；5K 基岩门（用户裁定 2026-12-22 开工，代表窗 out/phase5k-0110-bedrock-r01 PASS）：本代 a(I)V 破坏支门形＝getstatic m.p+if_acmpeq→return **无条件**（官方 Test 同破不了基岩，无 Infdev gameMode 豁免＝时代形）；placeRefs.bedrockField 在册⇒placeWrap 等长换发 ACONST_NULL+NOP×2（5J 同制式，零帧扰动）⇒创造瞬破含基岩；生存侧零越权＝c/b.a(III)V 硬度门实证（m.a(player)!=0 跳过＋999 环路）。"
   },
   "L3": {
    "available": false,
@@ -89,6 +89,7 @@
   },
   "placeRefs": {
    "placeHost": "net/minecraft/client/d|a|(I)V",
+   "bedrockField": "p:Lnet/minecraft/a/b/a/m;",
    "callShape": "onItemUseV",
    "useMethod": "net/minecraft/a/d/c|a|(Lnet/minecraft/a/d/d;Lnet/minecraft/a/b/e;IIII)V",
    "stackSizeField": "a:I",

@@ -1193,8 +1193,16 @@ public final class AnchorTransformer implements ClassFileTransformer {
 					// + IF_ACMPEQ`＝基岩跳过 clickBlock——把 GETSTATIC 换发 ACONST_NULL+NOP×2
 					// （等长 3 字节＝偏移/帧零扰动，v49/v50+ 通吃）⇒比较恒假，瞬破含基岩
 					// （b1.8 基座语义；生存侧仍由 hardness<0  mining 环路天然不可破＝零越权）。
-					final String bOwner = anchor.l2ContainerRefs == null ? null
+					// 5K：picker 代无 containerRefs——bOwner 回退取 bedrockField 键值 desc 段（"p:Lowner;"）。
+					String bo = anchor.l2ContainerRefs == null ? null
 							: (String) anchor.l2ContainerRefs.get("blockClass");
+					if (bo == null && anchor.l2BedrockField != null) {
+						int cl = anchor.l2BedrockField.indexOf(':');
+						int ll = anchor.l2BedrockField.indexOf('L', cl);
+						bo = ll < 0 ? null : anchor.l2BedrockField.substring(ll + 1,
+								anchor.l2BedrockField.length() - 1);
+					}
+					final String bOwner = bo;
 					final String bName = anchor.l2BedrockField == null ? null
 							: anchor.l2BedrockField.substring(0, anchor.l2BedrockField.indexOf(':'));
 					return new MethodVisitor(Opcodes.ASM9, base) {
