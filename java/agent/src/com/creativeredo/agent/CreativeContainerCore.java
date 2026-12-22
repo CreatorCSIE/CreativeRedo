@@ -364,11 +364,22 @@ public final class CreativeContainerCore {
 						s.items.add(r.stackCtorBlock.newInstance(blk, Integer.valueOf(1)));
 					}
 				}
-				if (r.fItemList != null && r.stackCtorItem != null) {
+				if (r.fItemList != null) {
 					Object[] iarr = (Object[]) r.fItemList.get(null);
-					for (int i = 0; i < iarr.length; i++) {
-						if (iarr[i] != null) {
-							s.items.add(r.stackCtorItem.newInstance(iarr[i]));
+					if (r.stackCtorItem != null) {
+						for (int i = 0; i < iarr.length; i++) {
+							if (iarr[i] != null) {
+								s.items.add(r.stackCtorItem.newInstance(iarr[i]));
+							}
+						}
+					} else if (r.stackCtorId != null) {
+						// id 制补枚（5O 勘正，0128-2200 实判＝ItemStack 无 (LItem;)V ctor）：
+						// Item ctor 自注 b[id+256]，1..255 段＝Block-extends-Item 同名位
+						// （r01 日志 Setting items[1..57] 活证）⇒ 从 256 扫起免与方块扫重段。
+						for (int i = 256; i < iarr.length; i++) {
+							if (iarr[i] != null) {
+								s.items.add(r.stackCtorId.newInstance(Integer.valueOf(i)));
+							}
 						}
 					}
 				}

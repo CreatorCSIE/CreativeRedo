@@ -27,7 +27,7 @@
 ## 供源改判复验轮（2026-12-22 r02，三窗全 PASS）
 | 靶 | 窗 | 日志证据 |
 |---|---|---|
-| in-20100128-2200 | r02 **PASS** | `engine shell opened (items=57 maxOffset=0)`＝注册表 q.d 全方块面（无物品枚＝ItemStack 无 (LItem;)V ctor＝还原件现实） |
+| in-20100128-2200 | r02 **PASS**＋r03 **PASS（物枚勘正复验）** | r02＝`items=57`（当时判「无物品枚＝ctor 现实」＝**误述已勘正**）；r03＝引擎 id 制物枚补新支后 `items=81 maxOffset=2`＝57 方块＋24 物品（床/布/染料，r01 日志 Setting items[256..279] 早有活证）全上盘，取给/放床回归过 |
 | inf-20100325-1545 | r02 **PASS** | `engine shell opened (items=191 maxOffset=15)`＝x.c 全 ID＋物品枚补（vs r01 旧表） |
 | a1.0.8 | r02 **PASS** | `engine shell opened (items=212 maxOffset=18)`（vs r01 截图 33 枚） |
 

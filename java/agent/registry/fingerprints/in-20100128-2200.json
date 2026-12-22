@@ -90,6 +90,7 @@
         "dragPoll": "bgHook",
         "supplyMode": "blockScan",
         "supplyArray": "net/minecraft/a/a/a/q.d:[Lnet/minecraft/a/a/a/q;",
+        "supplyItemArray": "net/minecraft/a/c/g.b:[Lnet/minecraft/a/c/g;",
         "backfillMethod": "net/minecraft/client/c/c|b|(Lnet/minecraft/a/b/c/a;)V",
         "backfillPlayerField": "f:Lnet/minecraft/a/b/c/a;",
         "bedrockField": "p:Lnet/minecraft/a/a/a/q;",
@@ -124,7 +125,7 @@
         "lightOnMethod": "b:()V",
         "lightOffMethod": "a:()V"
       },
-      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。窗 r01（2026-12-22 out/phase5o-0128-2200-r01）＝PASS 闭账（E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过）；用户留痕＝盘内方块列表仍旧语义（blockList 固定表）——**勘正（2026-12-22 用户重申裁定）**：非「Indev 真源形制」，全 Container 体系（含 Indev）已定统一扫 ID（2026-12-20 在册）＝本锚已切 blockScan；复验窗 r02（2026-12-22 out/phase5o-0128-2200-r02）＝**PASS**：engine shell opened (items=57 maxOffset=0)＝注册表 q.d 全方块面（无物品枚＝ctor 现实），交互全回归过。供源改判（用户裁定 2026-12-20 在册＝全 Container 体系统一方块 ID 扫描，本窗 2026-12-22 重申纠正「Indev 维持 blockList」误述）：supplyMode blockList→blockScan，supplyList 换注 blockArrayField 注册表数组（引擎 CreativeContainerCore newState blockScan 路，5J 制式＝ID 序全扫非空⇒供源＋物品枚补）。物品枚补缺腿实判＝本件 ItemStack（net/minecraft/a/c/h）四 ctor＝(LB;I)V/(I)V/(II)V/(LTagCompound;)V 无 (LItem;)V＝还原件现实，blockScan 只扫方块注册表（q.d），不硬造 ctor。"
+      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。窗 r01（2026-12-22 out/phase5o-0128-2200-r01）＝PASS 闭账（E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过）；用户留痕＝盘内方块列表仍旧语义（blockList 固定表）——**勘正（2026-12-22 用户重申裁定）**：非「Indev 真源形制」，全 Container 体系（含 Indev）已定统一扫 ID（2026-12-20 在册）＝本锚已切 blockScan；复验窗 r02（2026-12-22 out/phase5o-0128-2200-r02）＝**PASS**：engine shell opened (items=57 maxOffset=0)＝注册表 q.d 全方块面（无物品枚＝ctor 现实），交互全回归过。供源改判（用户裁定 2026-12-20 在册＝全 Container 体系统一方块 ID 扫描，本窗 2026-12-22 重申纠正「Indev 维持 blockList」误述）：supplyMode blockList→blockScan，supplyList 换注 blockArrayField 注册表数组（引擎 CreativeContainerCore newState blockScan 路，5J 制式＝ID 序全扫非空⇒供源＋物品枚补）。物品枚补勘正（2026-12-22 用户「0128 应有物品」案）：本件 ItemStack 四 ctor＝(LB;I)V/(I)V/(II)V/(LTagCompound;)V 无 (LItem;)V＝物枚走 **id 制路**（引擎 blockScan 新支：stackCtorId.newInstance(index)，Item ctor 自注 b[id+256]，1..255＝Block-extends-Item 同名位从 256 扫起免重段；r01 日志 Setting items[256..279]＝床/布/染料 24 枚活证）。锚只注 supplyItemArray 不注 itemClass＝免 (LItem;)V 解析冲突。复验窗 r03（2026-12-22 out/phase5o-0128-2200-r03）＝**PASS**：engine shell opened (items=81 maxOffset=2)＝57 方块＋24 物品全上盘，取给/放床/交互全回归过。"
     },
     "L3": {
       "available": false,

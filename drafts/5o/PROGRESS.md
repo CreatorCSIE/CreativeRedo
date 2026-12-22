@@ -68,8 +68,12 @@
 - 落产＝`to_blockscan.py` 批切 30 靶（Indev 16＋inf 4＋alpha 10）：containerRefs.supplyMode
   blockList→blockScan＋顶层 supplyList 换注注册表数组（引擎 CreativeContainerCore blockScan 路
   吃顶层键＝5J 制式，5I 原始在册靶不回炉；picker 14＋零产 3 不动）。
-- 特例实判＝**in-20100128-2200 物品枚补缺腿**：本件 ItemStack 四 ctor＝(LB;I)V/(I)V/(II)V/
-  (LTagCompound;)V 无 (LItem;)V＝还原件现实，blockScan 只扫方块注册表 q.d，不硬造 ctor（入锚 notes）。
+- 特例勘正（2026-12-22 用户「0128 应有物品」二案）＝**in-20100128-2200 物枚 id 制路**：本件
+  ItemStack 无 (LItem;)V ctor，但 Item ctor 自注 `b[id+256]`（r01 日志 Setting items[256..279]＝
+  床/布/染料 24 枚活证；1..57＝Block-extends-Item 同名位）⇒ 引擎 blockScan 物枚补新增
+  stackCtorId.newInstance(index) 从 256 扫支（CreativeContainerCore），锚注 supplyItemArray
+  不注 itemClass＝免 ctor 解析冲突。复验＝**r03 PASS 闭账**（out/phase5o-0128-2200-r03：
+  items=81 maxOffset=2＝57 方块＋24 物品全上盘，取给/放床/交互回归过）。
 - 复验窗＝**三代表窗 r02 全 PASS 闭账**（2026-12-22）：0128-2200 r02＝items=57（注册表 q.d 全方块面，
   无物品枚＝ctor 现实）；0325-1545 r02＝items=191 maxOffset=15（全 ID＋物品枚补）；
   a1.0.8 r02＝items=212 maxOffset=18（vs r01 固定表 33 枚）。日志＝out/phase5o-{0128-2200,0325-1545,a108}-r02。
