@@ -123,7 +123,7 @@ public final class AnchorSmokeTest {
 				12, 12, 12, 12, 12,
 				// 5O＝47 靶实况校正（采集轮 2026-12-21）：早 0.31 L2 零产＝3；picker 代 4~7；
 				// 0124 后 container 代 6~9；infdev 高仿＝9；alpha 高仿＝9~11（代际键面漂移实况）。
-				3, 7, 7, 6, 6, 4, 4, 4, 4, 4, 5, 5, 7, 7, 7, 7, 6, 6, 6, 5, 9, 9, 9, 9, 6, 5,
+				3, 7, 7, 7, 7, 4, 4, 4, 4, 4, 5, 5, 7, 7, 7, 7, 6, 6, 6, 5, 9, 9, 9, 9, 6, 5,
 				8, 8, 8, 9, 9, 9, 8, 9, 9, 9, 9, 9, 9, 11, 11, 10, 11, 11, 11, 10, 11 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");

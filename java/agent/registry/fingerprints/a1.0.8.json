@@ -130,7 +130,7 @@
         "lightOnMethod": "b:()V",
         "lightOffMethod": "a:()V"
       },
-      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。"
+      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。窗 r01（2026-12-22 out/phase5o-a108-r01）＝PASS 闭账（E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过，无 −999 槽区 quirk）；用户留痕＋截图坐实＝盘内方块列表明显少于原始代预期（约 33 枚）＝本还原件供源实判 blockList 固定表（≠原始 Alpha blockScan 全 ID 面），非引擎缺陷；升级议题入 PROGRESS 议题池。"
     },
     "L3": {
       "available": false,

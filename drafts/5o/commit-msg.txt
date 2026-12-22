@@ -1,4 +1,4 @@
-5O 静态批：Indev/Infdev/Alpha 缺口 47 锚转正（1 原始＋46 高仿，用户裁定 2026-12-21 扩；窗留后续口令）
+5O 批收口：Indev/Infdev/Alpha 缺口 47 锚转正（1 原始＋46 高仿）＋判据扩形＋抽查轮四窗全 PASS
 
 母表对账（version-index 三段 67 缺口分层）：
 - 1 原始＝in-20100104-2258（已存档行＋本地原始 jar）；46 高仿＝丢失版但本地有 mod 还原 jar
@@ -18,5 +18,14 @@
   0130/0223/0110/0420＝anchor_gen.py 本批零改动＝5N 门状态承接。
 - 坑留痕：targets.tsv 写盘须 LF（CRLF 曾致 47 全挂 OSError 22）。
 
-范围：本批＝静态门（用户裁定 2026-12-21「只做静态功夫」）；实跑窗／run-record／目验
-收口留待后续口令（优先＝in-20100104-2258 原始件首测；高仿抽查建议三代各 1 扇）。
+范围：本批静态门（用户裁定 2026-12-21「只做静态功夫」）＋2026-12-22 口令抽查轮收口。
+
+实跑窗抽查轮（2026-12-22，四窗全 PASS 闭账；详见 drafts/5o/run-record-5o.md）：
+- in-20100104-2258（原始件）r01 暴露 picker 未注入→**判据扩形**：anchor_gen _pair_cands 加放宽
+  兜底支（strict 空才跑；早 0.31 ItemStack 无 <init>(I)V→命中 (LB;)V＋blockCtor＝PickerHooks
+  1231 先例路）；金门回归＝0110 全 40 键 PASS＋b1.6.6 FAIL=0（strict 非空早退＝在册靶输出不变）；
+  2258/2154 复产 picker 全形，冒烟 expect 6→7→SMOKE OK。r02＝PASS（RETARGET 日志坐实）。
+- 高仿代表窗三代各 1＝in-20100128-2200／inf-20100325-1545／a1.0.8 全 PASS；共性留痕＝
+  盘内方块列表 blockList 旧语义（还原件供源实判；原始 Infdev/Alpha＝blockScan）——
+  验收语义＝还原版对齐＝过，blockScan 补全升级入 PROGRESS 议题池待裁。
+- 三窗结论＋判据扩形全落锚 notes（registry 191 锚终态）；重 build＋重冒烟绿后收口。

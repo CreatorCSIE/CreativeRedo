@@ -124,7 +124,7 @@
         "lightOnMethod": "b:()V",
         "lightOffMethod": "a:()V"
       },
-      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。"
+      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。窗 r01（2026-12-22 out/phase5o-0128-2200-r01）＝PASS 闭账（E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过）；用户留痕＝盘内方块列表仍旧语义（blockList 固定表，非扫 ID）——与原始同代件一致（in-20100128-2304/0130/0223 均 blockList＝Indev 代真源形制；blockScan＝Infdev 代起语义，不回植 Indev 靶）。"
     },
     "L3": {
       "available": false,

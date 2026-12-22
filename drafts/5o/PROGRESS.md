@@ -28,9 +28,46 @@
       picker 代 4~7／container 代 6~9／alpha 高仿 9~11；含 L2/L3 形状门）
 - [x] 金门回归：b1.6.6 门复跑 FAIL=0；0130/0223/0110/0420＝判据未动（anchor_gen.py 本批零改动）
       ＝5N 门状态自动承接
-- [ ] 实跑窗×N（**后续口令启动；开窗前先确认用户在场**；优先级＝in-20100104-2258 原始件首测）
+- [x] 实跑窗（2026-12-22 口令启动，抽查轮四窗全 PASS 闭账：2258 原始 r02＋0128-2200/0325-1545/a1.0.8 高仿代表窗；详见「实跑窗记录」节＋run-record-5o.md）
 - [ ] run-record-5o＋commit（--author "CreatorCSIE <wscbak@126.com>" -F drafts/5o/commit-msg.txt；
       **本批静态收口＝暂不 commit，待窗口令一并落**）
+
+## 判据扩形（2026-12-22，2258 实跑窗案）
+- 用户目验纠偏：2258 E 键出原生库存＝**我方 picker 未注入**（该版属 0.27~0124 picker 语义段，
+  盘＝引擎前植面，非原生资产——0104 原生无 Select block 屏不影响回植资格）。
+- 根因＝`_pair_cands` 要求 K 有 `<init>(I)V`，早 0.31（≤0104）ItemStack 四 ctor＝(LB;)V/(LB;I)V/
+  (II)V/(LK;I)V 无 (I)V＝strict 零候选整层 miss。入口三判据（base/display/retarget）本就全过。
+- 修＝放宽兜底支（strict 空才跑，命中即 stackCtorDesc="(LB;)V"＋stackWriteMode="blockCtor"＝
+  PickerHooks 1231 先例路）；金门回归＝0110 全 40 键 PASS＋b1.6.6 gold_beta FAIL=0（strict 非空
+  早退＝在册靶输出逐字节不变）；0130/0223/0420 对在册 diff＝draft ⊃ 在册（backfill/supply 手工
+  面缺键＝5N 同款豁免噪声，非回归）。
+- 复产：2258/2154＝rebuild 全形（pickerRefs 10＋rebuildRefs 23＋blockCtor）；0040 维持零产＝
+  2009-12-23 构建早于库存更新、无库存基座（真源如此，非判据缺口）。
+- 冒烟：两件 expect 6→7（retarget 路在位）→ **SMOKE OK: all anchors**。
+
+## 实跑窗记录（2026-12-22 抽查轮）
+- **in-20100104-2258（原始件）r02＝PASS 闭账**：picker shell CrPicker_in_20100104_2258＋
+  engine picker opened (RETARGET)×2 日志坐实；判据扩形生效实锤（r01 暴露未注入→已修）。
+- **in-20100128-2200（高仿·Indev container 代）r01＝PASS 闭账**（out/phase5o-0128-2200-r01）：
+  E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过。
+  用户留痕＝盘内方块列表仍旧语义（blockList 非扫 ID）——**非缺陷**：原始同代件
+  （0128-2304/0130/0223）锚面全＝blockList＝Indev 代真源形制；blockScan＝Infdev 代起语义，
+  按代际戒律不回植 Indev 靶。结论已入锚 notes。
+- **inf-20100325-1545（高仿·Infdev）r01＝PASS 闭账**（out/phase5o-0325-1545-r01）：
+  E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过。
+  用户留痕＝方块列表仍旧语义（blockList 非扫 ID）——本件供源实判＝blockList 在册
+  （merge 制式勘正：还原件注册表形状≠原始 Infdev blockScan），非引擎缺陷，已入锚 notes。
+- **a1.0.8（高仿·Alpha）r01＝PASS 闭账**（out/phase5o-a108-r01，截图留证）：
+  E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过（无 −999 槽区 quirk）。
+  用户留痕＝盘内方块列表明显更少（约 33 枚 vs 原始 Alpha blockScan 全 ID 面）＝还原件
+  供源实判 blockList 形制，非引擎缺陷，已入锚 notes。
+- 抽查轮收口（2258 原始＋0128/0325/a108 三高仿代表窗全 PASS）→ 见 run-record-5o.md。
+
+## 议题池（待裁定，未启动）
+- **高仿件供源升级 blockScan**：inf/alpha 高仿窗用户两度留痕「列表旧语义（非扫 ID）」——
+  原始 Infdev/Alpha 真源＝blockScan，还原件注册表若暴露完整 id→Block 数组，引擎可改走
+  扫 ID 路补全列表（＝向原始代语义对齐，非自创）。须先裁「验收语义＝还原版对齐 vs
+  原始代语义补全」方可动产锚/引擎，本批不动。
 
 ## 宁缺/留痕
 - 20 无 jar 版（Indev 18＋inf-20100413-1951＋a1.2.0-2051）＝零实物不可产锚，永不入表（真源准入红线）。

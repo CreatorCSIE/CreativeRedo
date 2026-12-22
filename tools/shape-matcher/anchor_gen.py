@@ -1204,6 +1204,9 @@ class Gen:
             self.ev.append("picker: stack/block pair=%d cand (miss)" % len(pair))
             return
         K, B, bid, barr = pair[0]
+        # 5O：K 无 (I)V＝早 0.31 栈形（放宽支命中）→ 写块构造制（PickerHooks blockCtor 路，
+        # 1231 先例同键）；有 (I)V＝现行为逐字节不变。
+        stack_no_id = "<init>(I)V" not in self.C[K]["methods"]
         invs = []
         for nm, c in self.C.items():
             fa = [f for t, f, st in c["fields"] if not st and t == "%s[]" % K]
@@ -1323,7 +1326,7 @@ class Gen:
                 "stackArrayField": "%s:[L%s;" % (stackArr, slash(K)),
                 "selectedField": "%s:I" % sel,
                 "stackClass": slash(K),
-                "stackCtorDesc": "(I)V",
+                "stackCtorDesc": ("(L%s;)V" % slash(B)) if stack_no_id else "(I)V",
                 "blockClass": slash(B),
                 "blockIdField": "%s:I" % bid,
                 "blockArrayField": "%s:[L%s;" % (barr, slash(B)),
@@ -1339,6 +1342,8 @@ class Gen:
                 "lightOffMethod": "%s:()V" % off,
             },
         }
+        if stack_no_id:  # 5O 放宽支＝块构造写栈（PickerHooks blockCtor 路）
+            self.picker["rebuildRefs"]["stackWriteMode"] = "blockCtor"
         # 5H pickerRefs 键组（design-picker-engine §2.2）：薄壳直链面＝基座字段名表（声明序
         # 第一/第二 int＝宽/高）＋基座覆写面（a(II)V/a(III)V＝识别母键，恒在）＋父链静态
         # 助手三元（(IIIII,I)V ∥ (Lfont;String;III)V）＋无参 ctor。任一键缺＝整组不产（宁缺）；
@@ -1383,7 +1388,11 @@ class Gen:
     # ---- 共用形状判据（group_P 母本抽取，group_Q 复用；picker 靶输出零变化） ----
     def _pair_cands(self):
         """栈/块 pair 形（5F-0b 母本）：K＝<init>(I)V＋2~4 非 static int＋<init>(LB;I)V 体
-        恰读 B 一 int 字段；B＝static 自身数组恰一＋子类族≥5。返回 [(K, B, bid, barr)]。"""
+        恰读 B 一 int 字段；B＝static 自身数组恰一＋子类族≥5。返回 [(K, B, bid, barr)]。
+        5O 放宽支（2026-12-22，in-20100104-2258 实证案）：早 0.31（≤0104）ItemStack 无
+        <init>(I)V（四 ctor＝(LB;)V/(LB;I)V/(II)V/(LK;I)V）＝strict 零候选时兜底——
+        K＝2~4 非 static int＋(LB;)V＋(LB;I)V 恰读 B 一 int 字段，B 判据同母本。
+        strict 非空＝输出逐字节不变（在册靶零回归；金门亲验）。"""
         pair = []
         for nm, c in self.C.items():
             if nm.startswith("java.") or "<init>(I)V" not in c["methods"]:
@@ -1397,6 +1406,28 @@ class Gen:
                     continue
                 B = m.group(1).replace("/", ".")
                 if B not in self.C or len(self.subs_of(B)) < 5:
+                    continue
+                barr = [f for t, f, st in self.C[B]["fields"] if st and t == "%s[]" % B]
+                ids = sorted({x for x in re.findall(
+                    r"// Field %s\.([\w$]+):I" % re.escape(m.group(1)), body)})
+                if len(barr) == 1 and len(ids) == 1:
+                    pair.append((nm, B, ids[0], barr[0]))
+        if pair:
+            return pair
+        for nm, c in self.C.items():  # 5O 放宽支（见 docstring）
+            if nm.startswith("java.") or "<init>(I)V" in c["methods"]:
+                continue
+            ints = [f for t, f, st in c["fields"] if t == "int" and not st]
+            if not (2 <= len(ints) <= 4):
+                continue
+            for k, body in c["methods"].items():
+                m = re.match(r"<init>\(L([\w./$]+);I\)V$", k)
+                if not m or not body:
+                    continue
+                B = m.group(1).replace("/", ".")
+                if B not in self.C or len(self.subs_of(B)) < 5:
+                    continue
+                if "<init>(L%s;)V" % m.group(1) not in c["methods"]:
                     continue
                 barr = [f for t, f, st in self.C[B]["fields"] if st and t == "%s[]" % B]
                 ids = sorted({x for x in re.findall(
