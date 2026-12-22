@@ -100,7 +100,7 @@
         "mcDisplayWidth": "c:I",
         "mcDisplayHeight": "d:I",
         "dragPoll": "bgHook",
-        "supplyMode": "blockList",
+        "supplyMode": "blockScan",
         "carriedInvField": "eu|e:Lev;",
         "playerInventoryField": "bi|b|Leu;",
         "supplyArray": "ly.n:[Lly;",
@@ -114,7 +114,7 @@
       },
       "pickerBase": "bh",
       "displayMethod": "net/minecraft/client/Minecraft|a|(Lbh;)V",
-      "supplyList": "dl.a:Ljava/util/List;",
+      "supplyList": "ly.n:[Lly;",
       "shapeHost": "net/minecraft/client/Minecraft|i|()V",
       "shapeNew": "lo",
       "rebuildRefs": {
@@ -134,7 +134,7 @@
         "lightOnMethod": "b:()V",
         "lightOffMethod": "a:()V"
       },
-      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。"
+      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。供源改判（用户裁定 2026-12-20 在册＝全 Container 体系统一方块 ID 扫描，本窗 2026-12-22 重申纠正「Indev 维持 blockList」误述）：supplyMode blockList→blockScan，supplyList 换注 blockArrayField 注册表数组（引擎 CreativeContainerCore newState blockScan 路，5J 制式＝ID 序全扫非空⇒供源＋物品枚补）。"
     },
     "L3": {
       "available": false,

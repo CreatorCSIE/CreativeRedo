@@ -50,24 +50,29 @@
   engine picker opened (RETARGET)×2 日志坐实；判据扩形生效实锤（r01 暴露未注入→已修）。
 - **in-20100128-2200（高仿·Indev container 代）r01＝PASS 闭账**（out/phase5o-0128-2200-r01）：
   E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过。
-  用户留痕＝盘内方块列表仍旧语义（blockList 非扫 ID）——**非缺陷**：原始同代件
-  （0128-2304/0130/0223）锚面全＝blockList＝Indev 代真源形制；blockScan＝Infdev 代起语义，
-  按代际戒律不回植 Indev 靶。结论已入锚 notes。
+  用户留痕＝盘内方块列表仍旧语义（blockList 非扫 ID）——留痕当时判「非缺陷/真源形制」＝
+  **误述已勘正**，见下「供源改判」节（本锚已切 blockScan，复验窗＝r02）。
 - **inf-20100325-1545（高仿·Infdev）r01＝PASS 闭账**（out/phase5o-0325-1545-r01）：
   E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过。
-  用户留痕＝方块列表仍旧语义（blockList 非扫 ID）——本件供源实判＝blockList 在册
-  （merge 制式勘正：还原件注册表形状≠原始 Infdev blockScan），非引擎缺陷，已入锚 notes。
+  用户留痕＝方块列表仍旧语义（blockList 非扫 ID）——**误述已勘正**（供源改判节，本锚已切
+  blockScan，复验窗＝r02）。
 - **a1.0.8（高仿·Alpha）r01＝PASS 闭账**（out/phase5o-a108-r01，截图留证）：
   E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过（无 −999 槽区 quirk）。
-  用户留痕＝盘内方块列表明显更少（约 33 枚 vs 原始 Alpha blockScan 全 ID 面）＝还原件
-  供源实判 blockList 形制，非引擎缺陷，已入锚 notes。
+  用户留痕＝盘内方块列表明显更少（约 33 枚 vs 全 ID 面）——**误述已勘正**（供源改判节，
+  本锚已切 blockScan，复验窗＝r02）。
 - 抽查轮收口（2258 原始＋0128/0325/a108 三高仿代表窗全 PASS）→ 见 run-record-5o.md。
 
-## 议题池（待裁定，未启动）
-- **高仿件供源升级 blockScan**：inf/alpha 高仿窗用户两度留痕「列表旧语义（非扫 ID）」——
-  原始 Infdev/Alpha 真源＝blockScan，还原件注册表若暴露完整 id→Block 数组，引擎可改走
-  扫 ID 路补全列表（＝向原始代语义对齐，非自创）。须先裁「验收语义＝还原版对齐 vs
-  原始代语义补全」方可动产锚/引擎，本批不动。
+## 供源改判（2026-12-22，用户重申 2026-12-20 在册裁定）
+- **勘正误述**：本窗曾判「Indev container 代 blockList＝真源不回植」＝**错**——2026-12-20 5J 窗
+  裁定在册（memory topics 16:05 条）＝**全 Container 体系（含 Indev）统一定为方块 ID 扫描**。
+- 落产＝`to_blockscan.py` 批切 30 靶（Indev 16＋inf 4＋alpha 10）：containerRefs.supplyMode
+  blockList→blockScan＋顶层 supplyList 换注注册表数组（引擎 CreativeContainerCore blockScan 路
+  吃顶层键＝5J 制式，5I 原始在册靶不回炉；picker 14＋零产 3 不动）。
+- 特例实判＝**in-20100128-2200 物品枚补缺腿**：本件 ItemStack 四 ctor＝(LB;I)V/(I)V/(II)V/
+  (LTagCompound;)V 无 (LItem;)V＝还原件现实，blockScan 只扫方块注册表 q.d，不硬造 ctor（入锚 notes）。
+- 复验窗＝**三代表窗 r02 全 PASS 闭账**（2026-12-22）：0128-2200 r02＝items=57（注册表 q.d 全方块面，
+  无物品枚＝ctor 现实）；0325-1545 r02＝items=191 maxOffset=15（全 ID＋物品枚补）；
+  a1.0.8 r02＝items=212 maxOffset=18（vs r01 固定表 33 枚）。日志＝out/phase5o-{0128-2200,0325-1545,a108}-r02。
 
 ## 宁缺/留痕
 - 20 无 jar 版（Indev 18＋inf-20100413-1951＋a1.2.0-2051）＝零实物不可产锚，永不入表（真源准入红线）。

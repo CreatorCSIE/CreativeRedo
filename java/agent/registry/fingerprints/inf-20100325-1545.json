@@ -98,7 +98,7 @@
         "mcDisplayWidth": "b:I",
         "mcDisplayHeight": "c:I",
         "dragPoll": "bgHook",
-        "supplyMode": "blockList",
+        "supplyMode": "blockScan",
         "supplyArray": "net/minecraft/a/a/c/x.c:[Lnet/minecraft/a/a/c/x;",
         "itemClass": "net/minecraft/a/b/i",
         "supplyItemArray": "net/minecraft/a/b/i.b:[Lnet/minecraft/a/b/i;",
@@ -110,7 +110,7 @@
       },
       "pickerBase": "net/minecraft/client/c/i",
       "displayMethod": "net/minecraft/client/d|a|(Lnet/minecraft/client/c/i;)V",
-      "supplyList": "net/minecraft/client/k.a:Ljava/util/List;",
+      "supplyList": "net/minecraft/a/a/c/x.c:[Lnet/minecraft/a/a/c/x;",
       "shapeHost": "net/minecraft/client/d|f|()V",
       "shapeNew": "net/minecraft/client/c/a/f",
       "rebuildRefs": {
@@ -130,7 +130,7 @@
         "lightOnMethod": "b:()V",
         "lightOffMethod": "a:()V"
       },
-      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。窗 r01（2026-12-22 out/phase5o-0325-1545-r01）＝PASS 闭账（E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过）；用户留痕＝盘内方块列表仍旧语义（blockList 固定表，非扫 ID）——供源实判在册＝本还原件注册表形状＝blockList（≠原始 Infdev blockScan，见 PROGRESS merge 制式勘正），非引擎缺陷。"
+      "notes": "5O 批（group_Q 产线直出；engine:true＝5H-i 引擎唯一路制式，无 newScreen 键）；三态＝高仿（原始件已丢失，本地 jar＝mod 还原件，不可直接作事实依据＝案卷总则 5；用户裁定 2026-12-19：高仿件可转正与验收，验收语义＝还原版特性对齐）。窗 r01（2026-12-22 out/phase5o-0325-1545-r01）＝PASS 闭账（E 开 container 盘／取给／下排三件／分页／回填／飞行／放置不消耗全过）；用户留痕＝盘内方块列表仍旧语义（blockList 固定表，非扫 ID）——**勘正（2026-12-22 用户重申裁定）**：全 Container 体系统一扫 ID（2026-12-20 在册）＝本锚已切 blockScan（注册表数组 x.c 实判在册），复验窗 r02（2026-12-22 out/phase5o-0325-1545-r02）＝**PASS**：engine shell opened (items=191 maxOffset=15)＝全 ID 面＋物品枚补，交互全回归过。供源改判（用户裁定 2026-12-20 在册＝全 Container 体系统一方块 ID 扫描，本窗 2026-12-22 重申纠正「Indev 维持 blockList」误述）：supplyMode blockList→blockScan，supplyList 换注 blockArrayField 注册表数组（引擎 CreativeContainerCore newState blockScan 路，5J 制式＝ID 序全扫非空⇒供源＋物品枚补）。"
     },
     "L3": {
       "available": false,
