@@ -53,7 +53,7 @@ jobs:
             Write-Output "ok $($m.n)"
           }
 
-      - name: Build agent jar (fat jar: shaded ASM + GUI slice + 218 anchors)
+      - name: Build agent jar (fat jar = shaded ASM + GUI slice + 218 anchors)
         shell: pwsh
         run: powershell -File java/agent/build.ps1
 
