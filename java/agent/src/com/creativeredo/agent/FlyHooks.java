@@ -32,6 +32,9 @@ public final class FlyHooks {
 		final Anchor anchor;
 		Field input;
 		Field jump;
+		Field jumpArr;
+		int jumpIdx;
+		int[] pollKeys;
 		Field sneak;
 		Field motY;
 		Field onGround;
@@ -65,7 +68,7 @@ public final class FlyHooks {
 				s = new FlyState();
 				STATES.put(sp, s);
 			}
-			s.prevJump = r.jump.getBoolean(r.input.get(sp));
+			s.prevJump = readJump(r, sp);
 		} catch (Throwable t) {
 			log(version, t);
 		}
@@ -93,8 +96,7 @@ public final class FlyHooks {
 				s = new FlyState();
 				STATES.put(sp, s);
 			}
-			Object input = r.input.get(sp);
-			boolean cur = r.jump.getBoolean(input);
+			boolean cur = readJump(r, sp);
 			boolean edge = cur && !s.prevJump;
 			s.prevJump = cur;
 			if (edge) {
@@ -110,7 +112,7 @@ public final class FlyHooks {
 			}
 			if (s.flying) {
 				double m = getMotY(r, sp);
-				if (r.sneak != null && r.sneak.getBoolean(input)) {
+				if (r.sneak != null && r.input != null && r.sneak.getBoolean(r.input.get(sp))) {
 					m -= 0.15;
 				}
 				if (cur) {
@@ -239,13 +241,27 @@ public final class FlyHooks {
 				return null;
 			}
 			Res r = new Res(a);
-			r.input = field(sp.getClass(), Anchor.fieldName(a.flyInputField),
-					Anchor.fieldDesc(a.flyInputField));
-			Class<?> inputCls = r.input.getType();
-			r.jump = field(inputCls, Anchor.fieldName(a.flyJumpField), "Z");
+			// 5R 键态三形：poll 自泵（12a_03）＞数组键（13a_03）＞MI Z 字段（存量全形）。
+			if (a.flyJumpPollKeys != null && !a.flyJumpPollKeys.isEmpty()) {
+				String[] ps = a.flyJumpPollKeys.split("\\|");
+				int[] ks = new int[ps.length];
+				for (int i = 0; i < ps.length; i++) {
+					ks[i] = Integer.parseInt(ps[i].trim());
+				}
+				r.pollKeys = ks;
+			} else if (a.flyJumpKeysArray != null && !a.flyJumpKeysArray.isEmpty()) {
+				r.jumpArr = field(sp.getClass(), Anchor.fieldName(a.flyJumpKeysArray), "[Z");
+				r.jumpIdx = a.flyJumpIndex;
+			} else {
+				r.input = field(sp.getClass(), Anchor.fieldName(a.flyInputField),
+						Anchor.fieldDesc(a.flyInputField));
+				Class<?> inputCls = r.input.getType();
+				r.jump = field(inputCls, Anchor.fieldName(a.flyJumpField), "Z");
+			}
 			// 5C-2 在册缺件：Indev/Infdev 无 sneak 旗标面＝null 跳过下降支（禁自创语义）。
-			r.sneak = a.flySneakField == null || a.flySneakField.isEmpty() ? null
-					: field(inputCls, Anchor.fieldName(a.flySneakField), "Z");
+			r.sneak = a.flySneakField == null || a.flySneakField.isEmpty()
+					|| r.input == null ? null
+					: field(r.input.getType(), Anchor.fieldName(a.flySneakField), "Z");
 			// 5C-2 代形：Indev 物理全 float（motionY＝F），beta/alpha＝D——desc 读锚不硬编。
 			r.motY = field(sp.getClass(), Anchor.fieldName(a.flyMotYField),
 					Anchor.fieldDesc(a.flyMotYField));
@@ -256,6 +272,23 @@ public final class FlyHooks {
 			log(version, t);
 			return null;
 		}
+	}
+
+	/** 5R 键态三形统一读点：poll 自泵（agent 侧 Keyboard 同常量）／Player boolean[] 数组元
+	 *  ／MI Z 字段（存量形）。 */
+	private static boolean readJump(Res r, Object sp) throws IllegalAccessException {
+		if (r.pollKeys != null) {
+			for (int k : r.pollKeys) {
+				if (org.lwjgl.input.Keyboard.isKeyDown(k)) {
+					return true;
+				}
+			}
+			return false;
+		}
+		if (r.jumpArr != null) {
+			return ((boolean[]) r.jumpArr.get(sp))[r.jumpIdx];
+		}
+		return r.jump.getBoolean(r.input.get(sp));
 	}
 
 	private static Field field(Class<?> start, String name, String desc) throws NoSuchFieldException {

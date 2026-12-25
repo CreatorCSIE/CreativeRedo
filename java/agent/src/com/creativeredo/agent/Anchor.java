@@ -227,6 +227,14 @@ public final class Anchor {
 	public final boolean flyEndFix;
 	public final String flyInputField;
 	public final String flyJumpField;
+	/** 5R（0.0.14a 前键态异形，本批三靶实证）：13a_03＝jump 键态住 Player boolean[] 数组元
+	 *  （jumpKeysArray `name:[Z`＋jumpIndex＝tick 体 baload 常量）；12a_03＝无字段面，
+	 *  tick 直询 Keyboard（jumpPollKeys `57|219`＝agent 侧同常量自泵）。两形皆
+	 *  movementInputField/updateCall 缺位＝FLYTICK 入口制（flyTick 单钩落法体首＝r02 制式，
+	 *  flyPost 落 RETURN＝AnchorTransformer 5R 支）。 */
+	public final String flyJumpKeysArray;
+	public final int flyJumpIndex;
+	public final String flyJumpPollKeys;
 	/** 可空（5C-2 在册缺件）：Indev/Infdev 无 sneak 输入面（泵不写该旗标）＝下降操控缺件，
 	 *  双击复 toggling＝唯一升降通道（b1.8 制式子集，禁自创语义）。 */
 	public final String flySneakField;
@@ -393,6 +401,10 @@ public final class Anchor {
 		flyEndFix = fly != null && Boolean.TRUE.equals(fly.get("endFix"));
 		flyInputField = fly == null ? null : str(fly.get("movementInputField"));
 		flyJumpField = fly == null ? null : str(fly.get("jumpInputField"));
+		flyJumpKeysArray = fly == null ? null : str(fly.get("jumpKeysArray"));
+		Object jidx = fly == null ? null : fly.get("jumpIndex");
+		flyJumpIndex = jidx instanceof Number ? ((Number) jidx).intValue() : -1;
+		flyJumpPollKeys = fly == null ? null : str(fly.get("jumpPollKeys"));
 		flySneakField = fly == null ? null : str(fly.get("sneakInputField"));
 		flyMotYField = fly == null ? null : str(fly.get("motYField"));
 		flyOnGroundField = fly == null ? null : str(fly.get("onGroundField"));

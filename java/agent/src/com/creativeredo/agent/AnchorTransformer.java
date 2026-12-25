@@ -1272,6 +1272,23 @@ public final class AnchorTransformer implements ClassFileTransformer {
 						private boolean hitSup;
 
 						@Override
+						public void visitCode() {
+							super.visitCode();
+							// 5R 入口制（0.0.14a 前无 MI 泵面，12a/13a 实证）：updateCall 键缺位
+							// ⇒flyTick 单钩落法体首（键态读点＝poll/数组，无泵刷新时序依赖；
+							// r02 起摘 flyPre＝同点双读 edge 恒假案）、flyPost 仍落 RETURN
+							// （visitInsn sup==null 支）。5Q 形 up 在位＝零行为变。
+							if (up == null) {
+								// 5R r02 修（12a_03 窗 FAIL 案）：入口制双钩同在法体首＝同点同值，
+								// flyPre 写 prevJump 后 flyTick 立即读 cur＝恒等 ⇒ edge 永假＝双击死。
+								// 摘 flyPre——poll/数组形无泵时序依赖，边沿靠 flyTick 自身
+								// prevJump 跨 tick 持久化（s.prevJump=cur 存量已有）。
+								flyHook("flyTick");
+								hitUp = true;
+							}
+						}
+
+						@Override
 						public void visitMethodInsn(int op, String owner, String mname,
 								String mdesc, boolean itf) {
 							boolean isUp = op == Opcodes.INVOKEVIRTUAL && up != null

@@ -105,7 +105,10 @@ public final class AnchorSmokeTest {
 				// FLYFACTOR 各 3（flagOnly 无控制器面；尾缀制式无 superTick/FLYMOVE）。
 				"c0.0.20a_01", "c0.0.20a_02", "c0.0.21a-2008", "c0.0.21a_01", "c0.0.22a_05",
 				"c0.0.23a_01", "c0.0.15a-05311904", "c0.0.16a_02-081047", "c0.0.17a",
-				"c0.0.18a_02", "c0.0.19a_04", "c0.0.19a_06-0137" };
+				"c0.0.18a_02", "c0.0.19a_04", "c0.0.19a_06-0137",
+					// 5R＝pre-0.0.15a 段三枚原始件（用户裁定 2026-12-25＝全覆盖）：14a_08 MI 形
+					// ＋13a_03 数组键形＋12a_03 poll 自泵形；皆 flagOnly＋FLY×2＝各 3。
+					"c0.0.14a_08", "c0.0.13a_03", "c0.0.12a_03-200018" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
@@ -136,7 +139,9 @@ public final class AnchorSmokeTest {
 				3, 7, 7, 7, 7, 4, 4, 4, 4, 4, 5, 5, 7, 7, 7, 7, 6, 6, 6, 5, 9, 9, 9, 9, 6, 5,
 				8, 8, 8, 9, 9, 9, 8, 9, 9, 9, 9, 9, 9, 11, 11, 10, 11, 11, 11, 10, 11,
 				// 5Q＝早期段 12 靶（flagOnly＋FLY×2＝各 3）。
-				3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 };
+				3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+				// 5R＝pre-0.0.15a 三靶（flagOnly＋FLYTICK＋FLYFACTOR＝各 3）。
+				3, 3, 3 };
 		for (int k = 0; k < ids.length; k++) {
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
@@ -386,7 +391,12 @@ public final class AnchorSmokeTest {
 			// ＋FLYMOVE（moveHost 体内 moveCall VIRTUAL）＋字段面在位（movementInput/jump/
 			// sneak/motY/onGround 按锚 desc，design-phase5 §3——与 transformer 作废判据同面）。
 			if (a.flySpTick != null) {
-				String inCls = Anchor.fieldDesc(a.flyInputField).substring(1,
+				// 5R 键态异形（pre-14a）：poll＝tick 体内 Keyboard.isKeyDown STATIC 在位＋无字段；
+				// 数组＝Player 持 [Z 字段；两形 updateCall/movementInputField 皆缺位。
+				boolean r5Poll = a.flyJumpPollKeys != null && !a.flyJumpPollKeys.isEmpty();
+				boolean r5Arr = a.flyJumpKeysArray != null && !a.flyJumpKeysArray.isEmpty();
+				boolean r5 = r5Poll || r5Arr;
+				String inCls = r5 ? null : Anchor.fieldDesc(a.flyInputField).substring(1,
 						Anchor.fieldDesc(a.flyInputField).length() - 1);
 				// 5C-2 代形：Indev 无 FLYMOVE 罩层（endFix 制式）＝物理字段宿主沿 spTick 超链上溯；
 				// sneak 缺件代＝null 跳检；motY desc 读锚（F/D 双面）；factorCall owner 可显式
@@ -394,17 +404,24 @@ public final class AnchorSmokeTest {
 				String physOwner = a.flyMoveHost != null ? a.flyMoveHost.owner : a.flySpTick.owner;
 				String facOwner = a.flyFactorOwner != null ? a.flyFactorOwner
 						: a.flyMoveMethod.owner;
+				boolean jumpOk = r5Poll
+						? containsInvoke(jf, a.flySpTick,
+								mref("org/lwjgl/input/Keyboard", "isKeyDown:(I)Z"), Opcodes.INVOKESTATIC)
+						: (r5Arr && fieldExists(jf, a.flySpTick.owner,
+								Anchor.fieldName(a.flyJumpKeysArray), "[Z"))
+						|| (!r5 && fieldExists(jf, inCls, Anchor.fieldName(a.flyJumpField), "Z"));
 				boolean flyOk = methodExists(jf, a.flySpTick)
-						&& containsInvoke(jf, a.flySpTick, a.flyUpdateCall, Opcodes.INVOKEVIRTUAL)
+						&& (r5 ? a.flyUpdateCall == null
+								: containsInvoke(jf, a.flySpTick, a.flyUpdateCall, Opcodes.INVOKEVIRTUAL))
 						&& (a.flySuperTick == null || containsInvoke(jf, a.flySpTick,
 								a.flySuperTick, Opcodes.INVOKESPECIAL))
 						&& (a.flyMoveHost == null || (methodExists(jf, a.flyMoveHost)
 								&& containsInvoke(jf, a.flyMoveHost,
 										mref(a.flyMoveHost.owner, a.flyMoveCall), Opcodes.INVOKEVIRTUAL)))
-						&& fieldExists(jf, a.flySpTick.owner, Anchor.fieldName(a.flyInputField),
-								Anchor.fieldDesc(a.flyInputField))
-						&& fieldExists(jf, inCls, Anchor.fieldName(a.flyJumpField), "Z")
-						&& (a.flySneakField == null || a.flySneakField.isEmpty()
+						&& (r5 || fieldExists(jf, a.flySpTick.owner, Anchor.fieldName(a.flyInputField),
+								Anchor.fieldDesc(a.flyInputField)))
+						&& jumpOk
+						&& (a.flySneakField == null || a.flySneakField.isEmpty() || r5
 								|| fieldExists(jf, inCls, Anchor.fieldName(a.flySneakField), "Z"))
 						&& fieldExists(jf, physOwner, Anchor.fieldName(a.flyMotYField),
 								Anchor.fieldDesc(a.flyMotYField))
