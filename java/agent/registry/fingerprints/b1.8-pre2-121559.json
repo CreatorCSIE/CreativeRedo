@@ -1,0 +1,29 @@
+{
+  "version": "b1.8-pre2-121559",
+  "indexState": "原始",
+  "jarFile": "b1.8-pre2-121559",
+  "jarSha1": "C58DE2B57CD35E84724017CC06EC7391A35654D4",
+  "era": "beta",
+  "strategy": "L1-native",
+  "layers": {
+    "wear": {
+      "suppress": true,
+      "anchor": "ul|a|(ILkj;)V",
+      "damageField": "d:I",
+      "nativeGate": {
+        "playerClass": "sz",
+        "capField": "aS:Lnb;",
+        "capFlagField": "a:Z"
+      },
+      "notes": "5S 批 native-seg 产线直出（制式同 5F-1/5F-2r 族窗在册锚＝b1.8-pre1-091357/b1.9-pre3-1402 同形对照）；strategy=L1-native＝只织 wear GATE，盘/飞行/免伤/瞬破/放置原生零触。"
+    },
+    "neutral": {
+      "anchor": "rv|a|(DDDD)Lsz;",
+      "playerListField": "i:Ljava/util/List;",
+      "mobAnchor": "tb|i|()Lkj;",
+      "mobCall": "rv|a|(Lkj;D)Lsz;",
+      "notes": "5F-2r 真源定形在册（design-phase5 §5 勘正批条款平移；本靶＝同族早构建，锚形随产线实算）。"
+    }
+  },
+  "provenance": "锚表纪律双路制②（AGENTS.md 2026-12-16）：anchor_gen.py --native-seg 产 draft（drafts/5s/json/b1.8-pre2-121559.json）→AnchorSmokeTest 全键 PASS→族内实跑抽查窗；SHA1 本窗实算；version-index Beta 段已存档行名对榫（原始行）。本段 strategy=L1-native＝只织 wear GATE。族内实跑抽查窗＝out/phase5s-b18pre1081459-r01（b1.8-pre1-081459 代表窗）PASS（2026-12-25）。"
+}
