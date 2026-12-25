@@ -4,8 +4,8 @@
 > ≤b1.7.3 段＝回植面（特权层＋落格式供给全时线可达，容器式供给自 Indev 20100124-2 起可行，0131 起协议更整）；
 > b1.8～1.0.0 段＝**只做特性回扩**（盘/飞行/免伤原生在位零回植；后代创造特性选择性前移——如 12w17a
 > 无限耐久、b1.9-pre5 中立→更早靶——每项单独真源在册＋裁定，不做整体看齐）。覆盖范围 2026-12-15 起由 Beta 1.7.3 扩至 1.0.0。
-> 全部取证锚点来自姊妹仓 `minecraft-verification-analysis` 的
-> [创造模式考古案](file:///e:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)
+> 全部取证锚点来自姊妹研究仓 `minecraft-verification-analysis`（本地考古案卷，未公开）的
+> 创造模式考古案
 > （§1.6 不可恢复裁定、§1.7 供给形态双谱系、§9 agent 三层上限、§9.5 工具链与去指纹化）。
 >
 > **语义权威分层（用户裁定 2026-12-15 改判）**：项目本质＝**b1.8 创造形态（盘 GUI＋免伤＋飞行＋瞬破）
@@ -33,9 +33,9 @@
 
 ### 血统
 
-- **取证底稿**：[创造模式考古案](file:///e:/4k/github-projects/minecraft-verification-analysis/minecraft-creative-mode-0.30-to-alpha-decay-analysis.md)（§2～§5 逐构建审计＝本项目 per-version 锚表母本，§9.3）。
-- **架构样板**：[MCWorldAgent](file:///e:/4k/github-projects/MCWorldAgent)（premain＋锚表＋织入器＋无 Maven 构建链，同维护者同方法论）。
-- **历史先例**：Betacraft `GameModeSwitch`（8 条硬编码分支＝本项目要数据化掉的旧范式，案卷 §6.1）；daxnitro Nitrous/Javassist 离线字节码补丁（[GLSL Shaders mod 案](file:///e:/4k/github-projects/minecraft-verification-analysis/minecraft-beta15-shaders-mod-analysis.md)）。
+- **取证底稿**：`minecraft-verification-analysis` 仓·创造模式考古案（本地研究仓，未公开；§2～§5 逐构建审计＝本项目 per-version 锚表母本，§9.3）。
+- **架构样板**：MCWorldAgent（同维护者姊妹项目：premain＋锚表＋织入器＋无 Maven 构建链，同方法论）。
+- **历史先例**：Betacraft `GameModeSwitch`（8 条硬编码分支＝本项目要数据化掉的旧范式，案卷 §6.1）；daxnitro Nitrous/Javassist 离线字节码补丁（`minecraft-beta15-shaders-mod-analysis` 案，同研究仓）。
 
 ---
 
@@ -43,12 +43,12 @@
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| Phase 0 | 骨架＋构建链＋premain 冒烟 | ✅ 实跑通过（2026-12-12，[证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase0-smoke/run-record.md)） |
-| Phase 1 | L1 特权层 × 锚表示例版（0.30 / 1223 / 0110 / 0630 / a1.1.2 / b1.7.3 六锚） | ✅ 六锚实跑全过（2026-12-12，四策略全路线贯通；[b1.7.3 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase1-b1.7.3/run-record.md)含 Test 身份勘误＋CLICK 早修取证；0630-1835 同族未跑） |
-| Phase 2 | L2 picker 层（0.30 原类复用＋0.31+ 等价物）＋0130 容器形收口批 | ✅ 五锚实跑全过（2026-12-13，复用×2＋纯切×1＋重建×2；[锚 4 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase2-in-20100110/run-record.md)含 RETARGET 首战＋v5～v15 视觉勘误链；[锚 5 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase2-in-20100130/run-record.md)含 L2 入口换轨首例（0128 现靶灭失→ENTRY-on-runTick）＋DMG 伤害闸旁路首织（survivalWorld 单闸⇒TARGET＋DMG 成对）＋容器批 c1～c7（0124+ 容器形收口：CSLOT 点击仲裁＋WHEEL 偷轮两织入首战，h.l private 翻案；补齐官方未覆盖面新方块（1223 前）挂 Phase 5）） |
+| Phase 0 | 骨架＋构建链＋premain 冒烟 | ✅ 实跑通过（2026-12-12，[证据](integrations/attic/out/phase0-smoke/run-record.md)） |
+| Phase 1 | L1 特权层 × 锚表示例版（0.30 / 1223 / 0110 / 0630 / a1.1.2 / b1.7.3 六锚） | ✅ 六锚实跑全过（2026-12-12，四策略全路线贯通；[b1.7.3 证据](integrations/attic/out/phase1-b1.7.3/run-record.md)含 Test 身份勘误＋CLICK 早修取证；0630-1835 同族未跑） |
+| Phase 2 | L2 picker 层（0.30 原类复用＋0.31+ 等价物）＋0130 容器形收口批 | ✅ 五锚实跑全过（2026-12-13，复用×2＋纯切×1＋重建×2；[锚 4 证据](integrations/attic/out/phase2-in-20100110/run-record.md)含 RETARGET 首战＋v5～v15 视觉勘误链；[锚 5 证据](integrations/attic/out/phase2-in-20100130/run-record.md)含 L2 入口换轨首例（0128 现靶灭失→ENTRY-on-runTick）＋DMG 伤害闸旁路首织（survivalWorld 单闸⇒TARGET＋DMG 成对）＋容器批 c1～c7（0124+ 容器形收口：CSLOT 点击仲裁＋WHEEL 偷轮两织入首战，h.l private 翻案；补齐官方未覆盖面新方块（1223 前）挂 Phase 5）） |
 | Phase 3 | L3 容器层（b1.7.3 代盘）＋无包装 Container 代盘（0630×2/a1.1.2，容器系自 indev 连续）＋耐久抑制单点＋基岩/攻击原生门 | ✅ |
-| Phase 4 | 去指纹化收口：路线 A 映射数据化（Ornithe tiny）＋路线 B 形状匹配兜底（丢失版本）＋通用容器引擎三代形全验（b1.6.6 beta 首靶／0130/0223 无包装代切引擎回归／b1.7.3 接入面对照）＋L3 gen 标签正名 unwrapped，案卷 §9.5 | ✅ 全批闭环（2026-12-14，[4C 证据](file:///e:/4k/github-projects/CreativeRedo/integrations/attic/out/phase4c-20100223/run-record.md)含 b1.7.3 对照表；[design-container-engine](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-container-engine.md)） |
-| Phase 5 | 语义改判落地面：飞行回植＋放置不消耗（第一优先级）＋**覆盖扩段 b1.8～1.0.0 特性回扩**（耐久前移为主，盘/飞行原生零回植，逐项裁定）＋供给补齐/剔除等在册议题，见 [design-phase5](file:///e:/4k/github-projects/CreativeRedo/docs/architecture/design-phase5.md) | ⬜ 5A 文档批 ✅（717de12） |
+| Phase 4 | 去指纹化收口：路线 A 映射数据化（Ornithe tiny）＋路线 B 形状匹配兜底（丢失版本）＋通用容器引擎三代形全验（b1.6.6 beta 首靶／0130/0223 无包装代切引擎回归／b1.7.3 接入面对照）＋L3 gen 标签正名 unwrapped，案卷 §9.5 | ✅ 全批闭环（2026-12-14，[4C 证据](integrations/attic/out/phase4c-20100223/run-record.md)含 b1.7.3 对照表；[design-container-engine](docs/architecture/design-container-engine.md)） |
+| Phase 5 | 语义改判落地面：飞行回植＋放置不消耗（第一优先级）＋**覆盖扩段 b1.8～1.0.0 特性回扩**（耐久前移为主，盘/飞行原生零回植，逐项裁定）＋供给补齐/剔除等在册议题，见 [design-phase5](docs/architecture/design-phase5.md) | ⬜ 5A 文档批 ✅（717de12） |
 
 ---
 
@@ -108,6 +108,9 @@ CreativeRedo
 ├── integrations/attic/     启动通路与实跑归档（证据链落盘地）
 └── LICENSE / README.md
 ```
+
+> 注：`docs/` 案卷内部保留 `file:///` 绝对链接——它们指向作者本地的取证档案（姊妹研究仓＋实物 jar 基地），
+> 对外部访问者不可达；语义引用均可按「案卷 §x.y」编号回本仓文档与 `registry/fingerprints/` 锚表对榫。
 
 ---
 

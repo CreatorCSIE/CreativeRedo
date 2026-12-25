@@ -8,8 +8,14 @@ $libs  = Join-Path $root 'libs'
 $out   = Join-Path $root 'out'
 $classes = Join-Path $out 'classes'
 
-$JDK8 = 'C:\Program Files\Java\jdk1.8.0_202\bin'
-if (-not (Test-Path (Join-Path $JDK8 'javac.exe'))) { throw "JDK8 not found at $JDK8" }
+# JDK8 寻径（照 LegacyMCLocalization 纪律）：JDK8_HOME > 本机 dev 钉值 > JAVA_HOME（CI leg：
+# setup-java temurin@8 导出 JAVA_HOME）。
+$jdk8Home = if ($env:JDK8_HOME) { $env:JDK8_HOME }
+            elseif (Test-Path 'C:\Program Files\Java\jdk1.8.0_202\bin\javac.exe') { 'C:\Program Files\Java\jdk1.8.0_202' }
+            elseif ($env:JAVA_HOME) { $env:JAVA_HOME }
+            else { throw 'no JDK8 found: set JDK8_HOME or JAVA_HOME' }
+$JDK8 = Join-Path $jdk8Home 'bin'
+if (-not (Test-Path (Join-Path $JDK8 'javac.exe'))) { throw "JDK8 javac missing under $jdk8Home" }
 
 # --- ASM dependency (fetch if missing; SHA1 pinned, same artifact as MCWorldAgent) ---
 $asm = Join-Path $libs 'asm-9.7.jar'
@@ -88,9 +94,16 @@ Write-Host "asm shaded: $shadedCount classes -> com/creativeredo/agent/shaded/as
 # --- b1.8 creative GUI slice (Phase 3 spec §3.2.1 用户裁定 2026-12-13 资产豁免, AGENTS.md) ---
 # allitems.png (0,0)-(176,224) → 256x256 透明片表（背景 176x208 @0,0 ＋滚动条 16x16 @0,208,
 # UV 对齐 b1.8 蓝本 /256 惯例）→ classes/gui/cr_creative.png 入 agent jar。
-$b18 = Join-Path ([Environment]::GetFolderPath('ApplicationData')) '.betacraft\versions\b1.8.jar'
+# 切片母本寻径（CI 可复现制式，照 LegacyMCLocalization：官方 jar 不入仓，CDN 下载＋SHA1 断言）：
+#   $env:CR_B18_JAR > 仓内 .ci/jars/b1.8.jar（ci.yml 落位）> 本机 .betacraft 弹药。
+$b18 = $env:CR_B18_JAR
+if (-not $b18 -or -not (Test-Path $b18)) {
+    $ciJar = Join-Path (Split-Path -Parent (Split-Path -Parent $root)) '.ci\jars\b1.8.jar'
+    if (Test-Path $ciJar) { $b18 = $ciJar }
+    else { $b18 = Join-Path ([Environment]::GetFolderPath('ApplicationData')) '.betacraft\versions\b1.8.jar' }
+}
 $b18Sha = '3139E9C29B2C74F59EA04DE760AC2AF5BC21B410'
-if (-not (Test-Path $b18)) { throw 'b1.8.jar missing for creative GUI slice (b18-baseline 在册件)' }
+if (-not (Test-Path $b18)) { throw 'b1.8.jar missing for creative GUI slice (set CR_B18_JAR or run ci leg download; b18-baseline 在册件)' }
 $b18Hash = (Get-FileHash $b18 -Algorithm SHA1).Hash
 if ($b18Hash -ne $b18Sha) { throw "b1.8.jar SHA1 mismatch: $b18Hash" }
 Add-Type -AssemblyName System.Drawing

@@ -1,0 +1,54 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      SHA_B18: 3139e9c29b2c74f59ea04de760ac2af5bc21b410
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Download + SHA1-assert b1.8.jar (GUI slice 母本，不分发＝用完即弃)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .ci/jars | Out-Null
+          $p = ".ci/jars/b1.8.jar"
+          if (-not (Test-Path $p)) { Invoke-WebRequest "https://launcher.mojang.com/v1/objects/$env:SHA_B18/client.jar" -OutFile $p }
+          $h = (Get-FileHash $p -Algorithm SHA1).Hash.ToLower()
+          if ($h -ne $env:SHA_B18) { Remove-Item $p; throw "SHA1 mismatch: $h" }
+
+      - name: Build release jar
+        shell: pwsh
+        run: powershell -File java/agent/build.ps1
+
+      - name: Create GitHub Release with fat jar + pin table
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p out/dist
+          cp java/agent/out/creativeredo-agent.jar out/dist/creativeredo-agent.jar
+          cd out/dist
+          {
+            echo "| artifact | sha256 | size |"
+            echo "|---|---|---|"
+            echo "| creativeredo-agent.jar | $(sha256sum creativeredo-agent.jar | cut -d' ' -f1) | $(stat -c%s creativeredo-agent.jar) |"
+          } > pin-table.md
+          cat pin-table.md
+          cd "$GITHUB_WORKSPACE"
+          gh release create "$TAG" out/dist/creativeredo-agent.jar out/dist/pin-table.md \
+            --title "$TAG" --notes-file docs/release-notes.md

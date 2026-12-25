@@ -1,0 +1,92 @@
+name: ci
+on:
+  workflow_call:
+    inputs:
+      upload:
+        description: 'artifact name to upload (empty = skip upload)'
+        required: false
+        type: string
+        default: ''
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-smoke:
+    runs-on: windows-latest
+    env:
+      # 钉件＝锚表 jarSha1 在册值（官方件不分发，CDN 下载＋SHA1 断言，照 LegacyMCLocalization 制式）
+      SHA_B172: 7dc50cc5e2ff204a7283f0c7d38cd0370b49875b
+      SHA_B173: 43db9b498cb67058d2e12d394e6507722e71bb45
+      SHA_B18: 3139e9c29b2c74f59ea04de760ac2af5bc21b410
+      SHA_A126: a68c817afd6c05c253ba5462287c2c19bbb57935
+      SHA_IN0201: 38d4df5132077ac60f0bdf67564f5fff4ee309e2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Cache pinned source jars
+        uses: actions/cache@v4
+        with:
+          path: .ci/jars
+          key: ci-jars-v1-${{ env.SHA_B173 }}-${{ env.SHA_B18 }}-${{ env.SHA_IN0201 }}
+
+      - name: Download + SHA1-assert source jars (never trust CDN bytes)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .ci/jars | Out-Null
+          $map = @(
+            @{ n='b1.7.2.jar';           u="https://launcher.mojang.com/v1/objects/$env:SHA_B172/client.jar";           s=$env:SHA_B172 },
+            @{ n='b1.7.3.jar';           u="https://launcher.mojang.com/v1/objects/$env:SHA_B173/client.jar";           s=$env:SHA_B173 },
+            @{ n='b1.8.jar';             u="https://launcher.mojang.com/v1/objects/$env:SHA_B18/client.jar";             s=$env:SHA_B18 },
+            @{ n='a1.2.6.jar';           u="https://launcher.mojang.com/v1/objects/$env:SHA_A126/client.jar";           s=$env:SHA_A126 },
+            @{ n='in-20100201-2227.jar'; u='https://files.betacraft.uk/launcher/assets/versions/in-20100201-2.jar';      s=$env:SHA_IN0201 }
+          )
+          foreach ($m in $map) {
+            $p = ".ci/jars/$($m.n)"
+            if (-not (Test-Path $p)) { Invoke-WebRequest $m.u -OutFile $p }
+            $h = (Get-FileHash $p -Algorithm SHA1).Hash.ToLower()
+            if ($h -ne $m.s) { Remove-Item $p; throw "SHA1 mismatch: $($m.n) $h != $($m.s)" }
+            Write-Output "ok $($m.n)"
+          }
+
+      - name: Build agent jar (fat jar: shaded ASM + GUI slice + 218 anchors)
+        shell: pwsh
+        run: powershell -File java/agent/build.ps1
+
+      - name: Jar content gates (shading + anchor count)
+        shell: pwsh
+        run: |
+          $jar = 'java/agent/out/creativeredo-agent.jar'
+          $list = & "$env:JAVA_HOME\bin\jar.exe" tf $jar
+          if ($list -match '^org/objectweb/') { throw 'fat jar leaked org/objectweb/asm' }
+          $shaded = @($list | Where-Object { $_ -like 'com/creativeredo/agent/shaded/asm/*.class' })
+          if ($shaded.Count -lt 30) { throw "shaded asm missing: $($shaded.Count)" }
+          $fps = @($list | Where-Object { $_ -like 'fingerprints/*.json' })
+          if ($fps.Count -ne 218) { throw "fingerprint count=$($fps.Count) expect 218" }
+          Write-Output "jar-gates OK shaded=$($shaded.Count) fps=$($fps.Count)"
+
+      - name: Compile smoke harness (JDK8)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force java/agent/out/tests | Out-Null
+          & "$env:JAVA_HOME\bin\javac.exe" -encoding UTF-8 -d java/agent/out/tests -cp "java/agent/out/classes;java/agent/registry;java/agent/libs/asm-9.7.jar" java/agent/tests/AnchorSmokeTest.java
+          if ($LASTEXITCODE -ne 0) { throw 'smoke javac failed' }
+
+      - name: Smoke subset (five eras x five strategies)
+        shell: pwsh
+        env:
+          ANCHOR_SMOKE_ONLY: b1.7.2,b1.7.3,b1.8,a1.2.6,in-20100201-2227
+        run: |
+          & "$env:JAVA_HOME\bin\java.exe" -cp "java/agent/registry;java/agent/out/classes;java/agent/out/tests;java/agent/libs/asm-9.7.jar" com.creativeredo.agent.AnchorSmokeTest .ci/jars
+          if ($LASTEXITCODE -ne 0) { throw 'SMOKE FAILED' }
+
+      - name: Upload jar artifact
+        if: ${{ inputs.upload != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.upload }}
+          path: java/agent/out/creativeredo-agent.jar

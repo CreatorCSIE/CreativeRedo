@@ -108,7 +108,12 @@ public final class AnchorSmokeTest {
 				"c0.0.18a_02", "c0.0.19a_04", "c0.0.19a_06-0137",
 					// 5R＝pre-0.0.15a 段三枚原始件（用户裁定 2026-12-25＝全覆盖）：14a_08 MI 形
 					// ＋13a_03 数组键形＋12a_03 poll 自泵形；皆 flagOnly＋FLY×2＝各 3。
-					"c0.0.14a_08", "c0.0.13a_03", "c0.0.12a_03-200018" };
+					"c0.0.14a_08", "c0.0.13a_03", "c0.0.12a_03-200018",
+					// 5S＝Beta 段原始件补洞七靶（用户裁定 2026-12-25；本批入表时漏登冒烟 ids，
+					// 2026-12-26 发版前对账补正）。b1.7 系＝group_R 全形（b1.3+ 代 12 同构）；
+					// pre 四枚＝L1-native wear GATE＋NEUTRAL＝各 2（5F-2 制式）。
+					"b1.7", "b1.7_01", "b1.7.2", "b1.8-pre1-081459", "b1.8-pre2-121559",
+					"b1.9-pre3-1350", "b1.9-pre4-1415" };
 		// 0223＝5（INSTALL+GATE+DMG+ENTRY(L2)+TARGET；wear 首登容器代）。
 		// b1.6.6＝8（INSTALL×3＋HURT＋CLICK＋GATE＋ENTRY(L2)＋TARGET＝b1.7.3 同构，引擎首靶）。
 		// 5B 批：七引擎靶各＋1＝PLACE（0130 5、0223 6、0630×2 各 8、a1.1.2 9、b1.7.3/b1.6.6 9）。
@@ -141,8 +146,15 @@ public final class AnchorSmokeTest {
 				// 5Q＝早期段 12 靶（flagOnly＋FLY×2＝各 3）。
 				3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
 				// 5R＝pre-0.0.15a 三靶（flagOnly＋FLYTICK＋FLYFACTOR＝各 3）。
-				3, 3, 3 };
+				3, 3, 3,
+				// 5S＝七靶：b1.7 系 12×3（group_R 全形）＋pre 早构建 2×4（L1-native＋NEUTRAL）。
+				12, 12, 12, 2, 2, 2, 2 };
+		// CI 子集制式：ANCHOR_SMOKE_ONLY=id1,id2,… 时只验列表内靶（CDN 钉件少，全表 jar 不可得）。
+		String only = System.getenv("ANCHOR_SMOKE_ONLY");
+		java.util.Set<String> onlySet = null;
+		if (only != null && !only.isEmpty()) onlySet = new java.util.HashSet<String>(java.util.Arrays.asList(only.split(",")));
 		for (int k = 0; k < ids.length; k++) {
+			if (onlySet != null && !onlySet.contains(ids[k])) continue;
 			String res = AnchorRegistry.readResource("fingerprints/" + ids[k] + ".json");
 			if (res == null) {
 				fail(ids[k], "fingerprint resource missing");
