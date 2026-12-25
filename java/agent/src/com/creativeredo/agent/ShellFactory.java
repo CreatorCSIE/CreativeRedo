@@ -115,7 +115,7 @@ public final class ShellFactory {
 			return gui;
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] engine open FAILED " + a.version + ": " + t);
-			t.printStackTrace(System.out);
+			AnchorRegistry.logStack(t);
 			return null;
 		}
 	}
@@ -141,11 +141,11 @@ public final class ShellFactory {
 				PICKER_CACHE.put(a.version, cls);
 			}
 			Object shell = cls.getConstructor().newInstance();
-			System.out.println("[CreativeRedo] " + a.version + ": picker shell " + cls.getName());
+			AnchorRegistry.log(a.version + ": picker shell " + cls.getName());
 			return shell;
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] picker open FAILED " + a.version + ": " + t);
-			t.printStackTrace(System.out);
+			AnchorRegistry.logStack(t);
 			return null;
 		}
 	}

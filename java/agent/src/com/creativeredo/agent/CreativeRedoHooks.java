@@ -26,7 +26,7 @@ public final class CreativeRedoHooks {
 			doInstall(self, versionKey);
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] install FAILED " + versionKey + ": " + t);
-			t.printStackTrace(System.out);
+			AnchorRegistry.logStack(t);
 		}
 	}
 

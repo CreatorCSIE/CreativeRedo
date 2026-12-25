@@ -133,7 +133,7 @@ public final class PickerHooks {
 			doOpen(controller, versionKey);
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] openPicker FAILED " + versionKey + ": " + t);
-			t.printStackTrace(System.out);
+			AnchorRegistry.logStack(t);
 		}
 	}
 
@@ -230,7 +230,7 @@ public final class PickerHooks {
 			doOpenScreen(mc, inventory, stacks, versionKey);
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] openPickerScreen FAILED " + versionKey + ": " + t);
-			t.printStackTrace(System.out);
+			AnchorRegistry.logStack(t);
 		}
 	}
 
@@ -514,7 +514,7 @@ public final class PickerHooks {
 			doPick(mc, id);
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] pickBlock FAILED: " + t);
-			t.printStackTrace(System.out);
+			AnchorRegistry.logStack(t);
 		}
 	}
 

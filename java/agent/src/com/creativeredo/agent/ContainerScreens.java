@@ -26,7 +26,7 @@ public final class ContainerScreens {
 			doOpen(mc, arg1, arg2, versionKey);
 		} catch (Throwable t) {
 			System.out.println("[CreativeRedo] openScreen FAILED " + versionKey + ": " + t);
-			t.printStackTrace(System.out);
+			AnchorRegistry.logStack(t);
 			tryNative(mc, arg1, arg2, versionKey);
 		}
 	}
@@ -84,7 +84,7 @@ public final class ContainerScreens {
 
 	private static void nativeScreen(Anchor a, Object mc, Object arg1, Object arg2) throws Exception {
 		if (a == null || a.l3EntryGui == null) {
-			System.out.println("[CreativeRedo] nativeScreen: no L3 anchor, leave screen alone");
+			AnchorRegistry.log("nativeScreen: no L3 anchor, leave screen alone");
 			return;
 		}
 		ClassLoader loader = mc.getClass().getClassLoader();

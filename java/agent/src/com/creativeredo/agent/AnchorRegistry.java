@@ -20,11 +20,19 @@ public final class AnchorRegistry {
 	private static final Map<String, Anchor> BY_SHA1 = new LinkedHashMap<String, Anchor>();
 	private static final Map<String, Anchor> BY_VERSION = new LinkedHashMap<String, Anchor>();
 	private static Anchor current;
+	// 调试面制式（发版审计 2026-12-26）：锚表/织入诊断＋异常栈＝verbose 门；
+	// FAILED 单行与成功里程碑＝默认显示。
+	private static boolean VERBOSE;
 
 	private AnchorRegistry() {
 	}
 
+	public static boolean verbose() {
+		return VERBOSE;
+	}
+
 	public static synchronized void init(boolean verbose) {
+		VERBOSE = verbose;
 		if (!BY_SHA1.isEmpty()) {
 			return;
 		}
@@ -139,6 +147,20 @@ public final class AnchorRegistry {
 	static void log(boolean verbose, String msg) {
 		if (verbose) {
 			System.out.println("[CreativeRedo] " + msg);
+		}
+	}
+
+	/** verbose 门诊断行（钩子层用，免传参）。 */
+	public static void log(String msg) {
+		if (VERBOSE) {
+			System.out.println("[CreativeRedo] " + msg);
+		}
+	}
+
+	/** 异常栈只在 verbose 下全印；FAILED 单行由调用点默认打。 */
+	public static void logStack(Throwable t) {
+		if (VERBOSE) {
+			t.printStackTrace(System.out);
 		}
 	}
 }

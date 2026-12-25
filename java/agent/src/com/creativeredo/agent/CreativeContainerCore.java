@@ -752,7 +752,7 @@ public final class CreativeContainerCore {
 				Object fresh = copyStack(r, shown);
 				s.setCarried(fresh);
 				cursor = fresh;
-				System.out.println("[CreativeRedo] 0130 clickSink ALIAS-guarded slot=" + hit);
+				AnchorRegistry.log("0130 clickSink ALIAS-guarded slot=" + hit);
 			}
 			if (cursor != null && shown != null && r.fStackId.getInt(cursor) == r.fStackId.getInt(shown)) {
 				int max = stackMax(r, cursor);

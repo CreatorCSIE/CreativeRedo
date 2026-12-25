@@ -39,7 +39,7 @@
    ```
 
    调试可加 `=verbose=true` 打印锚装载与织入行。无需任何外部依赖 jar。
-3. 校验：对照附件 **`pin-table.md`** 的 sha256/size（CI 构建产出）。启动日志出现 `[CreativeRedo] MATCH <版本>`＋`WROTE <类> (n method(s))`＋进世界后 `Creative installed`＝注入成功；开创造盘见 202 项列表＋双击空格飞行即全链就位。
+3. 校验：对照附件 **`pin-table.md`** 的 sha256/size（CI 构建产出）。启动后进世界出现 `[CreativeRedo] <版本>: Creative installed …`＝注入成功；开创造盘见 202 项列表＋双击空格飞行即全链就位。疑难排查时加 `=verbose=true`，可见 `MATCH <版本>`／`WROTE <类> (n method(s))`／`anchor loaded ×217` 全诊断链与异常栈（默认只打成功里程碑与 FAILED 单行）。
 4. 卸载：删除该启动参数即恢复原状（游戏文件全程未被修改）。
 
 ---
