@@ -27,7 +27,8 @@ const JAVA8 = 'C:\\Program Files\\Java\\jdk1.8.0_202\\bin\\java.exe';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const AGENT_JAR = path.join(REPO, 'java', 'agent', 'out', 'creativeredo-agent.jar');
-const ASM_JAR = path.join(REPO, 'java', 'agent', 'libs', 'asm-9.7.jar');
+// fat jar 制式（2026-12-25，照搬 LegacyMCLocalization T1）：ASM 已 shaded 进 agent jar，
+// 不再挂外部 asm-9.7.jar——本脚本 classpath 即发布用法基准。
 
 const ROOT = path.join(process.env.APPDATA, '.attic');
 
@@ -64,7 +65,6 @@ function parseArgs(argv) {
 function ensureJarStaged(opts) {
   if (!opts.noAgent) {
     if (!fs.existsSync(AGENT_JAR)) die('agent jar missing, run java/agent/build.ps1 first: ' + AGENT_JAR);
-    if (!fs.existsSync(ASM_JAR)) die('asm jar missing: ' + ASM_JAR);
   }
   const betacraftJar = path.join(process.env.APPDATA, '.betacraft', 'versions', opts.version + '.jar');
   const stagedJar = path.join(ROOT, 'versions', opts.version + '.jar');
@@ -104,7 +104,7 @@ async function main() {
   // agent 依赖经 classpath 追加（单系统类加载器；同 MCWorldAgent 纪律）
   const classpath = opts.noAgent
     ? config.classpath
-    : [...config.classpath, AGENT_JAR, ASM_JAR];
+    : [...config.classpath, AGENT_JAR];
 
   if (opts.dryRun) {
     console.log(JSON.stringify({ ...config, classpath }, null, 2));

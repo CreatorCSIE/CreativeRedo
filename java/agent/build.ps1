@@ -22,6 +22,18 @@ if (-not (Test-Path $asm)) {
 $asmSha = (Get-FileHash $asm -Algorithm SHA1).Hash.ToLower()
 if ($asmSha -ne '073d7b3086e14beb604ced229c302feff6449723') { throw "asm-9.7.jar SHA1 mismatch: $asmSha" }
 
+# --- asm-commons: build-only relocation dep (fat jar 制式, 用户裁定 2026-12-25 照搬
+# LegacyMCLocalization T1 方案) — NOT embedded in the agent jar ---
+$asmCommons = Join-Path $libs 'asm-commons-9.7.jar'
+if (-not (Test-Path $asmCommons)) {
+    New-Item -ItemType Directory -Force $libs | Out-Null
+    Write-Host 'fetching asm-commons-9.7.jar ...'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -Uri 'https://repo1.maven.org/maven2/org/ow2/asm/asm-commons/9.7/asm-commons-9.7.jar' -OutFile $asmCommons -UseBasicParsing
+}
+$commonsSha = (Get-FileHash $asmCommons -Algorithm SHA1).Hash.ToLower()
+if ($commonsSha -ne 'e86dda4696d3c185fcc95d8d311904e7ce38a53f') { throw "asm-commons-9.7.jar SHA1 mismatch: $commonsSha" }
+
 # --- compile ---
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $classes | Out-Null
@@ -57,6 +69,21 @@ if ($crFiles.Count -ne 7) { throw "expected 7 Cr*.class, got $($crFiles.Count)" 
 if ($LASTEXITCODE -ne 0) { throw 'CrRelocate failed' }
 $leftover = @(Get-ChildItem $classes -Filter 'Cr*.class' -ErrorAction SilentlyContinue)
 if ($leftover.Count -ne 0) { throw 'Cr* default-package copies survived relocation' }
+
+# --- ASM shading (fat jar, 照搬 LegacyMCLocalization T1 案卷㉝): 发布件零外部 asm 依赖。
+# 不走 appendToBootstrapClassLoaderSearch 老路——bootstrap append 劫持全 JVM
+# org.objectweb.asm.*，宿主带第二份 ASM 即炸（qcl-android 活证）；具名私有副本零劫持。
+# 防回归门：jar 内出现 org/objectweb/asm 或缺 shaded 树＝build fail。 ---
+if (Test-Path (Join-Path $classes 'org')) { Remove-Item -Recurse -Force (Join-Path $classes 'org') }
+$shaded = Join-Path $classes 'com\creativeredo\agent\shaded'
+if (Test-Path $shaded) { Remove-Item -Recurse -Force $shaded }
+& (Join-Path $JDK8 'javac.exe') -encoding UTF-8 -cp "$asm;$asmCommons" -d $toolClasses (Join-Path $tools 'AsmRelocate.java')
+if ($LASTEXITCODE -ne 0) { throw 'AsmRelocate javac failed' }
+& (Join-Path $JDK8 'java.exe') -cp "$asm;$asmCommons;$toolClasses" AsmRelocate $classes $asm
+if ($LASTEXITCODE -ne 0) { throw 'AsmRelocate failed' }
+$shadedCount = @(Get-ChildItem -Recurse -Filter *.class $shaded -ErrorAction SilentlyContinue).Count
+if ($shadedCount -lt 30) { throw "shaded asm tree too small: $shadedCount" }
+Write-Host "asm shaded: $shadedCount classes -> com/creativeredo/agent/shaded/asm"
 
 # --- b1.8 creative GUI slice (Phase 3 spec §3.2.1 用户裁定 2026-12-13 资产豁免, AGENTS.md) ---
 # allitems.png (0,0)-(176,224) → 256x256 透明片表（背景 176x208 @0,0 ＋滚动条 16x16 @0,208,
